@@ -172,6 +172,7 @@ function event_hp_fraction(data) {
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const HOLIDAY_TREE_REACH = 280;
+const HOLIDAY_TREE_ARRIVE = 200;
 const HOLIDAY_TREE_TOUCH_MS = 2000;
 const HOLIDAY_TREE_WAIT_MS = 60000;
 const HOLIDAY_TREE_BACKOFF_MS = 15 * 60000;
@@ -203,7 +204,8 @@ function holiday_tree_goal() {
 	}
 	if (!holiday_tree_near()) {
 		_holiday_wait_since = 0;
-		return { label: "holiday-tree", to: "town", disengage: true };
+		const tree = G.maps.main.ref.newyear_tree;
+		return { label: "holiday-tree", map: "main", x: tree.x, y: tree.y, radius: HOLIDAY_TREE_ARRIVE, disengage: true };
 	}
 	if (!_holiday_wait_since) _holiday_wait_since = now;
 	if (now - _holiday_wait_since > HOLIDAY_TREE_WAIT_MS) {
