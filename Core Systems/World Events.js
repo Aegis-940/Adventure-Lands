@@ -15,21 +15,9 @@ function engage_hp_ok(e) {
 	return boss_engageable(e.name, e.data);
 }
 
-let _holiday_tried = false;
-
 function event_goal() {
-	if (parent.S.holidayseason && !character.s.holidayspirit && !_holiday_tried) {
-		return {
-			label: "holiday-tree",
-			to: "town",
-			disengage: true,
-			on_arrive: () => {
-				_holiday_tried = true;
-				parent.socket.emit("interaction", { type: "newyear_tree" });
-			},
-		};
-	}
-	if (character.s.holidayspirit) _holiday_tried = false;
+	const tree = holiday_tree_goal();
+	if (tree) return tree;
 
 	const target = best_event_target();
 	boss_field_watch(target);
@@ -73,9 +61,14 @@ function event_goal() {
 		return { label, map: character.map, x: (area[0] + area[2]) / 2, y: (area[1] + area[3]) / 2, radius: EVENT_PLACE_ARRIVE, disengage: true };
 	}
 
-	if (!target.map || !isFinite(target.x) || !isFinite(target.y)) return null;
+	const at = event_location(target);
+	if (!at.map || !isFinite(at.x) || !isFinite(at.y)) return null;
 
-	return { label, map: target.map, x: target.x, y: target.y, radius: EVENT_PLACE_ARRIVE, disengage: true };
+	return { label, map: at.map, x: at.x, y: at.y, radius: EVENT_PLACE_ARRIVE, disengage: true };
+}
+
+function event_location(target) {
+	return target.map ? target : target.data;
 }
 
 function event_wait_goal(target, label) {
@@ -84,7 +77,7 @@ function event_wait_goal(target, label) {
 }
 
 function event_place(target, boss) {
-	return target.spot || (target.join ? boss : target);
+	return target.spot || (target.join ? boss : event_location(target));
 }
 
 const BOSS_WATCH_MS = 10000;
@@ -165,13 +158,60 @@ function best_event_target() {
 		.filter(e => e.data?.live)
 		.filter(e => engage_hp_ok(e))
 		.map(e => ({ ...e, seen: !!event_monster(e.name) }))
-		.sort((a, b) => (b.seen - a.seen) || event_hp_fraction(a.data) - event_hp_fraction(b.data));
+		.sort((a, b) => (!!a.rescue - !!b.rescue) || (b.seen - a.seen) || event_hp_fraction(a.data) - event_hp_fraction(b.data));
 
 	return alive_sorted.length ? alive_sorted[0] : null;
 }
 
 function event_hp_fraction(data) {
 	return data.max_hp ? data.hp / data.max_hp : 1;
+}
+
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// HOLIDAY TREE — the New Year Tree's Holiday Spirit on every fighter: whoever stands by it takes it, and the party goes to it
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+const HOLIDAY_TREE_REACH = 280;
+const HOLIDAY_TREE_TOUCH_MS = 2000;
+const HOLIDAY_TREE_WAIT_MS = 60000;
+const HOLIDAY_TREE_BACKOFF_MS = 15 * 60000;
+
+let _holiday_wait_since = 0;
+let _holiday_backoff_until = 0;
+
+function holiday_tree_near() {
+	const tree = G.maps.main.ref.newyear_tree;
+	return character.map === "main" && Math.hypot(character.x - tree.x, character.y - tree.y) <= HOLIDAY_TREE_REACH;
+}
+
+function holiday_spirit_missing() {
+	return DUNGEON_PARTY.filter(name => name === character.name
+		? !character.s.holidayspirit
+		: party_state(name)?.holiday_spirit === false);
+}
+
+function holiday_tree_touch() {
+	if (!parent.S.holidayseason || character.s.holidayspirit || !holiday_tree_near()) return;
+	parent.socket.emit("interaction", { type: "newyear_tree" });
+}
+
+function holiday_tree_goal() {
+	const now = Date.now();
+	if (!parent.S.holidayseason || now < _holiday_backoff_until || !holiday_spirit_missing().length) {
+		_holiday_wait_since = 0;
+		return null;
+	}
+	if (!holiday_tree_near()) {
+		_holiday_wait_since = 0;
+		return { label: "holiday-tree", to: "town", disengage: true };
+	}
+	if (!_holiday_wait_since) _holiday_wait_since = now;
+	if (now - _holiday_wait_since > HOLIDAY_TREE_WAIT_MS) {
+		_holiday_backoff_until = now + HOLIDAY_TREE_BACKOFF_MS;
+		log_msg("warn", `Holiday tree: ${holiday_spirit_missing().join(", ")} still without Holiday Spirit after ${HOLIDAY_TREE_WAIT_MS / 1000}s — trying again in ${HOLIDAY_TREE_BACKOFF_MS / 60000} min.`);
+		return null;
+	}
+	return { local: "keep", label: "holiday-tree", disengage: true };
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -234,4 +274,5 @@ function loot_step() {
 
 on_boot("World Events", () => {
 	on_game_event = announce_game_event;
+	every("holiday tree", { ms: HOLIDAY_TREE_TOUCH_MS }, holiday_tree_touch);
 });

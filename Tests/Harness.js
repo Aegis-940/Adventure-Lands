@@ -312,6 +312,7 @@ async function boot(fixture, options) {
 	ctx.parent.damage_multiplier = ctx.damage_multiplier;
 	run_file(ctx, "runner_functions.js", game.runner, "script", log);
 	run_file(ctx, "runner_compat.js", game.compat, "script", log);
+	vm.runInContext("process_game_data()", ctx);
 	const game_errors = log.errors.length;
 
 	const name = fixture.character.name;

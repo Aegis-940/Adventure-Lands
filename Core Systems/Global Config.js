@@ -18,7 +18,7 @@ const DUNGEON_FOLLOWERS           = ["Ulric", "Riva"];
 const LOOT_THRESHOLD = 6;
 
 const ALL_BOSSES = ["grinch", "icegolem", "dragold", "mrgreen", "mrpumpkin", "greenjr", "jr", "franky", "rgoo", "bgoo", "crabxx",
-	"horseman", "gargoyle"];
+	"horseman", "gargoyle", "rudolph"];
 
 const LOCATIONS = {
 	bat:        [{ map: "cave", x: 1200, y: -782 }],
@@ -118,7 +118,9 @@ const EVENT_LOCATIONS = [
 	{ name: "franky", join: true, engage_below: 0.95, leash: false, spot: { x: -19, y: 36 }, avoid: ["oneeye"] },
 	{ name: "horseman", join: true, leash: false },
 	{ name: "graveyard", join: true, leash: false, mtypes: ["gargoyle", "ghoul", "zombie"], wait: { x: 255, y: -1430 } },
-	// { name: "icegolem", join: true, engage_below: 0.95 },
+	{ name: "icegolem", join: true, engage_below: 0.95 },
+	{ name: "grinch" },
+	{ name: "rudolph", rescue: true },
 	// { name: "crabxx", join: true, kite: { x: -1000, y: 1700, radius: 105 } },
 	// { name: "wabbit", dynamic: true },
 ];

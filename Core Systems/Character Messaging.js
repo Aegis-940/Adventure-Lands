@@ -123,6 +123,7 @@ function get_full_character_state() {
 		ship_slots: shippable_loot().length,
 		cipher_bag: cipher_bag(),
 		mluck_until: character.s.mluck ? Date.now() + character.s.mluck.ms : 0,
+		holiday_spirit: !!character.s.holidayspirit,
 		last_seen: Date.now(),
 	};
 }
