@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ODINO — the mforest spawn: Myras holds them with her spiked shield and swaps her luck shield in just before each kill
+// ODINO — the mforest spawn: Myras holds them with her spiked shield and swaps her luck shield in just before each kill; Ulric rolls his loaded die, Myras wears her luck orb
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 function odino_dying(ctx) {
@@ -16,6 +16,7 @@ encounter("odino", {
 	homes: ["odino"],
 	mtypes: ["odino"],
 	gear: {
-		priest: { loadout: ctx => odino_dying(ctx) ? "luck" : "spiked" },
+		warrior: { orb: "orb_dps" },
+		priest: { loadout: ctx => odino_dying(ctx) ? "luck" : "spiked", orb: "orb_luck" },
 	},
 });

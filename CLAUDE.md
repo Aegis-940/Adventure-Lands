@@ -101,7 +101,7 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 | `Rime Djinn.js` | **Required.** The shell: the predicates every fighter's targeting uses, Ulric's shell windows and deadline stomp (generic stomp stays in Warrior Skills), Riva's shell shot, the spawn gear and the hold weapon while a Djinn is held or shelled |
 | `Mummy.js` | Spawn: Myras wears her luck orb and the `zap_on` ring and zap-pulls fresh mummies, and doesn't curse them; Ulric doesn't agitate them; Riva spends no mark or supershot on them |
 | `Targetron-Sparkbot.js` | Spawn (the uhills targetrons and sparkbots): Myras's luck gear and no curse, the party's farm focus, Ulric agitates sparkbots |
-| `Odino.js` | Spawn: Myras holds odinos in her +6 spiked shield (`sshield`, armor, resistance and damage return) and swaps her luck shield (`mshield`) in before each kill, the same `luck_due()` timing as the bscorpion camp |
+| `Odino.js` | Spawn: Myras holds odinos in her +6 spiked shield (`sshield`, armor, resistance and damage return) and swaps her luck shield (`mshield`) in before each kill, the same `luck_due()` timing as the bscorpion camp. Ulric wears his loaded die and Myras her luck orb |
 | `Dryad.js`, `Fireroamer.js` | Spawns: Myras's mdef or fire-resistance gear, fireroamer's skipped panic check and agitate conditions, no ranger skills |
 | `Halloween Bosses.js` | mrpumpkin, mrgreen, the Headless Horseman (nightly, `join`) and the Graveyard Rising Gargoyle: Myras tanks, Ulric taunts them onto himself and cleaves with one in reach, single-target sets for Ulric and Riva |
 | `Crabxx.js` | The kited boss (event off today) and its crabx adds: AOE sets, Myras tanks, Riva shoots adds only once targeted, Ulric agitates a pack of five |
