@@ -60,7 +60,7 @@ var CONFIG = {
 
 var destination = null;
 
-var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE, "mshield", "lmace", "elixirluck", "orboftemporal", "orboffire", "xgloves", "xpants", "xboots"];
+var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE, "mshield", "sshield", "lmace", "elixirluck", "orboftemporal", "orboffire", "xgloves", "xpants", "xboots"];
 
 var item_order = { ...ITEM_ORDER_BASE };
 
@@ -82,6 +82,10 @@ var equipment_sets = {
 	luck: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
 		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
+	],
+	spiked: [
+		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
+		{ item_name: "sshield", slot: "offhand", level: 6, l: "" },
 	],
 	luck_lantern: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },

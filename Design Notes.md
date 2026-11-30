@@ -120,6 +120,10 @@ The desertland fireroamer spawn: Myras wears `fireres` and `orb_fire`, and skips
 
 These used to apply whenever `home` was fireroamer. As settings of a spawn encounter they hold only on the spawn's map, so away from it, at a boss or in town, Myras's panic check runs again (one golden re-recorded, `synthetic-fireroamer-away-Myras`).
 
+### `Odino.js`
+
+The mforest odino spawn (2026-11-30, the user's call). Myras's loadout is `spiked`: the `lmace` with a +6 `sshield` in the offhand, which gives armor, resistance and damage return where `mshield` gives luck. Among the odinos targeting someone, the one with the least `remaining_hp()` is watched, and once `luck_due()` says it is within the kill lead (the same `luck_lead_ms` and `luck_burst_hp` as the bscorpion camp) her loadout becomes `luck` (`lmace` + `mshield`), latched to that odino until it dies. Only the shield changes; the mace is in both sets. `sshield` is on her keep list so the hand-off doesn't ship it to Riff.
+
 ### `Mummy.js`
 
 The spookytown spawn. It moved out of four role files on 2026-10-15: Myras's orb entry in `MONSTER_GEAR_OVERRIDES`, `no_curse_homes`, `zap_pull_homes`, Ulric's `agitate_blacklist` and Riva's `skill_blacklist`. `zap_pull` is now a setting of a live spawn encounter, so the zap pull holds only on the spawn's map.
