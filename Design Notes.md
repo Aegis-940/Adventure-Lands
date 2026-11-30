@@ -971,6 +971,15 @@ The five Darkforge pieces (`xhelmet`, `xarmor`, `xpants`, `xboots`, `xgloves`) g
 
 The chances with the lucky slot, at grace 2, from +3 are about 86%, 68%, 42% and 30%, so a +7 takes about 15 pieces from +0: most copies are destroyed, and that is the price, not a fault. Each +7 costs about 200-330M, mostly scroll2 at 1.6M.
 
+### `Merchant Upgrading.js` — alloyquiver to +7
+
+Riva's `alloyquiver` goes to +7 with scroll2 and primlings at most and nothing spent that buys no chance (the user's call, 11-30). It is a rare drop (targetron 1 in 4,000), so a destroyed copy costs more than any scroll, and every roll is taken at its best chance. Its grades are `[0,5,10,12]`: grade 1 to +4, grade 2 from +5, unlike the Darkforge pieces it was copied from (scroll2 everywhere, primlings from +3). By the server's formula at zero grace:
+- +0→+3 with scroll1 and a primling is 100%, the same as scroll2, at 520k a roll against 1.6M. The primling also gives the same 0.4 grace that scroll2's "high" gave, so the grace carried to +6 and +7 is unchanged. Without the primling at +0 the roll is still 99.998%, and the grace is the only thing it buys (~0.8 points at +6, ~0.45 at +7).
+- +3→+4 and +4→+5 take scroll2 and a primling: 100% and 94% (the high cap, `p0+0.36`), against 92% and 81% with scroll1 and a primling, whose cap is `p0+0.24`.
+- +5→+6 and +6→+7 accept only scroll2, and the primling (one grade below, `p×1.15 + grace/3.2`) lifts them from 38% to ~44% and from 24% to ~28%.
+
+Against the old profile the chances and the grace are the same at every level, and a quiver costs ~3.2M less to reach +5.
+
 ### `Merchant Upgrading.js` — ololipops when primlings are short
 
 During the Halloween event (from 10-17) Riff buys ~150–200 ololipops a day and the party farms ~250 primlings, so primlings bind, not ololipops. The profile is `primling_from: 6, max_level: 9`: the upgrader does the +8→+9 roll itself (scroll2, one primling, the lucky slot, no grace top-up) and leaves +9s alone, and `lolipop_push()` isn't run during the event.
