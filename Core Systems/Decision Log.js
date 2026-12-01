@@ -2,7 +2,7 @@
 // DECISION LOG — what this character chose and what came of it, summed per ledger window and archived beside the ledger
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-const DECISION_RING = 50;
+const DECISION_RING = 150;
 const DECISION_RING_MS = 10000;
 const DECISION_SAMPLE_MS = 1000;
 const DECISION_PULL_AGGRO_CAP = 10;
@@ -63,11 +63,13 @@ function record_action(label, target) {
 	try {
 		const entry = decision_add(_decisions.actions, label, "n", 1);
 		const pull = !!target && target.type === "monster" && !target.target;
-		if (!pull) return;
+		const hp = Math.round(100 * character.hp / character.max_hp);
+		const on = target ? (target === character ? character.name : target.name || target.mtype) : null;
+		if (!pull) return decision_ring_push("action", label, { on, hp, targets: character.targets });
 		const aggro = Math.min(monsters_targeting_me(), DECISION_PULL_AGGRO_CAP);
 		entry.pulls = (entry.pulls || 0) + 1;
 		_decisions.pulls[aggro] = (_decisions.pulls[aggro] || 0) + 1;
-		decision_ring_push("pull", label, { mob: target.mtype, aggro });
+		decision_ring_push("pull", label, { mob: target.mtype, aggro, hp });
 	} catch (e) { }
 }
 
