@@ -977,6 +977,10 @@ The five Darkforge pieces (`xhelmet`, `xarmor`, `xpants`, `xboots`, `xgloves`) g
 
 The chances with the lucky slot, at grace 2, from +3 are about 86%, 68%, 42% and 30%, so a +7 takes about 15 pieces from +0: most copies are destroyed, and that is the price, not a fault. Each +7 costs about 200-330M, mostly scroll2 at 1.6M.
 
+### `Merchant Upgrading.js` — sshield to +7
+
+The spiked shield goes to +7 with scroll2 at most and primlings only where they pay (the user's call, 12-01), for Myras's odino set. Its grades are `[4,8,10,12]`: grade 0 to +3 and grade 1 from +4, so scroll0 then scroll1 is all the server asks for, and scroll2 is never needed. By the server's formula with the lucky slot (base grace 1 to 3.5, a +0 at ~15k): scroll0 to +4 and scroll1 from +4, no primling, is the cheapest at ~1.1-1.4M per +7, with chances of about 100, 99, 99, 75-84, 64-71, 43-46 and 27-29%. A copy is worth so little that losing it is cheaper than buying chance: scroll1 on +3→+4 (the high bonus, 75% to 90%) costs ~1.7M per +7, a primling on +6→+7 (27% to ~45%) ~1.9M, and scroll2 from +4 ~25M. So `primling_from` is left out and the profile uses none. The price is copies: a +7 takes about 16 shields from +0. If shields bind instead of gold, a primling on +6→+7 cuts that to about 10.
+
 ### `Merchant Upgrading.js` — alloyquiver to +7
 
 Riva's `alloyquiver` goes to +7 with scroll2 and primlings at most and nothing spent that buys no chance (the user's call, 11-30). It is a rare drop (targetron 1 in 4,000), so a destroyed copy costs more than any scroll, and every roll is taken at its best chance. Its grades are `[0,5,10,12]`: grade 1 to +4, grade 2 from +5, unlike the Darkforge pieces it was copied from (scroll2 everywhere, primlings from +3). By the server's formula at zero grace:
