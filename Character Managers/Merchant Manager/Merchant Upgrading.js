@@ -22,7 +22,7 @@ var UPGRADE_PROFILE = {
 	broom:        { scroll0_until: 0, scroll1_until: 7, scroll2_until: 9, primling_from: 7, max_level: 7 },
 	harbringer:   { scroll0_until: 0, scroll1_until: 4, scroll2_until: 9, primling_from: 4, max_level: 7 },
 	t2quiver:     { scroll0_until: 0, scroll1_until: 4, scroll2_until: 9, primling_from: 4, max_level: 7 },
-	mshield:      { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, essence_at: 6, max_level: 7 },
+	mshield:      { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, essence_from: 6, max_level: 8 },
 	supermittens: { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, max_level: 6 },
 	lmace:        { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, max_level: 5 },
 	bataxe:       { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 6, max_level: 9 },
@@ -279,7 +279,7 @@ function profile_plan() {
 	return item => {
 		const profile = UPGRADE_PROFILE[item.name];
 		const level = item.level || 0;
-		return profile && item.name !== target && level < profile.max_level && level !== profile.essence_at ? profile : null;
+		return profile && item.name !== target && level < profile.max_level && !(level >= profile.essence_from) ? profile : null;
 	};
 }
 
@@ -295,7 +295,7 @@ async function upgrade_target_pass(abandoned) {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ESSENCE FINISH — at a profile's essence_at level: primlings to the chance cap, then scroll2 + Primordial Essence in the lucky slot
+// ESSENCE FINISH — from a profile's essence_from level to its max: primlings to the chance cap, then scroll2 + Primordial Essence in the lucky slot
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 var ESSENCE_KIT = { scroll: "scroll2", offering: "offering" };
@@ -304,7 +304,7 @@ var ESSENCE_FLAT_OFFERINGS = 3;
 
 function essence_due(item) {
 	const profile = item && UPGRADE_PROFILE[item.name];
-	return !!profile && profile.essence_at === (item.level || 0);
+	return !!profile && (item.level || 0) >= profile.essence_from && (item.level || 0) < profile.max_level;
 }
 
 async function essence_grace(slot) {
