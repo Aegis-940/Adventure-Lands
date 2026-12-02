@@ -22,7 +22,7 @@ var UPGRADE_PROFILE = {
 	broom:        { scroll0_until: 0, scroll1_until: 7, scroll2_until: 9, primling_from: 7, max_level: 7 },
 	harbringer:   { scroll0_until: 0, scroll1_until: 4, scroll2_until: 9, primling_from: 4, max_level: 7 },
 	t2quiver:     { scroll0_until: 0, scroll1_until: 4, scroll2_until: 9, primling_from: 4, max_level: 7 },
-	mshield:      { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, max_level: 6 },
+	mshield:      { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, essence_at: 6, max_level: 7 },
 	supermittens: { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, max_level: 6 },
 	lmace:        { scroll0_until: 0, scroll1_until: 0, scroll2_until: 9, primling_from: 3, max_level: 5 },
 	bataxe:       { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 6, max_level: 9 },
@@ -223,7 +223,7 @@ async function auto_grace_pass() {
 var UPGRADE_SCROLLS = ["scroll0", "scroll1", "scroll2", "cscroll0", "cscroll1", "cscroll2"];
 
 function upgrade_job_item(item) {
-	if (UPGRADE_SCROLLS.includes(item.name) || item.name === "offeringp") return true;
+	if (UPGRADE_SCROLLS.includes(item.name) || item.name === "offeringp" || item.name === ESSENCE_KIT.offering) return true;
 	const target = upgrade_target();
 	if (item.name === target.name) return below_max_level(item, target.level);
 	const profile = UPGRADE_PROFILE[item.name] || COMBINE_PROFILE[item.name];
@@ -278,7 +278,8 @@ function profile_plan() {
 	const target = upgrade_target_open() ? upgrade_target().name : null;
 	return item => {
 		const profile = UPGRADE_PROFILE[item.name];
-		return profile && item.name !== target && (item.level || 0) < profile.max_level ? profile : null;
+		const level = item.level || 0;
+		return profile && item.name !== target && level < profile.max_level && level !== profile.essence_at ? profile : null;
 	};
 }
 
@@ -289,6 +290,63 @@ async function upgrade_target_pass(abandoned) {
 	if (progressed && !upgrade_target_open()) {
 		const target = upgrade_target();
 		log_msg("event", `🎯 Upgrade target reached: ${target.count}x ${target.name} +${target.level}.`);
+	}
+	return progressed;
+}
+
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// ESSENCE FINISH — at a profile's essence_at level: primlings to the chance cap, then scroll2 + Primordial Essence in the lucky slot
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+var ESSENCE_KIT = { scroll: "scroll2", offering: "offering" };
+
+function essence_due(item) {
+	const profile = item && UPGRADE_PROFILE[item.name];
+	return !!profile && profile.essence_at === (item.level || 0);
+}
+
+async function essence_grace(slot) {
+	const cap = upgrade_chance_cap(character.items[slot], ESSENCE_KIT);
+	let chance = await upgrade_chance(slot, ESSENCE_KIT);
+	while (chance < cap - 1e-9 && inventory_slot("offeringp") !== null) {
+		await offer_grace(slot);
+		const next = await upgrade_chance(slot, ESSENCE_KIT);
+		if (next <= chance) break;
+		chance = next;
+	}
+	return { chance, cap };
+}
+
+async function essence_finish_pass(abandoned) {
+	let progressed = false;
+	for (let i = 0; i < character.items.length && !abandoned(); i++) {
+		const item = character.items[i];
+		if (!essence_due(item)) continue;
+		if (inventory_slot(ESSENCE_KIT.offering) === null) {
+			log_msg("info", `Skipping ${item.name} +${item.level}: no Primordial Essence for its finishing roll.`);
+			break;
+		}
+		if (inventory_slot(ESSENCE_KIT.scroll) === null) {
+			const needed = character.items.filter(essence_due).length;
+			if (!await buy_scrolls(ESSENCE_KIT.scroll, needed, `finishing ${item.name} +${item.level}`)) break;
+		}
+
+		const { chance, cap } = await essence_grace(i);
+		const graced = character.items[i].grace || 0;
+		use_mass_production(item.level);
+		let result;
+		try {
+			result = await upgrade_in_lucky_slot(i, inventory_slot(ESSENCE_KIT.scroll), inventory_slot(ESSENCE_KIT.offering));
+		} catch (e) {
+			catcher(e, `essence_finish_pass: ${item.name} +${item.level}`);
+			await restore_lucky_slot();
+			continue;
+		}
+		await restore_lucky_slot();
+		log_msg("event", `${result.success ? "✅" : "💥"} ${item.name} +${item.level} → +${item.level + 1} with Primordial Essence `
+			+ `at ${(100 * chance).toFixed(1)}% (cap ${(100 * cap).toFixed(1)}%, grace ${graced}).`);
+		progressed = true;
+		task_heartbeat();
 	}
 	return progressed;
 }
@@ -322,10 +380,12 @@ async function withdraw_offering() {
 
 	log_msg("info", "Withdrawing offeringp for upgrades that require it.");
 
-	try {
-		await withdraw_item("offeringp");
-	} catch (e) {
-		catcher(e, "withdraw_offering");
+	for (const name of ["offeringp", ESSENCE_KIT.offering]) {
+		try {
+			await withdraw_item(name);
+		} catch (e) {
+			catcher(e, "withdraw_offering: " + name);
+		}
 	}
 }
 
@@ -647,7 +707,9 @@ async function auto_upgrade(abandoned) {
 	do {
 		await buy_for_upgrade();
 		const target_progressed = await upgrade_target_pass(abandoned);
-		pass_progressed = await upgrade_pass(abandoned, profile_plan()) || target_progressed;
+		const profile_progressed = await upgrade_pass(abandoned, profile_plan());
+		const essence_progressed = await essence_finish_pass(abandoned);
+		pass_progressed = profile_progressed || essence_progressed || target_progressed;
 		if (pass_progressed) progressed = true;
 	} while (pass_progressed && !abandoned());
 
