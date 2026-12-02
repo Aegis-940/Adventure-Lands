@@ -300,6 +300,8 @@ async function upgrade_target_pass(abandoned) {
 
 var ESSENCE_KIT = { scroll: "scroll2", offering: "offering" };
 
+var ESSENCE_FLAT_OFFERINGS = 3;
+
 function essence_due(item) {
 	const profile = item && UPGRADE_PROFILE[item.name];
 	return !!profile && profile.essence_at === (item.level || 0);
@@ -308,13 +310,22 @@ function essence_due(item) {
 async function essence_grace(slot) {
 	const cap = upgrade_chance_cap(character.items[slot], ESSENCE_KIT);
 	let chance = await upgrade_chance(slot, ESSENCE_KIT);
-	while (chance < cap - 1e-9 && inventory_slot("offeringp") !== null) {
+	let offered = 0;
+	let flat = 0;
+	while (chance < cap - 1e-9 && flat < ESSENCE_FLAT_OFFERINGS && inventory_slot("offeringp") !== null) {
 		await offer_grace(slot);
+		offered++;
 		const next = await upgrade_chance(slot, ESSENCE_KIT);
-		if (next <= chance) break;
-		chance = next;
+		if (next > chance + 1e-9) {
+			chance = next;
+			flat = 0;
+		} else {
+			flat++;
+		}
+		log_msg("info", `🙏 ${character.items[slot].name} +${character.items[slot].level} grace ${character.items[slot].grace || 0}: `
+			+ `${(100 * chance).toFixed(2)}% of ${(100 * cap).toFixed(2)}%`);
 	}
-	return { chance, cap };
+	return { chance, cap, offered };
 }
 
 async function essence_finish_pass(abandoned) {
@@ -331,7 +342,7 @@ async function essence_finish_pass(abandoned) {
 			if (!await buy_scrolls(ESSENCE_KIT.scroll, needed, `finishing ${item.name} +${item.level}`)) break;
 		}
 
-		const { chance, cap } = await essence_grace(i);
+		const { chance, cap, offered } = await essence_grace(i);
 		const graced = character.items[i].grace || 0;
 		use_mass_production(item.level);
 		let result;
@@ -344,7 +355,7 @@ async function essence_finish_pass(abandoned) {
 		}
 		await restore_lucky_slot();
 		log_msg("event", `${result.success ? "✅" : "💥"} ${item.name} +${item.level} → +${item.level + 1} with Primordial Essence `
-			+ `at ${(100 * chance).toFixed(1)}% (cap ${(100 * cap).toFixed(1)}%, grace ${graced}).`);
+			+ `at ${(100 * chance).toFixed(1)}% (cap ${(100 * cap).toFixed(1)}%, grace ${graced} after ${offered} primlings).`);
 		progressed = true;
 		task_heartbeat();
 	}
