@@ -92,6 +92,9 @@ var equipment_sets = {
 		{ item_name: "candycanesword", slot: "mainhand" },
 		{ item_name: "candycanesword", slot: "offhand" },
 	],
+	candycane_main: [
+		{ item_name: "candycanesword", slot: "mainhand" },
+	],
 	panic: PANIC_ORB_SET,
 	orb_dps: [
 		{ item_name: "cave_loaded_die", slot: "orb", level: 2, l: "l" },

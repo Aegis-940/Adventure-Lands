@@ -111,6 +111,7 @@ function find_monsters_in_cleave_range() {
 var SUGAR_RUSH = {
 	status: "sugarrush",
 	set: "candycane",
+	mainhand_set: "candycane_main",
 	label: "Sugar Rush",
 };
 
@@ -131,6 +132,14 @@ function swing_possible(target) {
 
 function chosen_weapon_set() {
 	return resolve_warrior_weapon() || weapon_set_to_restore();
+}
+
+function rolls_sugar_rush(item) {
+	return !!item && G.items[item.name].ability === SUGAR_RUSH.status;
+}
+
+function candy_set(shadow) {
+	return rolls_sugar_rush(shadow.slots.offhand) ? SUGAR_RUSH.mainhand_set : SUGAR_RUSH.set;
 }
 
 function sugar_rush_wanted() {
@@ -195,7 +204,8 @@ function weapon_burst(cleave, rush, swing_target) {
 	const axe = equip_plan(cleave ? CLEAVE_SET : []);
 	const shadow = axe.shadow;
 	const axe_worn = !!shadow.slots.mainhand && shadow.slots.mainhand.name === CLEAVE_SET;
-	const candy = equip_plan(rush ? SUGAR_RUSH.set : [], shadow);
+	const candy_name = candy_set(shadow);
+	const candy = equip_plan(rush ? candy_name : [], shadow);
 	const back = equip_plan(restore, shadow);
 
 	const will_cleave = cleave && axe_worn;
@@ -211,9 +221,10 @@ function weapon_burst(cleave, rush, swing_target) {
 		owner: "weapon-burst",
 		arm: cleave ? CLEAVE_SET : [],
 		between: will_cleave ? fire_cleave : null,
-		then: hold ? SUGAR_RUSH.set : null,
+		then: hold ? candy_name : null,
 		hold,
 		restore: () => chosen_weapon_set() || restore,
+		restore_ready: true,
 	});
 	if (!hold) return true;
 
@@ -238,10 +249,9 @@ function sugar_rush_roll_logger() {
 	const _sugar_rush_roll_logger = data => {
 		if (!data || data.hid !== character.id || data.splash || data.miss || data.evade) return;
 		if (data.source !== "attack" && data.source !== "cleave") return;
-		const canes = equipment_sets[SUGAR_RUSH.set].filter(entry =>
-			character.slots[entry.slot] && character.slots[entry.slot].name === entry.item_name).length;
-		errlog_count(`sugar rush roll ${data.source} ${canes}`);
-		if (data.trigger === SUGAR_RUSH.status) errlog_count(`sugar rush proc ${data.source} ${canes}`);
+		const rolling = ["mainhand", "offhand"].filter(slot => rolls_sugar_rush(character.slots[slot])).length;
+		errlog_count(`sugar rush roll ${data.source} ${rolling}`);
+		if (data.trigger === SUGAR_RUSH.status) errlog_count(`sugar rush proc ${data.source} ${rolling}`);
 	};
 
 	on_socket("hit", "sugar_rush_roll_logger", _sugar_rush_roll_logger);

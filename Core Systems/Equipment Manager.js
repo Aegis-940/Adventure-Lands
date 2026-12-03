@@ -494,15 +494,16 @@ function equip_burst(burst) {
 
 	if (!burst.restore) equip_release(token);
 	else if (burst.hold) setTimeout(() => restore_burst(token, burst.restore), burst.hold);
-	else restore_burst(token, burst.restore);
+	else restore_burst(token, burst.restore, burst.restore_ready);
 	return armed;
 }
 
 var _parked_restore = null;
 
-function restore_burst(token, restore) {
+function restore_burst(token, restore, send_ready) {
 	const back = equip_plan(restore() || []);
 	if (back.landing && equip_holds(token)) {
+		if (send_ready) emit_equip_ops(back.ops, back.shadow);
 		const parked = { token, restore };
 		_parked_restore = parked;
 		setTimeout(() => finish_parked_restore(parked), SLOT_FLIGHT_MS);

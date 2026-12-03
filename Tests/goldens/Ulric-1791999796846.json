@@ -49,9 +49,6 @@
      }
     },
     {
-     "event": "server replied"
-    },
-    {
      "event": "equip_batch",
      "payload": [
       {
@@ -77,10 +74,6 @@
       {
        "num": 40,
        "slot": "mainhand"
-      },
-      {
-       "num": 41,
-       "slot": "offhand"
       }
      ]
     },
