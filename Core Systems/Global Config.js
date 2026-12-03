@@ -11,6 +11,7 @@ const PARTY_MEMBERS               = ["Riva", "Myras", "Riff"];
 
 const MOVEMENT_LEADER             = "Myras";
 const BOSS_KITER                  = "Myras";
+const PARTY_TANK                  = "Myras";
 
 const DUNGEON_PARTY               = ["Myras", "Ulric", "Riva"];
 const DUNGEON_FOLLOWERS           = ["Ulric", "Riva"];

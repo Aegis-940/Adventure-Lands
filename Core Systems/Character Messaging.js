@@ -30,8 +30,9 @@ function cm_dispatch(name, data) {
 const CM_HANDLERS = {
 	"panic": (name, data) => {
 		if (name !== "Myras") return;
-		if (!data.state && panicking && !panic_scare_spent(panic_threat())) {
-			return set_panic(true, "holding for our own scare", false);
+		if (!data.state && panicking) {
+			const threat = panic_threat();
+			if (!panic_clear(threat) || !panic_scare_spent(threat)) return set_panic(true, "holding for our own all-clear", false);
 		}
 		set_panic(!!data.state, "broadcast from the healer", !!data.state);
 	},

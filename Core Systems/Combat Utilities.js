@@ -131,10 +131,15 @@ function boss_blocks_cleave(e) {
 
 const LETHAL_HIT_PCT = 0.5;
 const SPLASH_TOUCH_MARGIN = 10;
+const LETHAL_PACK_SECONDS = 5;
 
 function hit_too_big(mob, player) {
 	const hit = monster_hit_on(mob, player);
 	return hit >= player.max_hp * LETHAL_HIT_PCT || hit * mob.frequency >= player.max_hp;
+}
+
+function pack_too_big(dps) {
+	return character.name !== PARTY_TANK && dps * LETHAL_PACK_SECONDS >= character.max_hp;
 }
 
 function off_limits(mob) {
@@ -162,12 +167,14 @@ function must_not_touch(mob) {
 function splash_would_touch(mob, explosion) {
 	if (!explosion) return false;
 	const radius = explosion_radius(explosion) + SPLASH_TOUCH_MARGIN;
+	let loose_dps = mob.target ? 0 : monster_dps_on(mob, character);
 	for (const id in parent.entities) {
 		const e = parent.entities[id];
-		if (e.type !== "monster" || e.dead || e.id === mob.id) continue;
-		if (must_not_touch(e) && distance(e, mob) <= radius) return true;
+		if (e.type !== "monster" || e.dead || e.id === mob.id || distance(e, mob) > radius) continue;
+		if (must_not_touch(e)) return true;
+		if (!e.target) loose_dps += monster_dps_on(e, character);
 	}
-	return false;
+	return pack_too_big(loose_dps);
 }
 
 function safe_to_touch(mob, explosion) {
@@ -177,17 +184,25 @@ function safe_to_touch(mob, explosion) {
 function lethal_pursuer() {
 	let nearest = null;
 	let nearest_gap = Infinity;
+	let closest = null;
+	let closest_gap = Infinity;
+	let pack_dps = 0;
 	for (const id in parent.entities) {
 		const e = parent.entities[id];
-		if (e.type !== "monster" || e.dead || e.target !== character.name) continue;
-		if (kite_ring(e) || !hit_too_big(e, character)) continue;
+		if (e.type !== "monster" || e.dead || e.target !== character.name || kite_ring(e)) continue;
 		const gap = distance(character, e);
+		pack_dps += monster_dps_on(e, character);
+		if (gap < closest_gap) {
+			closest = e;
+			closest_gap = gap;
+		}
+		if (!hit_too_big(e, character)) continue;
 		if (gap < nearest_gap) {
 			nearest = e;
 			nearest_gap = gap;
 		}
 	}
-	return nearest;
+	return nearest || (pack_too_big(pack_dps) ? closest : null);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //

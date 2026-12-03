@@ -169,14 +169,23 @@ function party_allies() {
 	return allies;
 }
 
+function ally_in_danger(ally) {
+	return ally !== character && projected_hp(ally) < ally.max_hp * ENDANGER_FLOOR_PCT;
+}
+
+function heal_priority(ally) {
+	const pct = ally.hp / ally.max_hp;
+	return ally_in_danger(ally) ? pct - 1 : pct;
+}
+
 function find_heal_target() {
 	let lowest = character;
-	let lowest_pct = character.hp / character.max_hp;
+	let lowest_pct = heal_priority(character);
 
 	for (const ally of party_allies()) {
 		if (ally !== character && !is_in_range(ally, "heal")) continue;
 
-		const pct = ally.hp / ally.max_hp;
+		const pct = heal_priority(ally);
 		if (pct < lowest_pct) {
 			lowest_pct = pct;
 			lowest = ally;
@@ -290,7 +299,7 @@ function heal_wanted() {
 		heal_target.max_hp - delivered / 1.33
 	);
 
-	return heal_target.hp < heal_threshold && (heal_target === character || is_in_range(heal_target, "heal"));
+	return (heal_target.hp < heal_threshold || ally_in_danger(heal_target)) && (heal_target === character || is_in_range(heal_target, "heal"));
 }
 
 function attack_wanted() {
