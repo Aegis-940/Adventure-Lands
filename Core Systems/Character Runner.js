@@ -61,6 +61,7 @@ function run_basic_action(p, label, target) {
 		() => { errlog_time("await " + label, Date.now() - t0); },
 		e => {
 			if (!sent.backup) basic_action_failed(until, e);
+			else if (_basic_action_until === sent.until) _basic_action_until = sent.until = sent.until + BACKUP_SEND_MS;
 			catcher(e, label);
 		}
 	);
