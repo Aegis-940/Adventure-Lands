@@ -407,11 +407,9 @@ function _errlog_sample_vitals() {
 		v.heal_thr = Math.round(Math.max(ht.max_hp * 0.5, ht.max_hp - character.heal / 1.33));
 		v.heal_tgt_hp = ht.hp;
 		v.mp_cost = character.mp_cost;
-		const thr = CONFIG.healing
-			? CONFIG.healing.party_heal_threshold : 0.4;
 		v.hurt = (cache.party_members || []).filter(n => {
 			const a = get_player(n);
-			return a && !a.rip && a.hp < a.max_hp * thr;
+			return a && !a.rip && a.hp < a.max_hp * 0.4;
 		}).length;
 	}
 	_errlog_vitals.push(v);

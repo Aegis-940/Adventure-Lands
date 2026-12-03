@@ -262,52 +262,24 @@ function party_heal_emergency() {
 	return null;
 }
 
-function party_heal_outvalues_single(lowest) {
-	const party_value = party_heal_useful_total();
-	const single_value = lowest ? heal_useful(lowest, character.heal) : 0;
-	const critical = party_heal_critical_count();
-
-	if (party_value <= 0) {
-		sample_heal_choice(false, party_value, single_value, critical);
-		return false;
-	}
-
-	const party_cost = skill_mp_cost("partyheal");
-	const single_cost = Math.max(character.mp_cost || 1, 1);
-	const wins = party_value / party_cost > (single_value / single_cost) * CONFIG.healing.party_heal_margin;
-
-	sample_heal_choice(wins, party_value, single_value, critical);
-	return wins;
-}
-
-function party_heal_on_spare_mana() {
-	return character.max_mp - character.mp < CONFIG.potions.mp_threshold && party_heal_useful_total() >= partyheal_base();
+function party_heal_topup() {
+	return character.mp >= character.max_mp * CONFIG.healing.party_heal_topup_mp_pct && party_heal_useful_total() >= partyheal_base();
 }
 
 function handle_party_heal() {
 	if (character.mp < character.max_mp * CONFIG.healing.party_heal_min_mp_pct) return;
 	if (is_on_cooldown("partyheal")) return;
 
-	const reason = party_heal_emergency() || (party_heal_on_spare_mana() ? "spare" : null);
+	const reason = party_heal_emergency() || (party_heal_topup() ? "topup" : null);
+	if (!reason) return;
 
-	if (!reason) {
-		let threshold = CONFIG.healing.party_heal_threshold;
-		if (character.map !== destination.map) {
-			threshold = 0.75;
-		}
-
-		const lowest = cache.heal_target;
-		if (!lowest || !lowest.max_hp || lowest.hp >= lowest.max_hp * threshold) return;
-		if (!party_heal_outvalues_single(lowest)) return;
-	} else {
-		const lowest = cache.heal_target;
-		sample_heal_choice(
-			reason,
-			party_heal_useful_total(),
-			lowest ? heal_useful(lowest, character.heal) : 0,
-			party_heal_critical_count()
-		);
-	}
+	const lowest = cache.heal_target;
+	sample_heal_choice(
+		reason,
+		party_heal_useful_total(),
+		lowest ? heal_useful(lowest, character.heal) : 0,
+		party_heal_critical_count()
+	);
 
 	parent.next_skill.partyheal = new Date(Date.now() + G.skills.partyheal.cooldown);
 	use_skill("partyheal").catch(e => catcher(e, "partyheal"));

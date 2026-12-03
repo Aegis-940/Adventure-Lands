@@ -28,9 +28,8 @@ var CONFIG = {
 	},
 
 	healing: {
-		party_heal_threshold: 0.40,
 		party_heal_min_mp_pct: 0.25,
-		party_heal_margin: 1.0,
+		party_heal_topup_mp_pct: 0.50,
 		party_heal_critical_pct: 0.35,
 		party_heal_critical_count: 2,
 		party_heal_self_pct: 0.50,
