@@ -495,6 +495,7 @@ var _parked_restore = null;
 function restore_burst(token, restore) {
 	const back = equip_plan(restore() || []);
 	if (back.landing && equip_holds(token)) {
+		emit_equip_ops(back.ops, back.shadow);
 		const parked = { token, restore };
 		_parked_restore = parked;
 		setTimeout(() => finish_parked_restore(parked), SLOT_FLIGHT_MS);

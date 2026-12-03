@@ -27,6 +27,8 @@ function next_action_delay(ms) {
 	return ms > 200 ? 200 : ms > 50 ? 50 : 10;
 }
 
+var BASIC_ACTION_REPLY_MS = 1000;
+
 let _basic_action_until = 0;
 let _basic_action_count = 0;
 
@@ -48,8 +50,7 @@ function basic_action_retry_at(e) {
 function run_basic_action(p, label, target) {
 	record_action(label, target);
 	_basic_action_count++;
-	const freq = character.frequency > 0 ? character.frequency : 1.1;
-	const until = Date.now() + 1000 / freq;
+	const until = Date.now() + BASIC_ACTION_REPLY_MS;
 	_basic_action_until = until;
 	const t0 = Date.now();
 	Promise.resolve(p).then(
@@ -59,6 +60,10 @@ function run_basic_action(p, label, target) {
 			catcher(e, label);
 		}
 	);
+}
+
+function basic_action_reply(data) {
+	if (data && data.name === "attack" && !data.reason) _basic_action_until = 0;
 }
 
 function start_action_loop(action) {
@@ -119,6 +124,7 @@ function run_character(s) {
 	state_cache_loop();
 	on_character("new_map", "town_landed", town_landed);
 	on_character("new_map", "map_changed", map_changed);
+	on_socket("skill_timeout", "basic_action_reply", basic_action_reply);
 
 	async function main_tick() {
 		errlog_beat("main_loop");

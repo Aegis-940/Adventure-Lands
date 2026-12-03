@@ -49,9 +49,6 @@
      }
     },
     {
-     "event": "server replied"
-    },
-    {
      "event": "equip_batch",
      "payload": [
       {
@@ -184,9 +181,6 @@
      "payload": {
       "name": "stomp"
      }
-    },
-    {
-     "event": "server replied"
     },
     {
      "event": "equip_batch",
