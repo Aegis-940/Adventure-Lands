@@ -127,11 +127,92 @@ function warrior_clear_overlap(target) {
 	return true;
 }
 
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// STANDOFF — where every cleave hit can roll sugar rush: the target in reach, no monster on top of him
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+var STANDOFF_MIN_GAP = 8;
+var STANDOFF_GAPS = [12, 22, 32];
+var STANDOFF_ANGLES = 24;
+var STANDOFF_DAMAGE_WEIGHT = 4;
+var STANDOFF_TRAVEL_WEIGHT = 0.01;
+var STANDOFF_REGOAL_MS = 200;
+var STANDOFF_ARRIVE_PX = 4;
+
+var _standoff_at = 0;
+
+function standoff_wanted(target) {
+	if (!experiment_value("warrior_standoff", false)) return false;
+	return target.mtype === home && CONFIG.equipment.cleave_maps.includes(character.map);
+}
+
+function standoff_score(probe, target) {
+	const gap = distance(probe, target);
+	if (gap < STANDOFF_MIN_GAP || gap > character.range - STANDOFF_MIN_GAP) return null;
+
+	const radius = G.skills.cleave.range;
+	let total = 0;
+	let rolling = 0;
+	for (const id in parent.entities) {
+		const e = parent.entities[id];
+		if (e.type !== "monster" || e.dead) continue;
+		const d = distance(probe, e);
+		if (!encounter_allows("cleave", e)) {
+			if (d < radius + SKILL_BLOCKER_MARGIN) return 0;
+			continue;
+		}
+		if (!e.visible || d >= radius) continue;
+		total++;
+		if (d >= STANDOFF_MIN_GAP) rolling++;
+	}
+	return total * STANDOFF_DAMAGE_WEIGHT + rolling;
+}
+
+function standoff_spot(target) {
+	const probe = { x: character.x, y: character.y, awidth: get_width(character), aheight: get_height(character) };
+	const here = standoff_score(probe, target);
+	const info = { x: target.x, y: target.y, entity: target };
+
+	let best = null;
+	let best_value = here === null ? -Infinity : here;
+	for (const gap of STANDOFF_GAPS) {
+		for (let i = 0; i < STANDOFF_ANGLES; i++) {
+			const angle = (2 * Math.PI * i) / STANDOFF_ANGLES;
+			const r = centre_distance_for_gap(info, angle, gap);
+			probe.x = target.x + Math.cos(angle) * r;
+			probe.y = target.y + Math.sin(angle) * r;
+			const score = standoff_score(probe, target);
+			if (score === null || score <= here) continue;
+			const value = score - Math.hypot(probe.x - character.x, probe.y - character.y) * STANDOFF_TRAVEL_WEIGHT;
+			if (value <= best_value || !can_move_to(probe.x, probe.y)) continue;
+			best_value = value;
+			best = { x: probe.x, y: probe.y };
+		}
+	}
+	return { here, best };
+}
+
+function warrior_standoff(target) {
+	const now = Date.now();
+	if (character.moving && now - _standoff_at < STANDOFF_REGOAL_MS) return true;
+
+	const { here, best } = standoff_spot(target);
+	if (!best) return here !== null;
+	if (heading_to(best) || Math.hypot(best.x - character.x, best.y - character.y) <= STANDOFF_ARRIVE_PX) return true;
+	if (here !== null && now - _standoff_at < STANDOFF_REGOAL_MS) return true;
+	if (!local_move(best.x, best.y)) return here !== null;
+
+	_standoff_at = now;
+	errlog_count(here === null ? "standoff move: target unreachable" : "standoff move: better spot");
+	return true;
+}
+
 function warrior_engage_step(target) {
 	if (!is_in_range(target) || (target.moving && distance(character, target) > WARRIOR_CHASE_GAP)) {
 		warrior_close_in(target);
 		return true;
 	}
+	if (standoff_wanted(target)) return warrior_standoff(target);
 	return warrior_clear_overlap(target);
 }
 

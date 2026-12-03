@@ -4,7 +4,9 @@
 
 const EXPERIMENT_BLOCK_MIN = 30;
 
-var EXPERIMENTS = {};
+var EXPERIMENTS = {
+	warrior_standoff: { variants: { off: false, on: true } },
+};
 
 function experiment_variant(name) {
 	const e = EXPERIMENTS[name];
