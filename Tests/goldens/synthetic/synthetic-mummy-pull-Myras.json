@@ -84,11 +84,27 @@
   },
   "party_heal_tick": {
    "result": 40,
-   "sent": []
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "partyheal",
+      "target": null
+     }
+    }
+   ]
   },
   "party_heal_tick ready": {
    "result": 40,
-   "sent": []
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "partyheal",
+      "target": null
+     }
+    }
+   ]
   },
   "party_heal_tick ready calls": {
    "result": 40,

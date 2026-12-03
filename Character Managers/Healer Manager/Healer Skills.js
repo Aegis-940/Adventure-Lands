@@ -254,8 +254,13 @@ function sample_heal_choice(fired, party_value, single_value, critical) {
 	});
 }
 
+function self_heal_short() {
+	const swing_loss = evaded_incoming_dps(character) / character.frequency;
+	return swing_loss > 0 && character.hp - swing_loss < character.max_hp * CONFIG.healing.party_heal_self_pct;
+}
+
 function party_heal_emergency() {
-	if (character.max_hp && character.hp < character.max_hp * CONFIG.healing.party_heal_self_pct) return "self";
+	if (self_heal_short()) return "self";
 	if (character.max_hp && projected_hp(character, 0, self_heal_rate()) < character.max_hp * ENDANGER_FLOOR_PCT) return "self";
 	if (party_heal_critical_count() >= CONFIG.healing.party_heal_critical_count) return "party";
 	if (party_allies().some(ally_in_danger)) return "party";

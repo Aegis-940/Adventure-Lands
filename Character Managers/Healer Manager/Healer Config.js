@@ -33,7 +33,7 @@ var CONFIG = {
 		party_heal_topup_hp: 1600,
 		party_heal_critical_pct: 0.35,
 		party_heal_critical_count: 2,
-		party_heal_self_pct: 0.50,
+		party_heal_self_pct: 0.60,
 		skill_min_mp_pct: 0.40,
 		help_deficit: 500,
 		help_hp_pct: 0.70,
