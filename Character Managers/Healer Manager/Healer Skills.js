@@ -262,21 +262,14 @@ function party_heal_emergency() {
 	return null;
 }
 
-function party_heal_uncovered(ally, base) {
+function party_heal_uncovered(ally) {
 	const covered = ally === cache.heal_target ? heal_delivered(ally, character.heal) : 0;
-	const short = ally.max_hp - ally.hp + evaded_incoming_dps(ally) / character.frequency - covered;
-	return Math.min(heal_delivered(ally, base), Math.max(0, short));
-}
-
-function party_heal_uncovered_total() {
-	const base = partyheal_base();
-	let total = 0;
-	for (const ally of party_allies()) total += party_heal_uncovered(ally, base);
-	return total;
+	return ally.max_hp - ally.hp + evaded_incoming_dps(ally) / character.frequency - covered;
 }
 
 function party_heal_topup() {
-	return character.mp >= character.max_mp * CONFIG.healing.party_heal_topup_mp_pct && party_heal_uncovered_total() >= partyheal_base();
+	if (character.mp < character.max_mp * CONFIG.healing.party_heal_topup_mp_pct) return false;
+	return party_allies().some(ally => party_heal_uncovered(ally) >= CONFIG.healing.party_heal_topup_hp);
 }
 
 function handle_party_heal() {

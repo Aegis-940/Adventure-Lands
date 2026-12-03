@@ -30,6 +30,7 @@ var CONFIG = {
 	healing: {
 		party_heal_min_mp_pct: 0.25,
 		party_heal_topup_mp_pct: 0.65,
+		party_heal_topup_hp: 1600,
 		party_heal_critical_pct: 0.35,
 		party_heal_critical_count: 2,
 		party_heal_self_pct: 0.50,
