@@ -49,15 +49,6 @@
      }
     },
     {
-     "event": "equip_batch",
-     "payload": [
-      {
-       "num": 37,
-       "slot": "mainhand"
-      }
-     ]
-    },
-    {
      "event": "server replied"
     },
     {
@@ -65,6 +56,10 @@
      "payload": [
       {
        "num": 9,
+       "slot": "mainhand"
+      },
+      {
+       "num": 37,
        "slot": "offhand"
       }
      ]
@@ -203,15 +198,6 @@
      }
     },
     {
-     "event": "equip_batch",
-     "payload": [
-      {
-       "num": 15,
-       "slot": "mainhand"
-      }
-     ]
-    },
-    {
      "event": "server replied"
     },
     {
@@ -219,6 +205,10 @@
      "payload": [
       {
        "num": 9,
+       "slot": "mainhand"
+      },
+      {
+       "num": 15,
        "slot": "offhand"
       }
      ]
