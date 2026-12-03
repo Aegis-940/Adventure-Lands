@@ -147,6 +147,17 @@ Now:
 
 The cap of 13 stays (the user's call).
 
+**Panic walks everyone out of the pack** (`panic_clearance: 90`, every role; 2026-12-03, after Ulric died at 18:33:45 on `ba9d44d`):
+- Myras panicked, scared, and her 13 odinos dropped to 5.
+- Ulric took the broadcast, stopped swinging, and scared 0.8s later.
+- He died 2.9s after that with 12 on him: 21.8k damage in 10s, crits up to 962.
+
+Scare (server: `stop_pursuit()`, `abs`, `moving = false`) only clears the target. The odino stays where it is, and odinos are aggressive (`aggro` 0.2). An untargeted aggressive monster attacks any player within its 50px range in front of it, which makes that player its target. Ulric fights in melee, so he stood in the pack and picked them straight back up, and scare's 5s cooldown left him nothing for the rest. Riva had a 13% close call with 9 on her at 18:28:54 the same way.
+
+`panic_crowd()` (Movement Goal) answers while `panicking` if the live encounter sets `panic_clearance` and any monster is within it. It returns their centre. `movement_goal()` then returns the existing `evade` step away from that centre, which also calls `scare_off()`, ahead of every other goal but a lethal pursuer. The scared odinos stay put, so once a fighter is 90px clear (odino range 50 plus position lag) nothing re-targets them. The goal ends with the panic: Myras's all-clear for Ulric and Riva, her own recovery for her. Then she pulls the pack back with zap.
+
+Only odino sets it. Elsewhere `panic_crowd()` returns null and panic still stands still.
+
 The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `orb_luck` (`rabbitsfoot`). Those were already their `preferred_orb()` defaults, but as encounter answers they no longer give way to the XP orb when one of them is behind on XP. Panic still swaps in the panic orb, because both orb rules check it first.
 
 **Ulric and Riva hit the healthiest odino** (`target_weights`, 2026-12-03, the user's call). The idea is to kill the whole pack together so it respawns together. A grow spawn of 7 refills in 25ms while 4 or fewer are alive and waits 3–3.9s otherwise. With 3 or fewer alive, the server adds 2 temporary odinos per spawn. A full clump also gives every splash hit the most targets. The model is a level-90 party recorded from Riff's page on US IV on 12-02 (368s):
