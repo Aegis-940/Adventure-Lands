@@ -184,6 +184,8 @@ The zapper is already in ring2, so `zap_on` swaps nothing. The zap is a skill, n
 
 `zap_pull_target()` doesn't check the aggro cap. While her MP allows, every fresh odino within 420 is zapped, and the cap only governs what her basic attack pulls.
 
+**Zap is off at odino again** (2026-12-03, the user's call): `zap_pull` is gone from the encounter's settings. Her zap's other target, `bscorpion_damage_window()`, applies only at the camp, so she doesn't zap here at all. Fresh odinos come to her through her basic attack (under the 13 cap), Ulric's agitate and absorb. The zapper stays in ring2.
+
 ### `Mummy.js`
 
 The spookytown spawn. It moved out of four role files on 2026-10-15: Myras's orb entry in `MONSTER_GEAR_OVERRIDES`, `no_curse_homes`, `zap_pull_homes`, Ulric's `agitate_blacklist` and Riva's `skill_blacklist`. `zap_pull` is now a setting of a live spawn encounter, so the zap pull holds only on the spawn's map.
