@@ -283,7 +283,7 @@ function party_heal_on_spare_mana() {
 	return character.max_mp - character.mp < CONFIG.potions.mp_threshold && party_heal_useful_total() >= partyheal_base();
 }
 
-async function handle_party_heal() {
+function handle_party_heal() {
 	if (character.mp < character.max_mp * CONFIG.healing.party_heal_min_mp_pct) return;
 	if (is_on_cooldown("partyheal")) return;
 
@@ -308,7 +308,8 @@ async function handle_party_heal() {
 		);
 	}
 
-	await use_skill("partyheal");
+	parent.next_skill.partyheal = new Date(Date.now() + G.skills.partyheal.cooldown);
+	use_skill("partyheal").catch(e => catcher(e, "partyheal"));
 }
 
 
