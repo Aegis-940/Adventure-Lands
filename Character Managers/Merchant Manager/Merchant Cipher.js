@@ -279,6 +279,8 @@ var CIPHER_BUY_STOCK = 50;
 var CIPHER_BUY_EVERY_MS = 15000;
 var _cipher_buy_at = 0;
 
+var CIPHER_BUY_RACES = ["item_gone", "seller_gone", "insufficient_q"];
+
 function buy_cipher_ingredients() {
 	if (!setting("merchant_cipher") || Date.now() - _cipher_buy_at < CIPHER_BUY_EVERY_MS) return;
 	_cipher_buy_at = Date.now();
@@ -289,11 +291,14 @@ function buy_cipher_ingredients() {
 		if (seller.type !== "character" || !seller.stand) continue;
 		for (const slot in seller.slots) {
 			const item = seller.slots[slot];
-			if (!slot.startsWith("trade") || !item || item.b || !names.includes(item.name) || item.price > CIPHER_BUY_MAX_PRICE) continue;
+			if (!slot.startsWith("trade") || !item || item.b || item.giveaway || !names.includes(item.name) || item.price > CIPHER_BUY_MAX_PRICE) continue;
 			const q = Math.min(CIPHER_BUY_STOCK - quantity(item.name), item.q || 1, Math.floor(character.gold / item.price));
 			if (q <= 0) continue;
 			log_msg("info", `🧪 Buying ${q} ${item.name} from ${seller.name} at ${item.price} each`);
-			trade_buy(seller, slot, q).catch(e => catcher(e, "buy_cipher_ingredients"));
+			trade_buy(seller, slot, q).catch(e => {
+				if (CIPHER_BUY_RACES.includes(e.reason)) log_msg("debug", `🧪 ${item.name} from ${seller.name}: ${e.reason}`);
+				else catcher(e, "buy_cipher_ingredients");
+			});
 			return;
 		}
 	}
