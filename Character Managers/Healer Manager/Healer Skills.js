@@ -269,7 +269,7 @@ function party_heal_uncovered(ally) {
 
 function party_heal_topup() {
 	if (character.mp < character.max_mp * CONFIG.healing.party_heal_topup_mp_pct) return false;
-	return party_allies().some(ally => party_heal_uncovered(ally) >= CONFIG.healing.party_heal_topup_hp);
+	return party_allies().some(ally => ally !== character && party_heal_uncovered(ally) >= CONFIG.healing.party_heal_topup_hp);
 }
 
 function handle_party_heal() {
