@@ -134,6 +134,19 @@ Each equipped item adds 120ms of `penalty_cd` to her next heal, attack or skill.
 
 `odino_luck` is a new set, because `luck` (mace and shield) is also her weapon set, Spider Dungeon's heal loadout and Phoenix's. Being in a set is also what keeps `cdragon` and the best two `cearring` off the hand-off to Riff (`reserved_gear_slots()`); the third `cearring` ships.
 
+**The luck set holds through a wave, and gives way below 60% HP** (2026-12-03, after her death at 18:29 on `ba9d44d`). She died holding 12–13 odinos:
+- 28.3k damage over 10s against ~2.5k/s of healing, with her HP swinging 48–70%.
+- She dropped from 56% to 0 in 1.4s with no heal landing in that window.
+- She had put `odino_luck` on three times in the 4.5s before.
+
+The watch was per odino. When the watched odino died, `kill_rate()` started over on the next one and read 0 for its first 500ms, so `luck_due()` said no and she went back to `spiked`, then to luck again a moment later. With 5 items each way, every kill cost ~1.2s of `penalty_cd` on her heals (0.24s when only the shield moved). She also spent most of the wave in the lower-armour luck set.
+
+Now:
+- Each `luck_due()` answer holds the luck set for 1.5s (`ODINO_WAVE_HOLD_MS`, the gap that separates waves in the recordings). The kills of a wave keep extending it, so a wave costs one swap in and one out.
+- Below 60% HP she wears `spiked` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line.
+
+The cap of 13 stays (the user's call).
+
 The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `orb_luck` (`rabbitsfoot`). Those were already their `preferred_orb()` defaults, but as encounter answers they no longer give way to the XP orb when one of them is behind on XP. Panic still swaps in the panic orb, because both orb rules check it first.
 
 **Ulric and Riva hit the healthiest odino** (`target_weights`, 2026-12-03, the user's call). The idea is to kill the whole pack together so it respawns together. A grow spawn of 7 refills in 25ms while 4 or fewer are alive and waits 3–3.9s otherwise. With 3 or fewer alive, the server adds 2 temporary odinos per spawn. A full clump also gives every splash hit the most targets. The model is a level-90 party recorded from Riff's page on US IV on 12-02 (368s):
