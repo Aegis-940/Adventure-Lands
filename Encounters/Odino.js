@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ODINO — the mforest spawn: Myras holds them with her spiked shield and swaps her luck shield in just before each kill; Ulric rolls his loaded die, Myras wears her luck orb; Myras holds up to 13 and zap-pulls fresh spawns; Ulric and Riva hit the healthiest odino so the pack dies together
+// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and swaps her luck shield in just before each kill; Ulric rolls his loaded die, Myras wears her luck orb; Myras holds up to 13 and zap-pulls fresh spawns; Ulric and Riva hit the healthiest odino so the pack dies together
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const ODINO_WAVE_HOLD_MS = 1500;
@@ -36,7 +36,7 @@ encounter("odino", {
 	mtypes: ["odino"],
 	gear: {
 		warrior: { orb: "orb_dps" },
-		priest: { loadout: ctx => odino_dying(ctx) ? "odino_luck" : "spiked", orb: "orb_luck" },
+		priest: { loadout: ctx => odino_dying(ctx) ? "odino_luck" : "odino_guard", orb: "orb_luck" },
 	},
 	home_settings: {
 		priest: { aggro_cap: 13 },

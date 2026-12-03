@@ -122,10 +122,10 @@ These used to apply whenever `home` was fireroamer. As settings of a spawn encou
 
 ### `Odino.js`
 
-The mforest odino spawn (2026-11-30, the user's call). Myras's loadout is `spiked`: the `lmace` with a +6 `sshield` in the offhand, which gives armor, resistance and damage return where `mshield` gives luck. Among the odinos targeting someone, the one with the least `remaining_hp()` is watched, and once `luck_due()` says it is within the kill lead (the same `luck_lead_ms` and `luck_burst_hp` as the bscorpion camp) her loadout becomes `luck` (`lmace` + `mshield`), latched to that odino until it dies. Only the shield changes; the mace is in both sets. `sshield` is not on her keep list: a keep entry holds every copy by name, so the +0 shields she loots never left her bag (the user caught it on 12-01). Because the `spiked` set wears it, `reserved_gear_slots()` keeps her best copy, the +6, while the luck shield is in, and the rest go to Riff.
+The mforest odino spawn (2026-11-30, the user's call). Myras's loadout was `spiked` (now `odino_guard` with the lantern, below): the `lmace` with a +6 `sshield` in the offhand, which gives armor, resistance and damage return where `mshield` gives luck. Among the odinos targeting someone, the one with the least `remaining_hp()` is watched, and once `luck_due()` says it is within the kill lead (the same `luck_lead_ms` and `luck_burst_hp` as the bscorpion camp) her loadout becomes `luck` (`lmace` + `mshield`), latched to that odino until it dies. Only the shield changes; the mace is in both sets. `sshield` is not on her keep list: a keep entry holds every copy by name, so the +0 shields she loots never left her bag (the user caught it on 12-01). Because the `spiked` set wears it, `reserved_gear_slots()` keeps her best copy, the +6, while the luck shield is in, and the rest go to Riff.
 
 **Armour and earrings follow the shield** (2026-12-03, the user's call, after the first odino recording showed her HP swinging):
-- `spiked` adds Darkforge Armor (`xarmor+7`) and the crypt earrings (`cearring` +4 in earring1, +3 in earring2). Both give armour and resistance against the odinos' physical hits.
+- `odino_guard` adds Darkforge Armor (`xarmor+7`) and the crypt earrings (`cearring` +4 in earring1, +3 in earring2). Both give armour and resistance against the odinos' physical hits.
 - `odino_luck` swaps in the lucky dragon armour (`cdragon`) and both `cloverstud+2` with `mshield`.
 
 They're one set per state, not separate chest and earring rules. `resolve_equipment()` applies one rule group at a time and awaits each, so separate rules would mean three batches in a row on every kill. One set is one `equip_batch`.
@@ -139,13 +139,22 @@ Each equipped item adds 120ms of `penalty_cd` to her next heal, attack or skill.
 - She dropped from 56% to 0 in 1.4s with no heal landing in that window.
 - She had put `odino_luck` on three times in the 4.5s before.
 
-The watch was per odino. When the watched odino died, `kill_rate()` started over on the next one and read 0 for its first 500ms, so `luck_due()` said no and she went back to `spiked`, then to luck again a moment later. With 5 items each way, every kill cost ~1.2s of `penalty_cd` on her heals (0.24s when only the shield moved). She also spent most of the wave in the lower-armour luck set.
+The watch was per odino. When the watched odino died, `kill_rate()` started over on the next one and read 0 for its first 500ms, so `luck_due()` said no and she went back to her tank set, then to luck again a moment later. With 5 items each way, every kill cost ~1.2s of `penalty_cd` on her heals (0.24s when only the shield moved). She also spent most of the wave in the lower-armour luck set.
 
 Now:
 - Each `luck_due()` answer holds the luck set for 1.5s (`ODINO_WAVE_HOLD_MS`, the gap that separates waves in the recordings). The kills of a wave keep extending it, so a wave costs one swap in and one out.
-- Below 60% HP she wears `spiked` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line.
+- Below 60% HP she wears `odino_guard` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line.
 
 The cap of 13 stays (the user's call).
+
+**The lantern replaces the spiked shield** (2026-12-03, the user's call, after her 18:33 panic at 19% HP with 91% MP, 20.7k damage in 10s). Odino hits are physical (550 attack, 25 armour piercing). The server rolls `evasion` on every physical hit (capped at 50), and after `damage_multiplier()` she was taking 45.8% of their raw damage: 582 armour, 7.1% evasion. The `lantern+3` (25 evasion, 150 resistance) in place of the `sshield+6` (120 armour, 12 damage return) puts her at 437 armour and 32% evasion, which is 39.7% of raw damage, 13.3% less. The rest of the bank was weighed the same way:
+- `xpants+7` instead of her `starkillers+7` would take another 3%, for 10 vit and 9 int.
+- `hotchocolate` instead of `elixirluck` would take ~4%, for 16 luck.
+- `sshield+7` alone would take only 1.9%.
+- `xboots+7` or `cave_mothsteps+7` cost the winged boots' 10% attack speed, about 8% of her healing, which is more than they save.
+- The skull amulet and `t2intamulet` would lose the spooky amulet's 6.9 evasion.
+
+The set is renamed `odino_guard` (it was `spiked`). The luck windows put `mshield` in the offhand either way. The `sshield` is now in no set, so `reserved_gear_slots()` no longer holds her +6 back from the hand-off to Riff.
 
 The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `orb_luck` (`rabbitsfoot`). Those were already their `preferred_orb()` defaults, but as encounter answers they no longer give way to the XP orb when one of them is behind on XP. Panic still swaps in the panic orb, because both orb rules check it first.
 

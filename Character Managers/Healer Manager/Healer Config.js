@@ -83,9 +83,9 @@ var equipment_sets = {
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
 		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
 	],
-	spiked: [
+	odino_guard: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
-		{ item_name: "sshield", slot: "offhand", level: 6, l: "" },
+		{ item_name: "lantern", slot: "offhand", level: 3, l: "l" },
 		{ item_name: "xarmor", slot: "chest", level: 7, l: "" },
 		{ item_name: "cearring", slot: "earring1", level: 4, l: "" },
 		{ item_name: "cearring", slot: "earring2", level: 3, l: "" },
