@@ -146,7 +146,7 @@ Each decision has a single owner, which is what lets the harness pin it (`node T
 | **Where to go** | `movement_goal()` (`Movement Goal.js`) | Events, cohesion, follow, encounters and home are inputs to its one priority list; the merchant and dungeons are modes |
 | **How to get there** | `travel_arbiter()` (`Travel Arbiter.js`) | A scripted dungeon walk stands it down (`dungeon_moving()`); the town shortcut and stuck escape act only on journeys it owns |
 | **Where to stand** | `movement_local()` (`Movement Goal.js`) | A goal names its local step (`LOCAL_STEPS`, or an encounter's `steps`, like bscorpion's `camp`); otherwise the role's farm step |
-| **Am I in danger** | `set_panic()` (`Party Management.js`), the only writer | Its own `panic_check()` and the healer's CM broadcast (two call sites each) |
+| **Am I in danger** | `set_panic()` (`Party Management.js`), the only writer | Its own `panic_check()` and the healer's localStorage broadcast (two call sites each) |
 | **What to attack** | `select_target()`/`score_targets()` (`Targeting.js`), one writer of the target cache per character | `encounter_rank()` and dungeon targeting rules feed the scorer |
 | **Which skill to cast** | `run_skills(table, context)` (`Skill Runner.js`) over the role's table | Each entry's `gate`, `wanted` and `value`; encounters answer `encounter_allows()` |
 | **The basic action** | `run_action()` (`Character Runner.js`) over the role's `ROLE_ACTION` | The role supplies cadence, gate and `act(ms)` |

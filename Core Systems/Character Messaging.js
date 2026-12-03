@@ -28,15 +28,6 @@ function cm_dispatch(name, data) {
 }
 
 const CM_HANDLERS = {
-	"panic": (name, data) => {
-		if (name !== "Myras") return;
-		if (!data.state && panicking) {
-			const threat = panic_threat();
-			if (!panic_clear(threat) || !panic_scare_spent(threat)) return set_panic(true, "holding for our own all-clear", false);
-		}
-		set_panic(!!data.state, "broadcast from the healer", !!data.state);
-	},
-
 	"suppress_reset": (name, data) => set_suppress_reset(data.state !== false),
 
 	"enter_instance": async (name, data) => {
