@@ -58,12 +58,7 @@ var destination = null;
 
 var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE];
 
-var item_order = {
-	...ITEM_ORDER_BASE,
-	candycanesword: [38, 39],
-	fireblade: [40, 41],
-	bataxe: 37,
-};
+var item_order = { ...ITEM_ORDER_BASE };
 
 var PANIC_THRESHOLDS = {
 	low_hp: 0.35, low_mp: 0.01, high_hp: 0.60, high_mp: 0.02,

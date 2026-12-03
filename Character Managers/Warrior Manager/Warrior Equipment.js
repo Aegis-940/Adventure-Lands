@@ -35,9 +35,7 @@ function cleave_contribution(set_name, targets) {
 
 function attackable_monsters() {
 	const reach = character.range;
-	return (cache.monsters_in_cleave_range || []).filter(e =>
-		e && !e.dead && distance(character, e) <= reach
-	);
+	return find_monsters_in_cleave_range().filter(e => distance(character, e) <= reach);
 }
 
 function warrior_weapon_pool() {
@@ -76,8 +74,11 @@ function resolve_warrior_orb() {
 }
 
 function resolve_warrior_weapon() {
-	return encounter_gear("weapon")
-		|| resolve_weapon_set({ pool: warrior_weapon_pool(), width: 1, context: weapon_choice_context() });
+	const gear = encounter_gear("weapon");
+	if (gear) return gear;
+	const pool = attackable_monsters();
+	const idle = pool.length ? null : weapon_set_to_restore();
+	return resolve_weapon_set({ pool, width: 1, context: weapon_choice_context(), forced: idle });
 }
 
 var EQUIPMENT_RULES = {

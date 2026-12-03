@@ -1,7 +1,7 @@
 {
  "decisions": {
   "update_cache": "ok",
-  "gear.weapon": "aoe",
+  "gear.weapon": "single",
   "gear.orb": "orb_exp",
   "target": "7948968",
   "tank": "Myras",
@@ -49,16 +49,26 @@
      }
     },
     {
+     "event": "server replied"
+    },
+    {
      "event": "equip_batch",
      "payload": [
       {
-       "num": 37,
+       "num": 9,
        "slot": "mainhand"
+      },
+      {
+       "num": 37,
+       "slot": "offhand"
       }
      ]
     },
     {
      "event": "server replied"
+    },
+    {
+     "event": "after 1500ms"
     }
    ]
   },
@@ -90,6 +100,10 @@
       {
        "num": 38,
        "slot": "mainhand"
+      },
+      {
+       "num": 39,
+       "slot": "offhand"
       }
      ]
     },
@@ -147,6 +161,10 @@
       {
        "num": 9,
        "slot": "mainhand"
+      },
+      {
+       "num": 37,
+       "slot": "offhand"
       }
      ]
     },
@@ -180,16 +198,26 @@
      }
     },
     {
+     "event": "server replied"
+    },
+    {
      "event": "equip_batch",
      "payload": [
       {
-       "num": 15,
+       "num": 9,
        "slot": "mainhand"
+      },
+      {
+       "num": 15,
+       "slot": "offhand"
       }
      ]
     },
     {
      "event": "server replied"
+    },
+    {
+     "event": "after 1500ms"
     }
    ]
   },

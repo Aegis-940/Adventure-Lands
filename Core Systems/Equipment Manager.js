@@ -256,11 +256,13 @@ function preferred_orb(preferred, allow_xp) {
 function set_available(set_name) {
 	const set = equipment_sets[set_name];
 	if (!set || !set.length) return false;
-	return set.every(i => {
-		const worn = character.slots[i.slot];
-		if (worn && worn.name === i.item_name) return true;
-		return locate_item(i.item_name) !== -1;
-	});
+	const view = equip_view();
+	return set.every(i => held_in(view, i.item_name));
+}
+
+function held_in(view, item_name) {
+	if (view.items.some(it => it && it.name === item_name)) return true;
+	return Object.values(view.slots).some(it => it && it.name === item_name);
 }
 
 async function equip_set_raw(set_name) {
