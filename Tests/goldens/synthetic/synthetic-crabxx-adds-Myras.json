@@ -11,8 +11,8 @@
   "target": "c0",
   "heal_target": "Myras",
   "goal": {
-   "label": "evade-crabxx",
-   "local": "evade",
+   "label": "home",
+   "local": null,
    "hold": false,
    "passive": false
   },
@@ -183,11 +183,7 @@
    "result": null,
    "sent": [
     {
-     "event": "move",
-     "payload": [
-      -883,
-      275
-     ]
+     "event": "farm_step"
     }
    ]
   }

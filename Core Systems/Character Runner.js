@@ -154,7 +154,7 @@ function run_character(s) {
 
 		const travelling = travel_arbiter(goal);
 		if (!travelling || goal.hold || goal.passive) {
-			if (goal && (goal.local === "kite" || goal.local === "evade")) {
+			if (goal && goal.local === "kite") {
 				if (should_loot()) handle_looting();
 				movement_local(goal, s.farm_step, s.engage_step);
 			} else if (should_loot()) await handle_looting();

@@ -89,7 +89,7 @@ function boss_watch(boss) {
 	_boss_watch_at = now;
 
 	const pct = boss.max_hp ? Math.round((100 * boss.hp) / boss.max_hp) : 0;
-	const flags = [boss_strayed(boss) && "strayed", panicking && "panic", lethal_pursuer() && "evading"].filter(Boolean).join(" ");
+	const flags = [boss_strayed(boss) && "strayed", panicking && "panic"].filter(Boolean).join(" ");
 	errlog_timeline("boss_watch",
 		`${boss.mtype} ${pct}% -> ${boss.target || "none"} @${Math.round(boss.x)},${Math.round(boss.y)}`
 		+ ` | me @${Math.round(character.x)},${Math.round(character.y)} d${Math.round(distance(character, boss))}`

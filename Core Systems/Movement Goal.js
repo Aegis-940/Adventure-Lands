@@ -31,39 +31,7 @@ function local_wait() {
 	if (character.moving) walk(character.real_x, character.real_y);
 }
 
-const EVADE_STEP = 150;
-const EVADE_TURNS = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8];
-const EVADE_HEADING_TOLERANCE = 0.6;
-
-function angle_apart(a, b) {
-	return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-}
-
-function evade_point(threat) {
-	const away = Math.atan2(character.y - threat.y, character.x - threat.x);
-	for (const turn of EVADE_TURNS) {
-		const angle = away + turn;
-		const point = { x: character.x + Math.cos(angle) * EVADE_STEP, y: character.y + Math.sin(angle) * EVADE_STEP };
-		if (can_move_to(point.x, point.y)) return point;
-	}
-	return null;
-}
-
-function evade_step(threat) {
-	scare_off();
-	if (character.moving) {
-		const heading = Math.atan2(character.going_y - character.y, character.going_x - character.x);
-		const away = Math.atan2(character.y - threat.y, character.x - threat.x);
-		if (angle_apart(heading, away) < EVADE_HEADING_TOLERANCE) return;
-	}
-	const point = evade_point(threat);
-	if (point) walk(point.x, point.y);
-}
-
 function movement_goal() {
-	const threat = lethal_pursuer();
-	if (threat) return { local: "evade", label: "evade-" + threat.mtype, threat };
-
 	const dreams = dreams_goal();
 	if (dreams) return dreams;
 
@@ -115,7 +83,6 @@ const LOCAL_STEPS = {
 	trail: goal => trail_step(goal),
 	passage: goal => passage_step(goal),
 	wait: () => local_wait(),
-	evade: goal => evade_step(goal.threat),
 	kite: goal => kite_step(goal.event),
 	event: (goal, engage_step) => event_step(goal.event, engage_step),
 	loot: () => loot_step(),

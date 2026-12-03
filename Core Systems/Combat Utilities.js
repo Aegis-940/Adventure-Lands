@@ -190,30 +190,6 @@ function safe_to_touch(mob, explosion) {
 	return !must_not_touch(mob) && !splash_would_touch(mob, explosion);
 }
 
-function lethal_pursuer() {
-	let nearest = null;
-	let nearest_gap = Infinity;
-	let closest = null;
-	let closest_gap = Infinity;
-	let pack_dps = 0;
-	for (const id in parent.entities) {
-		const e = parent.entities[id];
-		if (e.type !== "monster" || e.dead || e.target !== character.name || kite_ring(e)) continue;
-		const gap = distance(character, e);
-		pack_dps += monster_dps_on(e, character);
-		if (gap < closest_gap) {
-			closest = e;
-			closest_gap = gap;
-		}
-		if (!hit_too_big(e, character)) continue;
-		if (gap < nearest_gap) {
-			nearest = e;
-			nearest_gap = gap;
-		}
-	}
-	return nearest || (pack_too_big(pack_dps) ? closest : null);
-}
-
 // --------------------------------------------------------------------------------------------------------------------------------- //
 // BOSS LEASH — a boss that has left its spawn area is chasing someone; following it only drags the fight across the map
 // --------------------------------------------------------------------------------------------------------------------------------- //
