@@ -139,6 +139,19 @@ How it's set up:
 
 In dungeons the encounter isn't live, so the dungeon weights still apply.
 
+**Myras holds up to 13 and zap-pulls fresh odinos** (`aggro_cap: 13`, `zap_pull: true`, 2026-12-03, the user's call). A 34s probe of her frame that day found:
+- At least one fresh odino unpulled 54% of the time, and 93% of those were already in her range.
+- She couldn't take it 72% of that time, because she was at her aggro cap: 5, scaled to 4 when her MP dipped.
+- Healing kept her attack busy the other 28%.
+- Ulric's swings and agitate made the first pull on 8 of 12 fresh odinos. A fresh odino took a median of 1.4s to be pulled, up to 5.8s.
+- Her HP never fell below 75%.
+
+The cap of 13 is a spawn of 7 plus three pairs of temporary odinos, the most the other party's priest held. It still scales with her MP, and `tank_can_take()` still refuses any pull that would put her under 30% within 2s.
+
+The zapper is already in ring2, so `zap_on` swaps nothing. The zap is a skill, not her basic attack, so heals no longer delay a pull. It costs 130 MP on a 200ms cooldown, reaches 420, and only fires while her MP stays above 60% (`zapper_min_mp_pct`). MP potions are cheap.
+
+`zap_pull_target()` doesn't check the aggro cap. While her MP allows, every fresh odino within 420 is zapped, and the cap only governs what her basic attack pulls.
+
 ### `Mummy.js`
 
 The spookytown spawn. It moved out of four role files on 2026-10-15: Myras's orb entry in `MONSTER_GEAR_OVERRIDES`, `no_curse_homes`, `zap_pull_homes`, Ulric's `agitate_blacklist` and Riva's `skill_blacklist`. `zap_pull` is now a setting of a live spawn encounter, so the zap pull holds only on the spawn's map.
