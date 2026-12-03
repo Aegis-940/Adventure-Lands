@@ -42,7 +42,6 @@ encounter("odino", {
 		priest: { aggro_cap: 13 },
 	},
 	settings: {
-		all: { panic_clearance: 90 },
 		priest: { zap_pull: true },
 		warrior: { target_weights: { protects: 2, healthy: 1, close: 0.05 } },
 		ranger: { target_weights: { healthy: 1 } },

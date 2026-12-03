@@ -60,30 +60,9 @@ function evade_step(threat) {
 	if (point) walk(point.x, point.y);
 }
 
-function panic_crowd() {
-	if (!panicking) return null;
-	const clearance = encounter_setting("panic_clearance", 0);
-	if (!clearance) return null;
-
-	let count = 0;
-	let x = 0;
-	let y = 0;
-	for (const id in parent.entities) {
-		const e = parent.entities[id];
-		if (e.type !== "monster" || e.dead || distance(character, e) > clearance) continue;
-		count++;
-		x += e.x;
-		y += e.y;
-	}
-	return count ? { x: x / count, y: y / count } : null;
-}
-
 function movement_goal() {
 	const threat = lethal_pursuer();
 	if (threat) return { local: "evade", label: "evade-" + threat.mtype, threat };
-
-	const crowd = panic_crowd();
-	if (crowd) return { local: "evade", label: "panic-clear", threat: crowd };
 
 	const dreams = dreams_goal();
 	if (dreams) return dreams;
