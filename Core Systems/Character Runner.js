@@ -27,8 +27,6 @@ function next_action_delay(ms) {
 	return ms > 200 ? 200 : ms > 50 ? 50 : 10;
 }
 
-var BASIC_ACTION_REPLY_MS = 1000;
-
 let _basic_action_until = 0;
 let _basic_action_count = 0;
 
@@ -50,7 +48,8 @@ function basic_action_retry_at(e) {
 function run_basic_action(p, label, target) {
 	record_action(label, target);
 	_basic_action_count++;
-	const until = Date.now() + BASIC_ACTION_REPLY_MS;
+	const freq = character.frequency > 0 ? character.frequency : 1.1;
+	const until = Date.now() + 1000 / freq;
 	_basic_action_until = until;
 	const t0 = Date.now();
 	Promise.resolve(p).then(
