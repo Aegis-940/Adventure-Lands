@@ -500,6 +500,10 @@ function equip_burst(burst) {
 
 var _parked_restore = null;
 
+function restore_parked() {
+	return !!_parked_restore;
+}
+
 function restore_burst(token, restore, send_ready) {
 	const back = equip_plan(restore() || []);
 	if (back.landing && equip_holds(token)) {

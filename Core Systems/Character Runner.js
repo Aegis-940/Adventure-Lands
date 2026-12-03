@@ -45,19 +45,41 @@ function basic_action_retry_at(e) {
 	return Date.now() + e.ms - min_ping();
 }
 
+function basic_action_failed(until, e) {
+	if (_basic_action_until === until) _basic_action_until = basic_action_retry_at(e);
+}
+
 function run_basic_action(p, label, target) {
 	record_action(label, target);
 	_basic_action_count++;
 	const freq = character.frequency > 0 ? character.frequency : 1.1;
 	const until = Date.now() + 1000 / freq;
 	_basic_action_until = until;
+	const sent = { until, backup: false };
 	const t0 = Date.now();
 	Promise.resolve(p).then(
 		() => { errlog_time("await " + label, Date.now() - t0); },
 		e => {
-			if (_basic_action_until === until) _basic_action_until = basic_action_retry_at(e);
+			if (!sent.backup) basic_action_failed(until, e);
 			catcher(e, label);
 		}
+	);
+	return sent;
+}
+
+const BACKUP_SEND_MS = 60;
+
+function run_swing(target) {
+	const sent = run_basic_action(attack(target), "attack", target);
+	setTimeout(() => backup_swing(sent, target), BACKUP_SEND_MS);
+}
+
+function backup_swing(sent, target) {
+	if (should_pause_combat_loop() || restore_parked()) return;
+	sent.backup = true;
+	attack(target).then(
+		() => errlog_count("backup attack landed"),
+		e => { if (e && e.reason === "cooldown") basic_action_failed(sent.until, e); }
 	);
 }
 
