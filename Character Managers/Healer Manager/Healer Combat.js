@@ -90,13 +90,14 @@ var HELP_HOLD_MS = 1000;
 
 var _help_since = 0;
 
-function evaded_incoming_dps() {
+function evaded_incoming_dps(target) {
+	const evasion = target === character ? character.evasion : 0;
 	let total = 0;
 	for (const id in parent.entities) {
 		const e = parent.entities[id];
-		if (e.type !== "monster" || e.dead || e.target !== character.name) continue;
+		if (e.type !== "monster" || e.dead || e.target !== target.name) continue;
 		const physical = (e.damage_type || G.monsters[e.mtype].damage_type) === "physical";
-		total += monster_dps_on(e, character) * (physical ? 1 - character.evasion / 100 : 1);
+		total += monster_dps_on(e, target) * (physical ? 1 - evasion / 100 : 1);
 	}
 	return total;
 }
@@ -113,7 +114,7 @@ function help_sample(state, extra) {
 
 function update_help_request() {
 	const now = Date.now();
-	const incoming = evaded_incoming_dps();
+	const incoming = evaded_incoming_dps(character);
 	const capacity = self_heal_rate();
 	const hurt = character.hp < character.max_hp * CONFIG.healing.help_hp_pct;
 	if (!character.rip && hurt && incoming - capacity > CONFIG.healing.help_deficit) {
@@ -293,13 +294,16 @@ function heal_wanted() {
 	if (!heal_target || cave_paused()) return false;
 
 	const delivered = heal_delivered(heal_target, character.heal);
+	const deficit = heal_target.max_hp - heal_target.hp;
+	const swing_loss = evaded_incoming_dps(heal_target) / character.frequency;
 
 	const heal_threshold = Math.max(
 		heal_target.max_hp * 0.5,
 		heal_target.max_hp - delivered / 1.33
 	);
+	const falling_behind = heal_target.hp - swing_loss < heal_threshold && deficit >= delivered / 4;
 
-	return (heal_target.hp < heal_threshold || ally_in_danger(heal_target)) && (heal_target === character || is_in_range(heal_target, "heal"));
+	return (heal_target.hp < heal_threshold || falling_behind || ally_in_danger(heal_target)) && (heal_target === character || is_in_range(heal_target, "heal"));
 }
 
 function attack_wanted() {

@@ -126,9 +126,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "attack",
+     "event": "heal",
      "payload": {
-      "target": "p1"
+      "target": "Myras"
      }
     }
    ]
@@ -137,9 +137,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "attack",
+     "event": "heal",
      "payload": {
-      "target": "p1"
+      "target": "Myras"
      }
     }
    ]
