@@ -17,7 +17,7 @@ encounter("odino", {
 	mtypes: ["odino"],
 	gear: {
 		warrior: { orb: "orb_dps" },
-		priest: { loadout: ctx => odino_dying(ctx) ? "luck" : "spiked", orb: "orb_luck" },
+		priest: { loadout: ctx => odino_dying(ctx) ? "odino_luck" : "spiked", orb: "orb_luck" },
 	},
 	home_settings: {
 		priest: { aggro_cap: 13 },

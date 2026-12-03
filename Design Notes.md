@@ -124,6 +124,16 @@ These used to apply whenever `home` was fireroamer. As settings of a spawn encou
 
 The mforest odino spawn (2026-11-30, the user's call). Myras's loadout is `spiked`: the `lmace` with a +6 `sshield` in the offhand, which gives armor, resistance and damage return where `mshield` gives luck. Among the odinos targeting someone, the one with the least `remaining_hp()` is watched, and once `luck_due()` says it is within the kill lead (the same `luck_lead_ms` and `luck_burst_hp` as the bscorpion camp) her loadout becomes `luck` (`lmace` + `mshield`), latched to that odino until it dies. Only the shield changes; the mace is in both sets. `sshield` is not on her keep list: a keep entry holds every copy by name, so the +0 shields she loots never left her bag (the user caught it on 12-01). Because the `spiked` set wears it, `reserved_gear_slots()` keeps her best copy, the +6, while the luck shield is in, and the rest go to Riff.
 
+**Armour and earrings follow the shield** (2026-12-03, the user's call, after the first odino recording showed her HP swinging):
+- `spiked` adds Darkforge Armor (`xarmor+7`) and the crypt earrings (`cearring` +4 in earring1, +3 in earring2). Both give armour and resistance against the odinos' physical hits.
+- `odino_luck` swaps in the lucky dragon armour (`cdragon`) and both `cloverstud+2` with `mshield`.
+
+They're one set per state, not separate chest and earring rules. `resolve_equipment()` applies one rule group at a time and awaits each, so separate rules would mean three batches in a row on every kill. One set is one `equip_batch`.
+
+Each equipped item adds 120ms of `penalty_cd` to her next heal, attack or skill. The 5-item swap therefore costs ~600ms each way, against 120ms when only the shield moved. That's the price of the armour.
+
+`odino_luck` is a new set, because `luck` (mace and shield) is also her weapon set, Spider Dungeon's heal loadout and Phoenix's. Being in a set is also what keeps `cdragon` and the best two `cearring` off the hand-off to Riff (`reserved_gear_slots()`); the third `cearring` ships.
+
 The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `orb_luck` (`rabbitsfoot`). Those were already their `preferred_orb()` defaults, but as encounter answers they no longer give way to the XP orb when one of them is behind on XP. Panic still swaps in the panic orb, because both orb rules check it first.
 
 **Ulric and Riva hit the healthiest odino** (`target_weights`, 2026-12-03, the user's call). The idea is to kill the whole pack together so it respawns together. A grow spawn of 7 refills in 25ms while 4 or fewer are alive and waits 3–3.9s otherwise. With 3 or fewer alive, the server adds 2 temporary odinos per spawn. A full clump also gives every splash hit the most targets. The model is a level-90 party recorded from Riff's page on US IV on 12-02 (368s):
