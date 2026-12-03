@@ -118,14 +118,20 @@ function live_matches_sent(slot) {
 
 function settle_landing(num, failed) {
 	if (num === undefined || num === -1 || failed) return;
-	const guessed = _equip_sent.shadow.items[num];
+	const shadow = _equip_sent.shadow;
+	const guessed = shadow.items[num];
 	if (!guessed || !guessed.guess) return;
-	const live = parent.character.items[num];
-	if (live && live.name === guessed.name && (live.level ?? 0) === guessed.level) {
-		_equip_sent.shadow.items[num] = shadow_item(live);
-	} else {
-		errlog_count(`unequip landed elsewhere: ${guessed.name}`);
+	const live = parent.character.items;
+	if (same_item(live[num], guessed)) {
+		shadow.items[num] = shadow_item(live[num]);
+		return;
 	}
+	errlog_count(`unequip landed elsewhere: ${guessed.name}`);
+	const landed = live.findIndex((it, i) => same_item(it, guessed) && !same_item(shadow.items[i], guessed));
+	if (landed === -1) return;
+	shadow.items[landed] = shadow_item(live[landed]);
+	shadow.items[num] = shadow_item(live[num]);
+	errlog_count(`unequip landing found: ${guessed.name}`);
 }
 
 function reply_event(data) {
