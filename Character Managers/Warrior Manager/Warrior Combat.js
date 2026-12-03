@@ -71,7 +71,7 @@ function find_best_target() {
 	if (boss) return boss;
 
 	const allowed = mob => touchable(mob) && encounter_allows("attack", mob);
-	const weights = dungeon_target_weights();
+	const weights = encounter_setting("target_weights", dungeon_target_weights());
 
 	const focus = farm_focus();
 	if (focus && allowed(focus) && distance(character, focus) <= max_dist) return focus;

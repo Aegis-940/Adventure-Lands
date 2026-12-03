@@ -126,6 +126,19 @@ The mforest odino spawn (2026-11-30, the user's call). Myras's loadout is `spike
 
 The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `orb_luck` (`rabbitsfoot`). Those were already their `preferred_orb()` defaults, but as encounter answers they no longer give way to the XP orb when one of them is behind on XP. Panic still swaps in the panic orb, because both orb rules check it first.
 
+**Ulric and Riva hit the healthiest odino** (`target_weights`, 2026-12-03, the user's call). The idea is to kill the whole pack together so it respawns together. A grow spawn of 7 refills in 25ms while 4 or fewer are alive and waits 3–3.9s otherwise. With 3 or fewer alive, the server adds 2 temporary odinos per spawn. A full clump also gives every splash hit the most targets. The model is a level-90 party recorded from Riff's page on US IV on 12-02 (368s):
+- They killed 156 odinos per 5 minutes against our ~92, at 87.5k party DPS against our ~48.6k.
+- Their priest held a median of 11 odinos (up to 13 with temporaries), with a median of 30px between her and the odinos.
+- Pack HP stayed within ~10 percentage points (ours ~83), and waves came every ~18s, each finished in ~1s.
+- Their warrior's main target was in the top third by HP 83% of the time, their ranger's 63%. Splash was 66% and 76% of their damage.
+
+How it's set up:
+- **Ulric:** `{ protects: 2, healthy: 1, close: 0.05 }`. The `protects` weight outweighs `healthy`, so a fresh odino that nobody has pulled never beats one Myras holds, and Ulric doesn't pull onto himself.
+- **Riva:** `{ healthy: 1 }`, through `score_targets()` instead of `target_damage_value()`. Her pool already holds only what targets the party. 5shot takes the first five of `in_range`, so all five arrows land on the healthiest odinos.
+- **Myras:** her pulling and movement are unchanged; the user wants her moving.
+
+In dungeons the encounter isn't live, so the dungeon weights still apply.
+
 ### `Mummy.js`
 
 The spookytown spawn. It moved out of four role files on 2026-10-15: Myras's orb entry in `MONSTER_GEAR_OVERRIDES`, `no_curse_homes`, `zap_pull_homes`, Ulric's `agitate_blacklist` and Riva's `skill_blacklist`. `zap_pull` is now a setting of a live spawn encounter, so the zap pull holds only on the spawn's map.

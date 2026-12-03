@@ -44,8 +44,10 @@ function update_target_cache() {
 		party_factor: CONFIG.combat.party_dps_factor
 	};
 
+	const weights = encounter_setting("target_weights", null);
 	const value = new Map();
-	for (const mob of pool) value.set(mob, target_damage_value(mob, context));
+	if (weights) for (const scored of score_targets(pool, weights, context)) value.set(scored.mob, scored.score);
+	else for (const mob of pool) value.set(mob, target_damage_value(mob, context));
 
 	const sorted_by_value = pool.sort((a, b) => {
 		const a_rank = encounter_rank(a);
