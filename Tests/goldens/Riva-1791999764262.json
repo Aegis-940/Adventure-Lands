@@ -1,14 +1,11 @@
 {
  "decisions": {
   "update_cache": "ok",
-  "gear.weapon": "boom",
+  "gear.weapon": null,
   "gear.chest": "dps_chest",
   "gear.orb": "panic",
-  "targets.in_range": [
-   "7838852",
-   "7838916"
-  ],
-  "shot": "3shot",
+  "targets.in_range": [],
+  "shot": null,
   "heal_target": null,
   "goal": {
    "label": "with-leader",

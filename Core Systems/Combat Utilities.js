@@ -164,17 +164,26 @@ function must_not_touch(mob) {
 	return hit_too_big(mob, character);
 }
 
+function loose_pull_too_big(count, dps) {
+	if (character.name === PARTY_TANK || !count) return false;
+	return panic_on_me() + count >= panic_aggro_limit() || pack_too_big(dps);
+}
+
 function splash_would_touch(mob, explosion) {
 	if (!explosion) return false;
 	const radius = explosion_radius(explosion) + SPLASH_TOUCH_MARGIN;
+	const counts = e => !e.target && !encounter_trait("panic_ignore", e);
+	let loose = counts(mob) ? 1 : 0;
 	let loose_dps = mob.target ? 0 : monster_dps_on(mob, character);
 	for (const id in parent.entities) {
 		const e = parent.entities[id];
 		if (e.type !== "monster" || e.dead || e.id === mob.id || distance(e, mob) > radius) continue;
 		if (must_not_touch(e)) return true;
-		if (!e.target) loose_dps += monster_dps_on(e, character);
+		if (e.target) continue;
+		loose_dps += monster_dps_on(e, character);
+		if (counts(e)) loose++;
 	}
-	return pack_too_big(loose_dps);
+	return loose_pull_too_big(loose, loose_dps);
 }
 
 function safe_to_touch(mob, explosion) {

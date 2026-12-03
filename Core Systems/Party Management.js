@@ -51,10 +51,18 @@ function panic_ignored_on_me() {
 	return ignored;
 }
 
+function panic_on_me() {
+	return monsters_targeting_me() - panic_ignored_on_me();
+}
+
+function panic_aggro_limit() {
+	return encounter_home_setting("panic_aggro", null) || PANIC_THRESHOLDS.aggro;
+}
+
 function panic_threat() {
 	const t = PANIC_THRESHOLDS;
-	const on_me = monsters_targeting_me() - panic_ignored_on_me();
-	const aggro_limit = encounter_home_setting("panic_aggro", null) || t.aggro;
+	const on_me = panic_on_me();
+	const aggro_limit = panic_aggro_limit();
 	const low_health = character.hp < character.max_hp * t.low_hp;
 	const low_mana = character.mp < character.max_mp * t.low_mp;
 	const high_aggro = on_me >= aggro_limit;
