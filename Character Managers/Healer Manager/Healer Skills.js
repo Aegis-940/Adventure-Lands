@@ -271,7 +271,7 @@ function zapper_worn() {
 }
 
 function zap_mp_spare() {
-	return character.mp - skill_mp_cost("zapperzap") >= character.max_mp * CONFIG.combat.zapper_min_mp_pct;
+	return character.mp - skill_mp_cost("zapperzap") >= character.max_mp * encounter_setting("zapper_min_mp_pct", CONFIG.combat.zapper_min_mp_pct);
 }
 
 async function handle_zapper() {

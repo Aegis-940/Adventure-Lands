@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; Myras holds up to 13 and doesn't attack or zap; Ulric and Riva hit the healthiest odino so the pack dies together
+// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; Myras doesn't attack, and zaps a fresh odino only when it is the only one free and she is above 75% MP; Ulric and Riva hit the healthiest odino so the pack dies together
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const ODINO_LUCK_LEAD_MS = 600;
@@ -55,6 +55,6 @@ encounter("odino", {
 	settings: {
 		warrior: { target_weights: { protects: 2, healthy: 1, close: 0.05 } },
 		ranger: { target_weights: { healthy: 1 } },
-		priest: { attack: false, loot_hold: odino_wave },
+		priest: { attack: false, loot_hold: odino_wave, zap_pull: true, zap_lone: true, zapper_min_mp_pct: 0.75 },
 	},
 });

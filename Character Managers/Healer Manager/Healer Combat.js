@@ -264,6 +264,7 @@ function zap_pull_home() {
 
 function zap_pull_target() {
 	if (!zap_pull_home() || !CONFIG.combat.aggro || fighter_down()) return null;
+	if (encounter_setting("zap_lone", false) && untargeted_count(home) !== 1) return null;
 
 	return best_target({
 		type: home,
@@ -271,6 +272,10 @@ function zap_pull_target() {
 		max_distance: G.skills.zapperzap.range,
 		where: m => safe_to_touch(m, character.explosion)
 	}, { close: 1 }, healer_target_context());
+}
+
+function untargeted_count(mtype) {
+	return encounter_context().mobs.of(mtype).filter(m => !m.target).length;
 }
 
 function zap_target() {
