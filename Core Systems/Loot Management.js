@@ -133,12 +133,12 @@ function gold_gear_wanted() {
 function looting_blocked() {
 	if (!encounter_home_setting("looting", CONFIG.looting.enabled)) return "disabled";
 	if (character.cc > COOLDOWNS.cc) return "cc";
-	if (character.s.penalty_cd?.ms > 0) return "penalty_cd";
 	return null;
 }
 
 function should_loot() {
 	if (looting_blocked() || _looting) return false;
+	if (encounter_setting("loot_hold", false)) return false;
 
 	const now = performance.now();
 	const stored_chest_count = get_num_chests();
@@ -151,16 +151,42 @@ function should_loot() {
 	);
 }
 
-async function shift_booster(slot, target) {
+function shift_booster(slot, target) {
 	if (slot === -1) return;
-	try {
-		await shift(slot, target);
-	} catch (e) {
-		catcher(e, "shift_booster");
-	}
+	shift(slot, target).catch(e => catcher(e, "shift_booster"));
 }
 
 const OPEN_CHEST_CALL_COST = 1.2;
+
+function open_chests() {
+	let looted = 0;
+	const max_loots = Math.min(CONFIG.looting.max_chests, Math.floor((COOLDOWNS.cc - character.cc) / OPEN_CHEST_CALL_COST));
+
+	const stored_chests = get_chests();
+	for (const chest_id in stored_chests) {
+		if (looted >= max_loots) break;
+		parent.open_chest(chest_id);
+		looted++;
+	}
+}
+
+function gold_loot_burst() {
+	const booster_slot = locate_item("luckbooster");
+	shift_booster(booster_slot, "goldbooster");
+
+	const armed = resolve_equipment_bail_reason() ? null : equip_burst({
+		owner: "loot",
+		arm: rules_sets(),
+		between: () => {
+			open_chests();
+			_looting = false;
+		},
+		restore: rules_sets,
+	});
+	if (!armed) open_chests();
+
+	shift_booster(booster_slot !== -1 ? booster_slot : locate_item("goldbooster"), "luckbooster");
+}
 
 async function handle_looting() {
 	const blocked = looting_blocked();
@@ -172,27 +198,10 @@ async function handle_looting() {
 
 	_loot_last = performance.now();
 	_looting = true;
-	let booster_slot = -1;
 
 	try {
-		if (CONFIG.looting.equip_gold_gear) {
-			booster_slot = locate_item("luckbooster");
-			await shift_booster(booster_slot, "goldbooster");
-		}
-
-		let looted = 0;
-		const max_loots = Math.min(CONFIG.looting.max_chests, Math.floor((COOLDOWNS.cc - character.cc) / OPEN_CHEST_CALL_COST));
-
-		const stored_chests = get_chests();
-		for (const chest_id in stored_chests) {
-			if (looted >= max_loots) break;
-			parent.open_chest(chest_id);
-			looted++;
-		}
-
-		if (CONFIG.looting.equip_gold_gear) {
-			await shift_booster(booster_slot !== -1 ? booster_slot : locate_item("goldbooster"), "luckbooster");
-		}
+		if (CONFIG.looting.equip_gold_gear) gold_loot_burst();
+		else open_chests();
 	} catch (e) {
 		catcher(e, "handle_looting");
 	} finally {

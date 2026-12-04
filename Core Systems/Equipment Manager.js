@@ -481,6 +481,17 @@ function rules_set_for_slot(slot) {
 	return null;
 }
 
+function rules_sets() {
+	const sets = [];
+	for (const group in EQUIPMENT_RULES) {
+		const resolved = EQUIPMENT_RULES[group].resolve();
+		for (const name of Array.isArray(resolved) ? resolved : [resolved]) {
+			if (name && !sets.includes(name) && set_available(name)) sets.push(name);
+		}
+	}
+	return sets;
+}
+
 function equip_plan(set_names, shadow, speculate) {
 	const plan = { ops: [], shadow: shadow || equip_view(), landing: false, speculate: !!speculate };
 	const names = Array.isArray(set_names) ? set_names : [set_names];

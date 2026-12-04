@@ -141,9 +141,25 @@ Each equipped item adds 120ms of `penalty_cd` to her next heal, attack or skill.
 
 The watch was per odino. When the watched odino died, `kill_rate()` started over on the next one and read 0 for its first 500ms, so `luck_due()` said no and she went back to her tank set, then to luck again a moment later. With 5 items each way, every kill cost ~1.2s of `penalty_cd` on her heals (0.24s when only the shield moved). She also spent most of the wave in the lower-armour luck set.
 
-Now:
-- Each `luck_due()` answer holds the luck set for 1.5s (`ODINO_WAVE_HOLD_MS`, the gap that separates waves in the recordings). The kills of a wave keep extending it, so a wave costs one swap in and one out.
-- Below 60% HP she wears `odino_guard` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line.
+Then:
+- Each `luck_due()` answer held the luck set for 1.5s (`ODINO_WAVE_HOLD_MS`). The kills of a wave kept extending it, so a wave cost one swap in and one out.
+- Below 60% HP she wears `odino_guard` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line. This part stays.
+
+**A dying window replaces the hold, and the chests wait for it** (2026-12-04, the user's call: luck on the moment before a death, then normal plus gold, loot, normal). A 60s gear capture on `96dc7a1` showed the hold still misbehaving:
+- Luck went on 2.7–2.9s before the first kill. The bscorpion `luck_burst_hp` of 15,000 is too big for a pack that dies together.
+- The hold lapsed mid-wave. Each new lowest odino restarted `kill_rate()`, which read 0 for 500ms. She went back to guard and to luck again. Because `equip_batch` swaps in place, the guard batch has the same bag indices as the luck batch, so it looked like a duplicate send. It was a real flip.
+- It ran its full 1.5s after the last kill.
+- Looting fired mid-wave as soon as 3 chests were down. The gold gloves cost the remaining kills 20 luck: they rolled at 2.13 against 2.33.
+- She wore luck 6–7.5s per wave for a 2–3s kill span, with 1.4–2.2s of `penalty_cd`. Only 58% of the day's odino chests rolled at full luck.
+
+Now (`odino_wave()`):
+- Every odino targeting someone keeps a 1s HP trace.
+- It counts as dying once `remaining_hp()` is within one second's damage × 600ms (`ODINO_LUCK_LEAD_MS`) plus 9,000 (`ODINO_LUCK_HIT_HP`, about Ulric's biggest hit). Once dying, it stays dying until it is gone.
+- The luck set is worn while any odino is dying, and comes off as soon as none is.
+
+A 90s hit capture set the numbers. Kills land in clusters on Ulric's cleave. An odino (165k HP) takes 0.5k–18k in its last 0.5s and 2k–27k in its last second. Ulric's biggest hit was 9.2k and Riva's 6.6k. So a fixed line is either seconds early for the slow ones or late for a cleave, and the one-hit floor covers a mob whose trace is still too short to show a rate.
+
+While a wave is dying, `loot_hold` (an encounter setting `should_loot()` asks) keeps the chests on the ground. When it closes, the rules put the guard set back, and the next main tick opens every chest in one burst (Loot Management → the gold burst). The main loop runs at 100ms and the equipment loop at 25ms, so the guard batch usually goes first, on its own. The cost is the same either way, because the server charges `penalty_cd` per item, not per batch.
 
 The cap of 13 stays (the user's call).
 
@@ -507,7 +523,7 @@ The pathfinder must never be sent to a position the client reports for the boss:
 - Ulric (`double_aoe`) and Riva (`boom`) wear their splash sets the whole time crabxx is in sight (the crabxx encounter's gear).
 - Myras curses the kited boss whenever `curse_expiring()`, ignoring her curse MP floor. `boss_absorb_target()` takes it off a party member (crabxx has Myras's `tank` trait) without the lethal-hit refusal, and the generic absorb pulls adds spawned on Ulric and Riva. Ulric does not agitate with a kited boss within range: the server's agitate takes every monster on any party member, crabxx off Myras included. His stomp is fine; it only stuns.
 - Ulric and Riva stay on crabxx throughout and use their AOE on the adds only while it also hits the boss. Riva's multishot keeps crabxx first while it `takes_one_damage()` (Ranger Combat → boss only), and Ulric cleaves during a boss pursuit only with the boss inside the cleave. Killing crabx is what ends the 1hp phase.
-- Myras loots while kiting. Elsewhere looting replaces the movement tick; on a `kite` goal the runner starts `handle_looting()` without awaiting it and still takes the orbit step. Her gold gloves (−20 speed) are on only while `_looting`, a few hundred ms per burst. Chests open within 400px (server `open_chest`), which covers the ring.
+- Myras loots while kiting. Elsewhere looting replaces the movement tick; on a `kite` goal the runner starts `handle_looting()` without awaiting it and still takes the orbit step. Her gold gloves (−20 speed) are on only for the gold burst, one round trip per pass (Loot Management → the gold burst). Chests open within 400px (server `open_chest`), which covers the ring.
 
 **Draining the field.** After the boss dies Myras stays on `boss-loot` (a `passive` local goal) while `boss_field_draining()` holds: a chest in sight, or one seen within the last 3s (`BOSS_LOOT_LINGER_MS`), inside the 20s field grace. Without the linger the goal flipped to `home` and back on every chest, and each flip cancelled the search home.
 
@@ -589,6 +605,17 @@ Panic and its broadcast (`set_panic()` is the only writer), party invites, and w
 **Chests per pass.** A pass opens every chest on the ground up to `max_chests` (50), and never more than the call-cost headroom below `COOLDOWNS.cc`: `(160 − character.cc) / 1.2`. Each `open_chest` costs the server 1 call plus 0.1 for each of the two player resends it triggers (`server.js`: `call_modifier` 0.1), against a limit of 200 per 4s that disconnects with `limitdc`. `character.cc` is only refreshed by the server's player data, so it doesn't rise during the burst: the cap has to be counted before the loop, not checked inside it. Until 10-16 the cap was `chest_threshold × 5` (15). At 50 chests a burst is about 60 call cost, and Myras ran at 50–76 when measured, so normally the full 50 fit; started near the 160 gate, an uncapped 50 would have reached about 220.
 
 On a `kite` goal it runs alongside the orbit step instead of in place of it (World Events → kiting).
+
+**The gold burst** (`gold_loot_burst()`, 2026-12-04, with the odino dying window). With `equip_gold_gear`, one pass sends everything in a single tick, and the server handles it in order:
+1. The booster shift to `goldbooster`.
+2. An `equip_burst` armed with every rule's current set (`rules_sets()`) while `_looting` is true, so the gloves rule answers `gold`.
+3. Every chest, in `between`.
+4. The restore: the rules' sets again with `_looting` false, which puts her normal gloves back.
+5. The shift back to `luckbooster`.
+
+The gold multiplier at open time is the opener's (`chest_opened` reports it). A capture on `96dc7a1` had chests sent 30ms after the gold-glove batch, before its reply, and every one opened at goldm 1.655. Before this, the pass awaited each shift and relied on the equipment loop to notice `_looting`, so the gold gloves stayed on ~0.9s.
+
+`looting_blocked()` no longer waits out `penalty_cd`. The server doesn't check it in `open_chest`, and the gate pushed every pass behind the swap that had just ended a wave. If no claim can be taken (a panic or skill burst holds the slots), the chests open without the gold gear. Each shift still adds 240ms of `penalty_cd` (server `booster`), so a pass costs her 480ms plus two gloves (240ms).
 
 **Reserved gear.** `reserved_gear_slots()` ranks every copy of a set item, worn and bagged (level first, then locked), and keeps the top N, where N is how many slots the sets wear it in. Bag copies in that top N are never shipped or sold. It used to count a slot as covered by any worn copy of the name, so a junk copy in the hand made the real one in the bag look spare. Until 11-07 locked came first, which spent the reservation on a copy the lock already protects: Myras's locked spookyamulet+2 left her unlocked +3 free to ship.
 
