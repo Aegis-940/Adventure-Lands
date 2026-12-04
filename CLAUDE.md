@@ -43,7 +43,7 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 
 | File | Role |
 |------|------|
-| `Code Loader.js` | The only file in a game code slot (slot 1). Asks the local sink for the commit `main` is on, sets `window.__AL_BASE__` to `http://127.0.0.1:8787/code/<sha>/` and evals `Bootstrapper.js` from it; retries every 5s while the sink is down |
+| `Code Loader.js` | The only file in a game code slot (slot 1). Resolves the commit `main` is on through the GitHub API (the sink's `/code/main` if GitHub refuses), sets `window.__AL_BASE__` to jsDelivr at that SHA (githack as fallback) and evals `Bootstrapper.js` from it; retries forever, backing off to 60s |
 | `Bootstrapper.js` | Loads everything else from `__AL_BASE__`: the kernel stage and then the first stage, each awaited, then the parallel batch, then the role files, then `kernel_boot()` |
 
 **Kernel** (its own stage, awaited before the first stage; declarations only)
@@ -202,19 +202,19 @@ So survivability work (damage projection, panic, defensive gear, escape) belongs
 
 ---
 
-## Deploying (merge to local `main`; push is the backup)
+## Deploying (push `main` to GitHub)
 
-The characters load their code from this PC. The error sink (`Tools/Error Sink.py`, a logon task that restarts itself) serves `/code/main`, the commit `main` is on, and `/code/<sha>/<path>`, any `.js` file as committed at that SHA. Files are read from git, never the working tree, so only what has been merged to `main` can run, and one load never mixes two commits. `Code Loader.js` in slot 1 asks for `main`, sets `__AL_BASE__` to that commit and evals Bootstrapper. If the sink isn't answering, it retries every 5s. GitHub is not read by the bot.
+The characters load their code from GitHub through jsDelivr (since 2026-12-04; from 10-15 to 12-04 it came from the error sink on this PC). `Code Loader.js` in slot 1 asks `api.github.com` for the commit `main` is on, sets `__AL_BASE__` to `https://cdn.jsdelivr.net/gh/Aegis-940/Adventure-Lands@<sha>/` and evals Bootstrapper. A pinned SHA never goes stale, so there is no purge.
 
-- **Deploy = commit on local `main`.** Work happens on `main` (the `overhaul` staging branch was merged and deleted 2026-10-15). A commit is live at the next reload: the user's, the x:55 self-reload, or a watchdog reload. So **a commit on local `main` ships whether or not it is pushed**.
-- **Verify:** `curl -s http://127.0.0.1:8787/code/main` prints the same SHA as `git rev-parse main`. After a reload, each character's `__AL_BASE__` ends in that SHA.
-- **Backup = push.** Push `main` to GitHub after committing. There is no purge or CDN verify any more.
-- A full load from local disk takes about 1s for all 98 files (5.5–6.5s from jsDelivr, measured 2026-10-15).
+- **Deploy = commit on `main` and push it.** An unpushed commit does not ship. It goes live at the next reload: the user's, or the 4-hourly self-reload.
+- **Verify:** `git rev-parse main` equals `git rev-parse origin/main`. After a reload, each character's `__AL_BASE__` ends in that SHA.
+- If the GitHub API refuses (60 requests an hour per IP), the loader takes the SHA from the sink's `/code/main`, the local `main`, so push before the next reload. jsDelivr failing falls back to githack.
+- A full load takes 5.5–6.5s from jsDelivr (about 1s from the sink, measured 2026-10-15).
 
 Loader facts:
 
 - Paste `Code Loader.js` into slot 1 **once**, replacing the whole slot. Two copies load everything twice: the `Core Systems` files can't re-declare their `const`s and define nothing, while the first copy's loops run against a stale `character`.
-- The base must serve executable script with CORS. The sink sends `application/javascript`, `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Private-Network: true`, and loading from `127.0.0.1` was tested in all four live pages (fetch, `<script>` and jQuery `dataType: "script"`).
+- The base must serve executable script with CORS. jsDelivr and githack do; the sink still serves `/code/<sha>/<path>` with the same headers, so pasting the 10-15 loader back is the way to return to local loading.
 - `log_msg()` and `game_log()` write to the **in-game** log, not the browser console. Ask for the in-game log when diagnosing.
 
 ---
@@ -227,7 +227,7 @@ Loader facts:
 1. `python Tools/Lint.py` with no new problems, and no ratchet count raised. If a count dropped, lower the baseline in the same commit.
 2. `node Tests/Harness.js load`: all four roles boot.
 3. `node Tests/Harness.js check`: goldens identical, or re-recorded with the reason in the commit message.
-4. Commit on `main`, which is the deploy, and push it as the backup.
+4. Commit on `main` and push it: the push is the deploy.
 5. After the next reload, read `errors.json` for new buckets and `danger.jsonl` for close calls over the first hour. A new bucket or a death that names a changed subsystem means the change is worse, without waiting for the ledger.
 6. A change to how the party plays waits for the user's go-ahead, goes live alone, and gets `python "Tools/Data Store.py" compare <old> <new> --home <home> --tier behaviour` (12 windows each side) before the next one. `worse` means revert it; don't fix forward on top of a regression.
 
