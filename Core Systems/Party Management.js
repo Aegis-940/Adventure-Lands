@@ -111,29 +111,7 @@ function panic_scare_spent(threat) {
 
 function release_panic(reason, broadcast) {
 	set_panic(false, reason, false);
-	if (broadcast) broadcast_panic(false);
-}
-
-// --------------------------------------------------------------------------------------------------------------------------------- //
-// BROADCAST — the healer's panic reaches the other windows through localStorage, not the game server
-// --------------------------------------------------------------------------------------------------------------------------------- //
-
-const PANIC_BROADCAST_KEY = "AL_panic_broadcast";
-
-function broadcast_panic(state) {
-	storage_write(PANIC_BROADCAST_KEY, { from: character.name, to: PANIC_BROADCAST_TARGETS, state, t: Date.now() });
-}
-
-function on_panic_broadcast(e) {
-	if (e.key !== PANIC_BROADCAST_KEY) return;
-	const msg = JSON.parse(e.newValue);
-	if (msg.from !== "Myras" || !msg.to.includes(character.name)) return;
-	if (!msg.state) _tank_panic_latched = false;
-	if (!msg.state && panicking) {
-		const threat = panic_threat();
-		if (!panic_clear(threat) || !panic_scare_spent(threat)) return set_panic(true, "holding for our own all-clear", false);
-	}
-	set_panic(!!msg.state, "broadcast from the healer", !!msg.state);
+	if (broadcast) send_cm(PANIC_BROADCAST_TARGETS, { type: "panic", state: false, t: Date.now() });
 }
 
 function panic_check() {
@@ -144,7 +122,7 @@ function panic_check() {
 	if (!panicking) {
 		if (!threat.reasons.length) return;
 		set_panic(true, threat.reasons.join(", "), false);
-		if (threat.hard) broadcast_panic(true);
+		if (threat.hard) send_cm(PANIC_BROADCAST_TARGETS, { type: "panic", state: true, t: Date.now() });
 		return;
 	}
 
@@ -238,11 +216,3 @@ function accept_if_party(name, accept) {
 
 function on_party_request(name) { accept_if_party(name, accept_party_request); }
 function on_party_invite(name) { accept_if_party(name, accept_party_invite); }
-
-// --------------------------------------------------------------------------------------------------------------------------------- //
-// BOOT
-// --------------------------------------------------------------------------------------------------------------------------------- //
-
-on_boot("Party Management", () => {
-	on_dom(window, "storage", "panic_broadcast", on_panic_broadcast);
-});

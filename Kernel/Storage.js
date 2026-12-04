@@ -10,7 +10,6 @@ const STORAGE_KEYS = [
 	{ key: "AL_errors_", kind: "json", owner: "Error Log" },
 	{ key: "AL_set_profile2_", kind: "json", owner: "Equipment Valuation" },
 	{ key: "AL_farm_focus", kind: "json", owner: "Targeting" },
-	{ key: "AL_panic_broadcast", kind: "json", owner: "Party Management" },
 	{ key: "AL_survey", kind: "json", owner: "Farm Survey" },
 	{ key: "AL_cipher_gather", kind: "json", owner: "Cipher Gathering" },
 	{ key: "AL_phoenix_hunt", kind: "json", owner: "Phoenix" },

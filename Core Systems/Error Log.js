@@ -262,10 +262,6 @@ const ERRLOG_STORAGE_LATE_MS = 400;
 const _errlog_storage_late_at = {};
 
 function _errlog_storage_sent(e) {
-	if (e.key === PANIC_BROADCAST_KEY) {
-		const msg = JSON.parse(e.newValue);
-		return { from: msg.from, t: msg.t, state: msg.state };
-	}
 	if (e.key.startsWith(STATE_CACHE_KEY_PREFIX)) {
 		return { from: e.key.slice(STATE_CACHE_KEY_PREFIX.length), t: JSON.parse(e.newValue).last_seen };
 	}
@@ -280,10 +276,9 @@ function _errlog_on_storage(e) {
 	const late = now - sent.t;
 	errlog_time("storage delivery", late);
 	if (late < ERRLOG_STORAGE_LATE_MS) return;
-	const panic = e.key === PANIC_BROADCAST_KEY;
-	if (!panic && now - (_errlog_storage_late_at[sent.from] || 0) < 1000) return;
+	if (now - (_errlog_storage_late_at[sent.from] || 0) < 1000) return;
 	_errlog_storage_late_at[sent.from] = now;
-	errlog_timeline("storage_late", `${panic ? "panic " + sent.state : "state"} from ${sent.from} ${late}ms (sent ${sent.t})`);
+	errlog_timeline("storage_late", `state from ${sent.from} ${late}ms (sent ${sent.t})`);
 }
 
 function _errlog_lag_probe() {
