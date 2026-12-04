@@ -18,12 +18,11 @@ How the parts of the bot fit together. The file-by-file map is in [`CLAUDE.md`](
 ## How code reaches the game
 
 ```
-game code slot 1 ── Code Loader.js ── GET api.github.com/…/commits/main ──► commit SHA of main on GitHub
-                                   │   (refused: GET http://127.0.0.1:8787/code/main)
-                                   └─ GET cdn.jsdelivr.net/gh/…@<sha>/Bootstrapper.js, eval ──► Bootstrapper loads the rest from the same base
+game code slot 1 ── Code Loader.js ── GET http://127.0.0.1:8787/code/main ──► commit SHA of local main
+                                   └─ GET /code/<sha>/Bootstrapper.js, eval ──► Bootstrapper loads the rest from /code/<sha>/
 ```
 
-Files come from jsDelivr at a pinned SHA (githack if jsDelivr fails), so only what is pushed to `main` can run, and one load never mixes two commits. A push goes live at the next reload. Deploying is described in `CLAUDE.md`.
+The error sink (`Tools/Error Sink.py`) serves the code from git, never from the working tree, so only what is committed on `main` can run, and one load never mixes two commits. A commit on local `main` goes live at the next reload. GitHub is only the backup. Deploying is described in `CLAUDE.md`.
 
 ### Load stages
 
@@ -227,4 +226,4 @@ done | sort -rn
 - Game: [adventure.land](https://adventure.land); engine internals in [`Game API Reference.md`](Game%20API%20Reference.md)
 - Reading the flight recorder: [`Diagnostics.md`](Diagnostics.md)
 - Loop rates: `al_loops()` in the console; Design Notes → `Scheduler.js` explains the choices
-- GitHub (the code source, via jsDelivr): Aegis-940/Adventure-Lands
+- GitHub (backup): Aegis-940/Adventure-Lands
