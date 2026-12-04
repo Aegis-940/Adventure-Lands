@@ -186,7 +186,7 @@ This is the most commonly mis-assumed thing about the party.
 - Ulric's `agitate` feeds her (it refuses when she is dead/missing or more than 100 away), his stomp protects *her*, and his `hardshell`/`charge` are commented out. Low-HP checks like `tank.hp < tank.max_hp * 0.6` mean *her* HP.
 - Target priority: Warrior `["Myras"]` (kill what she holds); Healer `["Ulric", "Myras"]` (pull what hits him, then hold it).
 - Her pulls are limited by `effective_aggro_cap()` alone, with no HP gate: she outlasts the others. She pulls nothing while Ulric or Riva is dead or off her map.
-- Her healing is reactive, with no prediction: heal whoever is missing a delivered heal (weighted toward herself, and always herself under 60%), party heal anyone under 60% back over 70% down to 10% MP. Design Notes → Healer Skills → How she heals.
+- Her healing is reactive, with no prediction: heal whoever is missing a delivered heal (70% of one for herself; weighted toward herself, and always herself under 60%), party heal anyone under 60% back over 70% down to 10% MP. Design Notes → Healer Skills → How she heals.
 
 So survivability work (damage projection, panic, defensive gear, escape) belongs on the **Healer**. The Warrior gets damage, positioning and aggro donation.
 

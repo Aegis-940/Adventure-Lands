@@ -157,7 +157,8 @@ function heal_candidates() {
 }
 
 function heal_due(ally) {
-	return ally.max_hp - ally.hp >= heal_delivered(ally, character.heal);
+	const share = ally === character ? CONFIG.healing.self_heal_share : 1;
+	return ally.max_hp - ally.hp >= heal_delivered(ally, character.heal) * share;
 }
 
 function heal_score(ally) {

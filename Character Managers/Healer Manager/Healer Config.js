@@ -28,6 +28,7 @@ var CONFIG = {
 	},
 
 	healing: {
+		self_heal_share: 0.70,
 		self_weight: 0.25,
 		self_floor_pct: 0.60,
 		party_heal_below_pct: 0.60,
