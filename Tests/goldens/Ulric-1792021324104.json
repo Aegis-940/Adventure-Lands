@@ -54,26 +54,15 @@
       {
        "num": 37,
        "slot": "mainhand"
-      }
-     ]
-    },
-    {
-     "event": "server replied"
-    },
-    {
-     "event": "equip_batch",
-     "payload": [
+      },
       {
        "num": 9,
-       "slot": "offhand"
+       "slot": "weapon"
       }
      ]
     },
     {
      "event": "server replied"
-    },
-    {
-     "event": "after 1500ms"
     }
    ]
   },
@@ -203,26 +192,20 @@
      }
     },
     {
-     "event": "server replied"
-    },
-    {
      "event": "equip_batch",
      "payload": [
       {
-       "num": 9,
+       "num": 15,
        "slot": "mainhand"
       },
       {
-       "num": 15,
-       "slot": "offhand"
+       "num": 9,
+       "slot": "weapon"
       }
      ]
     },
     {
      "event": "server replied"
-    },
-    {
-     "event": "after 1500ms"
     }
    ]
   },

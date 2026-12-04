@@ -101,7 +101,7 @@ function note_sent(event, payload) {
 		shadow.items[payload.a] = shadow.items[payload.b];
 		shadow.items[payload.b] = moved;
 	} else {
-		for (const p of payload) shadow_equip(shadow, p.num, p.slot);
+		for (const p of payload) shadow_equip(shadow, p.num, batch_slot(p));
 	}
 
 	const due = _equip_sent ? Object.assign({}, _equip_sent.due) : { equip_batch: 0, unequip: 0, imove: 0 };
@@ -120,7 +120,10 @@ function settle_landing(num, failed) {
 	if (num === undefined || num === -1 || failed) return;
 	const shadow = _equip_sent.shadow;
 	const guessed = shadow.items[num];
-	if (!guessed || !guessed.guess) return;
+	if (!guessed || !guessed.guess) {
+		settle_speculation(shadow, num);
+		return;
+	}
 	const live = parent.character.items;
 	if (same_item(live[num], guessed)) {
 		shadow.items[num] = shadow_item(live[num]);
@@ -132,6 +135,23 @@ function settle_landing(num, failed) {
 	shadow.items[landed] = shadow_item(live[landed]);
 	shadow.items[num] = shadow_item(live[num]);
 	errlog_count(`unequip landing found: ${guessed.name}`);
+}
+
+function settle_speculation(shadow, num) {
+	const worn = shadow.slots.offhand;
+	if (!worn || !worn.guess) return;
+	const live = parent.character.items;
+	if (same_item(live[num], worn)) {
+		shadow.slots.offhand = shadow_item(worn);
+		errlog_count(`speculative restore landed: ${worn.name}`);
+		return;
+	}
+	errlog_count(`speculative restore missed: ${worn.name}`);
+	shadow.slots.offhand = null;
+	delete _slot_flight.offhand;
+	const landed = live.findIndex((it, i) => same_item(it, worn) && !same_item(shadow.items[i], worn));
+	if (landed !== -1) shadow.items[landed] = shadow_item(live[landed]);
+	shadow.items[num] = shadow_item(live[num]);
 }
 
 function reply_event(data) {
@@ -421,7 +441,11 @@ function plan_set_equip(plan, set_name) {
 
 		const num = shadow_find(shadow, entry.item_name, entry.level, entry.l);
 		if (num === -1) {
-			if (copy_landing(shadow.items, entry.item_name)) plan.landing = true;
+			const guess = plan.speculate ? speculative_offhand(shadow, entry) : -1;
+			if (guess !== -1) {
+				items.push({ num: guess, slot: "weapon" });
+				shadow_equip(shadow, guess, "offhand");
+			} else if (copy_landing(shadow.items, entry.item_name)) plan.landing = true;
 			else warn_missing_item(entry.item_name, entry.level, entry.slot);
 			continue;
 		}
@@ -431,6 +455,20 @@ function plan_set_equip(plan, set_name) {
 	}
 
 	if (items.length) plan.ops.push({ event: "equip_batch", payload: items });
+}
+
+function speculative_offhand(shadow, entry) {
+	if (entry.slot !== "offhand" || shadow.slots.offhand) return -1;
+	const class_def = G.classes[character.ctype];
+	const def = G.items[entry.item_name];
+	const main = shadow.slots.mainhand;
+	if (def.type !== "weapon" || !class_def.offhand[def.wtype]) return -1;
+	if (!main || !class_def.mainhand[G.items[main.name].wtype]) return -1;
+	return shadow.items.findIndex(it => it && it.guess && it.name === entry.item_name && level_fits(it.level, entry.level));
+}
+
+function batch_slot(p) {
+	return p.slot === "weapon" ? "offhand" : p.slot;
 }
 
 function rules_set_for_slot(slot) {
@@ -443,8 +481,8 @@ function rules_set_for_slot(slot) {
 	return null;
 }
 
-function equip_plan(set_names, shadow) {
-	const plan = { ops: [], shadow: shadow || equip_view(), landing: false };
+function equip_plan(set_names, shadow, speculate) {
+	const plan = { ops: [], shadow: shadow || equip_view(), landing: false, speculate: !!speculate };
 	const names = Array.isArray(set_names) ? set_names : [set_names];
 
 	for (const name of names) plan_set_equip(plan, name);
@@ -470,7 +508,7 @@ function emit_equip_ops(ops, shadow) {
 		parent.push_deferred(op.event).catch(() => { });
 		parent.socket.emit(op.event, op.payload);
 		note_sent(op.event, op.payload);
-		const slots = op.event === "equip_batch" ? op.payload.map(p => p.slot) : [op.payload.slot];
+		const slots = op.event === "equip_batch" ? op.payload.map(batch_slot) : [op.payload.slot];
 		for (const slot of slots) note_slot_flight(slot, shadow.slots[slot] ? shadow.slots[slot].name : null);
 	}
 }
@@ -505,7 +543,7 @@ function restore_parked() {
 }
 
 function restore_burst(token, restore, send_ready) {
-	const back = equip_plan(restore() || []);
+	const back = equip_plan(restore() || [], null, true);
 	if (back.landing && equip_holds(token)) {
 		if (send_ready) emit_equip_ops(back.ops, back.shadow);
 		const parked = { token, restore };

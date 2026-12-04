@@ -206,7 +206,7 @@ function weapon_burst(cleave, rush, swing_target) {
 	const axe_worn = !!shadow.slots.mainhand && shadow.slots.mainhand.name === CLEAVE_SET;
 	const candy_name = candy_set(shadow);
 	const candy = equip_plan(rush ? candy_name : [], shadow);
-	const back = equip_plan(restore, shadow);
+	const back = equip_plan(restore, shadow, true);
 
 	const will_cleave = cleave && axe_worn;
 	const armed_penalty = penalty_left() + ops_penalty(axe.ops) + ops_penalty(candy.ops);
