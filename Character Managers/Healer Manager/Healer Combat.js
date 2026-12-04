@@ -163,6 +163,10 @@ function ally_in_danger(ally) {
 }
 
 function heal_priority(ally) {
+	if (ally === character) {
+		const projected = projected_hp(character) / character.max_hp;
+		return projected < ENDANGER_FLOOR_PCT ? projected - 1 : projected;
+	}
 	const pct = ally.hp / ally.max_hp;
 	return ally_in_danger(ally) ? pct - 1 : pct;
 }
