@@ -65,7 +65,7 @@ var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE, "mshield", "lmace", "elixirluck", "o
 var item_order = { ...ITEM_ORDER_BASE };
 
 var PANIC_THRESHOLDS = {
-	low_hp: 0.40, low_mp: 0.05, high_hp: 0.60, high_mp: 0.50,
+	...TANK_PANIC_THRESHOLDS,
 	aggro: 99,
 };
 

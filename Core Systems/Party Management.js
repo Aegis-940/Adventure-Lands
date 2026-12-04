@@ -59,6 +59,20 @@ function panic_aggro_limit() {
 	return encounter_home_setting("panic_aggro", null) || PANIC_THRESHOLDS.aggro;
 }
 
+var _tank_panic_latched = false;
+
+function tank_panic() {
+	const tank = COHESION_FOLLOWERS.includes(character.name) ? get_player("Myras") : null;
+	if (!tank || tank.rip) {
+		_tank_panic_latched = false;
+		return false;
+	}
+	const t = TANK_PANIC_THRESHOLDS;
+	if (tank.hp < tank.max_hp * t.low_hp || tank.mp < tank.max_mp * t.low_mp) _tank_panic_latched = true;
+	else if (tank.hp >= tank.max_hp * t.high_hp && tank.mp >= tank.max_mp * t.high_mp) _tank_panic_latched = false;
+	return _tank_panic_latched;
+}
+
 function panic_threat() {
 	const t = PANIC_THRESHOLDS;
 	const on_me = panic_on_me();
@@ -67,15 +81,17 @@ function panic_threat() {
 	const low_mana = character.mp < character.max_mp * t.low_mp;
 	const high_aggro = on_me >= aggro_limit;
 	const trapped = !dungeon_flag("ignore_travel_panic") && !disengaging() && !pursued_boss() && is_travelling() && on_me >= 1;
+	const tank = tank_panic();
 
 	return {
-		on_me, aggro_limit, low_health, trapped,
+		on_me, aggro_limit, low_health, trapped, tank,
 		hard: low_health || low_mana || high_aggro,
 		reasons: [
 			low_health && "low health",
 			low_mana && "low mana",
 			high_aggro && "high aggro",
 			trapped && `${on_me} on us while travelling`,
+			tank && "the healer is in panic",
 		].filter(Boolean),
 	};
 }
@@ -85,7 +101,8 @@ function panic_clear(threat) {
 	return character.hp >= character.max_hp * t.high_hp
 		&& character.mp >= character.max_mp * t.high_mp
 		&& threat.on_me < threat.aggro_limit
-		&& !threat.trapped;
+		&& !threat.trapped
+		&& !threat.tank;
 }
 
 function panic_scare_spent(threat) {
@@ -111,6 +128,7 @@ function on_panic_broadcast(e) {
 	if (e.key !== PANIC_BROADCAST_KEY) return;
 	const msg = JSON.parse(e.newValue);
 	if (msg.from !== "Myras" || !msg.to.includes(character.name)) return;
+	if (!msg.state) _tank_panic_latched = false;
 	if (!msg.state && panicking) {
 		const threat = panic_threat();
 		if (!panic_clear(threat) || !panic_scare_spent(threat)) return set_panic(true, "holding for our own all-clear", false);

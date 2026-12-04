@@ -172,6 +172,7 @@ var ITEMS_TO_KEEP = [];
 var EQUIPMENT_RULES = null;
 
 var PANIC_BROADCAST_TARGETS = [];
+var TANK_PANIC_THRESHOLDS = { low_hp: 0.40, low_mp: 0.05, high_hp: 0.60, high_mp: 0.50 };
 var panicking = false;
 var panic_external = false;
 var panic_since = 0;
