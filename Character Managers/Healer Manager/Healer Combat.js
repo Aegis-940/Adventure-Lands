@@ -288,7 +288,7 @@ function heal_wanted() {
 }
 
 function attack_wanted() {
-	if (should_pause_combat_loop() || dungeon_flag("no_attack")) return false;
+	if (should_pause_combat_loop() || dungeon_flag("no_attack") || !encounter_setting("attack", true)) return false;
 	const target = cache.target;
 	return !!target && is_in_range(target);
 }

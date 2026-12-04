@@ -182,6 +182,8 @@ In dungeons the encounter isn't live, so the dungeon weights still apply.
 
 The cap of 13 is a spawn of 7 plus three pairs of temporary odinos, the most the other party's priest held. It still scales with her MP. Until 12-04 `tank_can_take()` also refused any pull that would put her under 30% within 2s (Healer Skills → How she heals).
 
+**Myras doesn't attack at odino** (`priest: { attack: false }`, read by `attack_wanted()`, 2026-12-04, the user's call). Ulric is the puller and she absorbs his aggro; every swing she has goes to her heal. A 2-minute capture on 413252c had 57 of her 154 swings as attacks, worth almost nothing to the kill, while her dips under 60% bought party heals at 400 MP each with ~38% overheal. With no zap or curse here either, absorb is her only way to take monsters, so fresh odinos sit on Ulric (or Riva) until it fires (400ms cooldown, 200 MP). Watch absorb mana, damage taken by Riva, and close calls on her.
+
 The zapper is already in ring2, so `zap_on` swaps nothing. The zap is a skill, not her basic attack, so heals no longer delay a pull. It costs 130 MP on a 200ms cooldown, reaches 420, and only fires while her MP stays above 60% (`zapper_min_mp_pct`). MP potions are cheap.
 
 `zap_pull_target()` doesn't check the aggro cap. While her MP allows, every fresh odino within 420 is zapped, and the cap only governs what her basic attack pulls.
