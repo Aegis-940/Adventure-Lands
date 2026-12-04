@@ -256,7 +256,8 @@ function sample_heal_choice(fired, party_value, single_value, critical) {
 
 function self_heal_short() {
 	const swing_loss = evaded_incoming_dps(character) / character.frequency;
-	return swing_loss > 0 && character.hp - swing_loss < character.max_hp * CONFIG.healing.party_heal_self_pct;
+	const next_heal = cache.heal_target === character ? heal_delivered(character, character.heal) : 0;
+	return swing_loss > 0 && character.hp - swing_loss + next_heal < character.max_hp * CONFIG.healing.party_heal_self_pct;
 }
 
 function party_heal_emergency() {
