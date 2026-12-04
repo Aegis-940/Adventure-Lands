@@ -9,7 +9,7 @@
   "gear.ring": null,
   "gear.fight": null,
   "target": "n1",
-  "heal_target": "Myras",
+  "heal_target": null,
   "goal": {
    "label": "home",
    "local": null,
@@ -145,9 +145,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "n1"
      }
     }
    ]
@@ -156,9 +156,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "n1"
      }
     }
    ]

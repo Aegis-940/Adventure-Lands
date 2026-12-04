@@ -9,7 +9,7 @@
   "gear.ring": "zap_on",
   "gear.fight": null,
   "target": "7948825",
-  "heal_target": "Myras",
+  "heal_target": null,
   "goal": null,
   "pause_combat": false,
   "farm_focus_here": false,
@@ -138,9 +138,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "7948825"
      }
     }
    ]
@@ -149,9 +149,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "7948825"
      }
     }
    ]

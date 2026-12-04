@@ -182,10 +182,6 @@ async function handle_absorb() {
 			errlog_count("absorb refused: lethal hit");
 			continue;
 		}
-		if (!tank_can_take(added)) {
-			errlog_count("absorb refused: tank headroom");
-			continue;
-		}
 
 		await use_skill("absorb", ally.name);
 		return;
@@ -228,25 +224,29 @@ function party_heal_useful_total() {
 	return total;
 }
 
-function party_heal_critical_count() {
-	const pct = CONFIG.healing.party_heal_critical_pct;
-	let critical = 0;
-	for (const ally of party_allies()) {
-		if (ally.hp / ally.max_hp <= pct) critical++;
+var _party_heal_owed = {};
+
+function party_heal_owed() {
+	const h = CONFIG.healing;
+	const owed = {};
+	for (const ally of heal_candidates()) {
+		const pct = ally.hp / ally.max_hp;
+		if (pct < h.party_heal_below_pct || (_party_heal_owed[ally.name] && pct < h.party_heal_until_pct)) owed[ally.name] = true;
 	}
-	return critical;
+	_party_heal_owed = owed;
+	return Object.keys(owed);
 }
 
 var _last_heal_choice = 0;
 
-function sample_heal_choice(fired, party_value, single_value, critical) {
+function sample_heal_choice(owed) {
 	if (Date.now() - _last_heal_choice < 1000) return;
 	_last_heal_choice = Date.now();
 	errlog_sample("heal_choice", {
-		fired,
-		critical,
-		party_value: Math.round(party_value),
-		single_value: Math.round(single_value),
+		fired: owed.includes(character.name) ? "self" : "party",
+		owed,
+		party_value: Math.round(party_heal_useful_total()),
+		single_value: cache.heal_target ? Math.round(heal_useful(cache.heal_target, character.heal)) : 0,
 		party_cost: skill_mp_cost("partyheal"),
 		single_cost: Math.round(character.mp_cost),
 		mp_pct: +(character.mp / character.max_mp).toFixed(2),
@@ -254,49 +254,17 @@ function sample_heal_choice(fired, party_value, single_value, critical) {
 	});
 }
 
-function self_heal_short() {
-	const swing_loss = incoming_dps(character) / character.frequency;
-	const next_heal = cache.heal_target === character ? heal_delivered(character, character.heal) : 0;
-	return swing_loss > 0 && character.hp - swing_loss + next_heal < character.max_hp * CONFIG.healing.party_heal_self_pct;
-}
-
-function party_heal_emergency() {
-	if (self_heal_short()) return "self";
-	if (character.max_hp && projected_hp(character, 0, self_heal_rate()) < character.max_hp * ENDANGER_FLOOR_PCT) return "self";
-	if (party_heal_critical_count() >= CONFIG.healing.party_heal_critical_count) return "party";
-	if (party_allies().some(ally_in_danger)) return "party";
-	return null;
-}
-
-function party_heal_uncovered(ally) {
-	const covered = ally === cache.heal_target ? heal_delivered(ally, character.heal) : 0;
-	return ally.max_hp - ally.hp - covered;
-}
-
-function party_heal_topup() {
-	if (character.mp < character.max_mp * CONFIG.healing.party_heal_topup_mp_pct) return false;
-	return party_allies().some(ally => ally !== character && party_heal_uncovered(ally) >= CONFIG.healing.party_heal_topup_hp);
-}
-
 function handle_party_heal() {
-	if (character.mp < character.max_mp * CONFIG.healing.party_heal_min_mp_pct) return;
+	const owed = party_heal_owed();
+	if (!owed.length) return;
 	if (is_on_cooldown("partyheal")) return;
+	if (character.mp < character.max_mp * CONFIG.healing.party_heal_min_mp_pct) return;
 
-	const reason = party_heal_emergency() || (party_heal_topup() ? "topup" : null);
-	if (!reason) return;
-
-	const lowest = cache.heal_target;
-	sample_heal_choice(
-		reason,
-		party_heal_useful_total(),
-		lowest ? heal_useful(lowest, character.heal) : 0,
-		party_heal_critical_count()
-	);
+	sample_heal_choice(owed);
 
 	parent.next_skill.partyheal = new Date(Date.now() + G.skills.partyheal.cooldown);
 	use_skill("partyheal").catch(e => catcher(e, "partyheal"));
 }
-
 
 function zapper_worn() {
 	return ["ring1", "ring2"].some(slot => character.slots[slot] && character.slots[slot].name === "zapper");

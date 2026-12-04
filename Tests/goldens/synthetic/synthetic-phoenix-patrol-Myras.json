@@ -9,7 +9,7 @@
   "gear.ring": null,
   "gear.fight": null,
   "target": null,
-  "heal_target": "Myras",
+  "heal_target": null,
   "goal": {
    "label": "phoenix-cave",
    "local": null,

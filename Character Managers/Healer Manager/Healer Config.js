@@ -28,12 +28,11 @@ var CONFIG = {
 	},
 
 	healing: {
-		party_heal_min_mp_pct: 0.25,
-		party_heal_topup_mp_pct: 0.65,
-		party_heal_topup_hp: 1600,
-		party_heal_critical_pct: 0.35,
-		party_heal_critical_count: 2,
-		party_heal_self_pct: 0.60,
+		self_weight: 0.25,
+		self_floor_pct: 0.60,
+		party_heal_below_pct: 0.60,
+		party_heal_until_pct: 0.70,
+		party_heal_min_mp_pct: 0.10,
 		skill_min_mp_pct: 0.40,
 		help_deficit: 500,
 		help_hp_pct: 0.70,

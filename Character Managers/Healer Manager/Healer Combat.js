@@ -64,7 +64,7 @@ function find_best_target() {
 
 	if (CONFIG.combat.aggro && monsters_targeting_me() < effective_aggro_cap()) {
 		const untargeted = best_target(
-			{ no_target: true, max_distance: character.range, where: m => touchable(m) && tank_can_take(monster_dps_on(m, character)) },
+			{ no_target: true, max_distance: character.range, where: touchable },
 			dungeon_target_weights(), context
 		);
 		if (untargeted) return untargeted;
@@ -123,12 +123,6 @@ function help_loop() {
 	every("help_loop", { ms: HELP_TICK_MS, kind: "combat", beat: true, retry: TICK_RATE.retry }, update_help_request);
 }
 
-function tank_can_take(added_dps) {
-	const kited = kited_boss();
-	const outrun = kited ? monster_dps_on(kited, character) : 0;
-	return projected_hp(character, added_dps - outrun, self_heal_rate()) > character.max_hp * ENDANGER_FLOOR_PCT;
-}
-
 function fighter_down() {
 	return COHESION_FOLLOWERS.some(name => {
 		const s = party_state(name);
@@ -158,34 +152,39 @@ function party_allies() {
 	return allies;
 }
 
-function ally_in_danger(ally) {
-	return ally !== character && projected_hp(ally) < ally.max_hp * ENDANGER_FLOOR_PCT;
+function heal_candidates() {
+	return [character, ...party_allies().filter(ally => ally.name !== character.name)];
 }
 
-function heal_priority(ally) {
-	if (ally === character) {
-		const projected = projected_hp(character) / character.max_hp;
-		return projected < ENDANGER_FLOOR_PCT ? projected - 1 : projected;
-	}
+function heal_due(ally) {
+	return ally.max_hp - ally.hp >= heal_delivered(ally, character.heal);
+}
+
+function heal_score(ally) {
 	const pct = ally.hp / ally.max_hp;
-	return ally_in_danger(ally) ? pct - 1 : pct;
+	if (ally !== character) return pct;
+	return pct < CONFIG.healing.self_floor_pct ? -1 : pct - CONFIG.healing.self_weight;
+}
+
+function heal_reachable(ally) {
+	return ally === character || is_in_range(ally, "heal");
 }
 
 function find_heal_target() {
-	let lowest = character;
-	let lowest_pct = heal_priority(character);
+	let best = null;
+	let best_score = Infinity;
 
-	for (const ally of party_allies()) {
-		if (ally !== character && !is_in_range(ally, "heal")) continue;
+	for (const ally of heal_candidates()) {
+		if (!heal_due(ally) || !heal_reachable(ally)) continue;
 
-		const pct = heal_priority(ally);
-		if (pct < lowest_pct) {
-			lowest_pct = pct;
-			lowest = ally;
+		const score = heal_score(ally);
+		if (score < best_score) {
+			best_score = score;
+			best = ally;
 		}
 	}
 
-	return lowest;
+	return best;
 }
 
 var KILL_RATE_WINDOW_MS = 2000;
@@ -269,7 +268,7 @@ function zap_pull_target() {
 		type: home,
 		no_target: true,
 		max_distance: G.skills.zapperzap.range,
-		where: m => safe_to_touch(m, character.explosion) && tank_can_take(monster_dps_on(m, character))
+		where: m => safe_to_touch(m, character.explosion)
 	}, { close: 1 }, healer_target_context());
 }
 
@@ -283,19 +282,8 @@ function zap_target() {
 
 function heal_wanted() {
 	const heal_target = cache.heal_target;
-	if (!heal_target || cave_paused()) return false;
-
-	const delivered = heal_delivered(heal_target, character.heal);
-	const deficit = heal_target.max_hp - heal_target.hp;
-	const swing_loss = incoming_dps(heal_target) / character.frequency;
-
-	const heal_threshold = Math.max(
-		heal_target.max_hp * 0.5,
-		heal_target.max_hp - delivered / 1.33
-	);
-	const falling_behind = heal_target.hp - swing_loss < heal_threshold && deficit >= delivered / 4;
-
-	return (heal_target.hp < heal_threshold || falling_behind || ally_in_danger(heal_target)) && (heal_target === character || is_in_range(heal_target, "heal"));
+	if (!heal_target || heal_target.rip || cave_paused()) return false;
+	return heal_due(heal_target) && heal_reachable(heal_target);
 }
 
 function attack_wanted() {

@@ -9,7 +9,7 @@
   "gear.ring": null,
   "gear.fight": null,
   "target": "d1",
-  "heal_target": "Myras",
+  "heal_target": null,
   "goal": null,
   "pause_combat": false,
   "farm_focus_here": false,

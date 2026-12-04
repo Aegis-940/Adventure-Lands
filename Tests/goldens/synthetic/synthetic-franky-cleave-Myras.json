@@ -9,7 +9,7 @@
   "gear.ring": null,
   "gear.fight": null,
   "target": "f1",
-  "heal_target": "Myras",
+  "heal_target": null,
   "goal": {
    "label": "home",
    "local": null,
@@ -103,27 +103,11 @@
   },
   "party_heal_tick": {
    "result": 40,
-   "sent": [
-    {
-     "event": "use_skill",
-     "payload": {
-      "name": "partyheal",
-      "target": null
-     }
-    }
-   ]
+   "sent": []
   },
   "party_heal_tick ready": {
    "result": 40,
-   "sent": [
-    {
-     "event": "use_skill",
-     "payload": {
-      "name": "partyheal",
-      "target": null
-     }
-    }
-   ]
+   "sent": []
   },
   "party_heal_tick ready calls": {
    "result": 40,
@@ -161,9 +145,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "f1"
      }
     }
    ]
@@ -172,9 +156,9 @@
    "result": 10,
    "sent": [
     {
-     "event": "heal",
+     "event": "attack",
      "payload": {
-      "target": "Myras"
+      "target": "f1"
      }
     }
    ]

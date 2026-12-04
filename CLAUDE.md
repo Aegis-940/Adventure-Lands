@@ -185,7 +185,8 @@ This is the most commonly mis-assumed thing about the party.
 - Myras deliberately pulls untargeted monsters while `monsters_targeting_me() < effective_aggro_cap()`, a cap that scales with MP. The count is the server's `character.targets`: every monster on her, off-screen ones included (since 10-16). Aggro is a resource she spends mana on.
 - Ulric's `agitate` feeds her (it refuses when she is dead/missing or more than 100 away), his stomp protects *her*, and his `hardshell`/`charge` are commented out. Low-HP checks like `tank.hp < tank.max_hp * 0.6` mean *her* HP.
 - Target priority: Warrior `["Myras"]` (kill what she holds); Healer `["Ulric", "Myras"]` (pull what hits him, then hold it).
-- Her absorb and pulls are gated by `tank_can_take()`: nothing is taken on if she would drop below 30% within 2s, net of healing. She pulls nothing while Ulric or Riva is dead or off her map.
+- Her pulls are limited by `effective_aggro_cap()` alone, with no HP gate: she outlasts the others. She pulls nothing while Ulric or Riva is dead or off her map.
+- Her healing is reactive, with no prediction: heal whoever is missing a delivered heal (weighted toward herself, and always herself under 60%), party heal anyone under 60% back over 70% down to 10% MP. Design Notes → Healer Skills → How she heals.
 
 So survivability work (damage projection, panic, defensive gear, escape) belongs on the **Healer**. The Warrior gets damage, positioning and aggro donation.
 
