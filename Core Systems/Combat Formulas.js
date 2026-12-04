@@ -85,7 +85,6 @@ function skill_mp_cost(name) {
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const INCOMING_MARGIN = 1.1;
-const CURSED_OUTPUT_FACTOR = 0.8;
 const ENDANGER_SECONDS = 2;
 const ENDANGER_FLOOR_PCT = 0.3;
 const ENDANGER_HP_PCT = 0.6;
@@ -101,8 +100,10 @@ function monster_hit_on(m, target) {
 }
 
 function monster_dps_on(m, target) {
-	const cursed = m.s.cursed ? CURSED_OUTPUT_FACTOR : 1;
-	return monster_hit_on(m, target) * (m.frequency || 0) * cursed * INCOMING_MARGIN;
+	const def = G.monsters[m.mtype];
+	const physical = (m.damage_type || def.damage_type) === "physical";
+	const landed = physical && target === character ? 1 - character.evasion / 100 : 1;
+	return monster_hit_on(m, target) * crit_multiplier(def.crit) * (m.frequency || 0) * landed * INCOMING_MARGIN;
 }
 
 function incoming_dps(target) {
