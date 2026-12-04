@@ -269,7 +269,7 @@ function party_heal_emergency() {
 
 function party_heal_uncovered(ally) {
 	const covered = ally === cache.heal_target ? heal_delivered(ally, character.heal) : 0;
-	return ally.max_hp - ally.hp + evaded_incoming_dps(ally) / character.frequency - covered;
+	return ally.max_hp - ally.hp - covered;
 }
 
 function party_heal_topup() {
