@@ -257,9 +257,42 @@ function errlog_time(bucket, ms) {
 
 let _errlog_lag_due = 0;
 
+const ERRLOG_STALL_MS = 400;
+const ERRLOG_STORAGE_LATE_MS = 400;
+const _errlog_storage_late_at = {};
+
+function _errlog_storage_sent(e) {
+	if (e.key === PANIC_BROADCAST_KEY) {
+		const msg = JSON.parse(e.newValue);
+		return { from: msg.from, t: msg.t, state: msg.state };
+	}
+	if (e.key.startsWith(STATE_CACHE_KEY_PREFIX)) {
+		return { from: e.key.slice(STATE_CACHE_KEY_PREFIX.length), t: JSON.parse(e.newValue).last_seen };
+	}
+	return null;
+}
+
+function _errlog_on_storage(e) {
+	if (!e.key || !e.newValue) return;
+	const sent = _errlog_storage_sent(e);
+	if (!sent || !sent.t) return;
+	const now = Date.now();
+	const late = now - sent.t;
+	errlog_time("storage delivery", late);
+	if (late < ERRLOG_STORAGE_LATE_MS) return;
+	const panic = e.key === PANIC_BROADCAST_KEY;
+	if (!panic && now - (_errlog_storage_late_at[sent.from] || 0) < 1000) return;
+	_errlog_storage_late_at[sent.from] = now;
+	errlog_timeline("storage_late", `${panic ? "panic " + sent.state : "state"} from ${sent.from} ${late}ms (sent ${sent.t})`);
+}
+
 function _errlog_lag_probe() {
 	const now = Date.now();
-	if (_errlog_lag_due) errlog_time("lag eventloop", now - _errlog_lag_due);
+	if (_errlog_lag_due) {
+		const lag = now - _errlog_lag_due;
+		errlog_time("lag eventloop", lag);
+		if (lag >= ERRLOG_STALL_MS) errlog_timeline("stall", lag + "ms");
+	}
 	if (parent.pings.length) errlog_time("net ping", Math.min(...parent.pings));
 	_errlog_lag_due = now + 500;
 	return 500;
@@ -719,6 +752,7 @@ on_boot("Error Log", () => {
 	on_dom(document, "resume", "errlog_resume", () => _errlog_lifecycle("resume"));
 	on_dom(window, "pagehide", "errlog_pagehide", () => _errlog_lifecycle("pagehide"));
 	on_dom(window, "pageshow", "errlog_pageshow", () => _errlog_lifecycle("pageshow"));
+	on_dom(window, "storage", "errlog_storage", _errlog_on_storage);
 	on_socket("game_response", "errlog_game_response", _errlog_on_game_response);
 	on_socket("limitdcreport", "errlog_limitdc", _errlog_on_limitdc);
 	every("errlog lag probe", { ms: 500, kind: "telemetry", after: 500 }, _errlog_lag_probe);

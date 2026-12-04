@@ -782,6 +782,8 @@ Triggers: each ledger window closed at the farm spot (Farm Ledger), a close call
 
 A `limitdcreport` from the server (sent just before it closes the socket for call cost) is recorded as a `limitdc` record and timeline line with the per-method breakdown, the goal and the position, and flushed to localStorage at once so it survives the reload and reaches the sink with the next push.
 
+
+**Late storage events and stalls are timelined (2026-12-04).** Myras's panic broadcast reached Ulric and Riva up to 12s late, both released at the same millisecond while their own event loops ran on time, and probes wiped by every reload couldn't catch an episode. So every window now times each `storage` event that carries its send time: `AL_char_state_<name>` (`last_seen`) and `AL_panic_broadcast` (`t`). Every delivery goes into the `storage delivery` counts, and one 400ms or later goes to the timeline as `storage_late` with the sender and the send time: always for a panic message, at most once a second per sender for state. The lag probe also timelines its own beat arriving 400ms or more late as `stall`. All four windows run both, so an episode shows which senders were late, at which receivers, and whether any window's main thread had stalled at that moment.
 ---
 
 ## Dungeons
