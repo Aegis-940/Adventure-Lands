@@ -13,7 +13,7 @@ var PARTY_HEAL_SKILLS = [
 ];
 
 var ZAP_SKILLS = [
-	{ name: "zapperzap", gate: "combat", wanted: () => !is_disabled(character) && !dungeon_bailing() && !cave_paused(), cast: () => handle_zapper() },
+	{ name: "zapperzap", gate: "combat", wanted: () => !is_disabled(character) && !dungeon_bailing() && !cave_paused() && !dungeon_flag("no_zap"), cast: () => handle_zapper() },
 ];
 
 function dark_blessing_wanted() {

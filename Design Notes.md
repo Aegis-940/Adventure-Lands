@@ -841,6 +841,8 @@ A `limitdcreport` from the server (sent just before it closes the socket for cal
 - Ulric reads the dungeon's `orb` flag (`orb_dps`, his loaded die) ahead of his encounter orb and `preferred_orb()`, so being behind on XP no longer puts his talking skull on in the dungeon (the user's call, 12-06).
 - The odino HP gate is shared: below `luck_stop_hp_pct` (60%) she keeps the guard set, and wears luck again only above `luck_resume_hp_pct` (75%) (`luck_hp_blocked()`, moved from `Odino.js` to `Healer Combat.js`). Panic or disengaging also keeps the guard set.
 
+**No zap in the spider dungeon** (`no_zap`, 2026-12-06, the user's call). The flag drops `zapperzap` from her skill table for the run, whatever ring she wears.
+
 Until this change she wore `single_target` (firestaff+9, mshield) to attack and `luck` (lmace, mshield) to heal, with `dungeon_fight` (xarmor+7, cearring+3 ×2, spookyamulet+3) under them and `camp_luck` in the window. The `attack_loadout`/`heal_loadout` flags and `dungeon_loadout()` went with it; no other dungeon used them. Her basic attack is unchanged: she still swings at the Queen with the firestaff.
 
 ### `Dreams Cave.js`

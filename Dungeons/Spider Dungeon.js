@@ -19,6 +19,7 @@ DUNGEONS.spider = {
 		nearest_first: true,
 		no_cleave: true,
 		no_agitate: true,
+		no_zap: true,
 		circle_on_self: true,
 		skip_panic: true,
 		absorb_nearby: true,
