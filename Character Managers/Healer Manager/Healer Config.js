@@ -171,8 +171,9 @@ var equipment_sets = {
 		{ item_name: "wbookhs", slot: "offhand", level: 2, l: "l" },
 	],
 	dungeon_guard: [
-		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
+		{ item_name: "firestaff", slot: "mainhand", level: 9, l: "l" },
 		{ item_name: "lantern", slot: "offhand", level: 3, l: "l" },
+		{ item_name: "cave_loaded_die", slot: "orb", level: 1, l: "l" },
 		{ item_name: "xarmor", slot: "chest", level: 7, l: "" },
 		{ item_name: "cearring", slot: "earring1", level: 4, l: "" },
 		{ item_name: "cearring", slot: "earring2", level: 3, l: "" },
@@ -181,6 +182,7 @@ var equipment_sets = {
 	dungeon_luck: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
 		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
+		{ item_name: "rabbitsfoot", slot: "orb", level: 1, l: "l" },
 		{ item_name: "cdragon", slot: "chest", level: 0, l: "l" },
 		{ item_name: "cloverstud", slot: "earring1", level: 2, l: "" },
 		{ item_name: "cloverstud", slot: "earring2", level: 2, l: "" },

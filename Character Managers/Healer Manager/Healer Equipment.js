@@ -104,11 +104,11 @@ function resolve_healer_gloves() {
 
 function resolve_healer_orb() {
 	if (panicking || disengaging()) return "panic";
+	if (fight_gear_owned()) return null;
 
 	const dungeon_orb = dungeon_setting("orb", null);
 	if (dungeon_orb && set_available(dungeon_orb)) return dungeon_orb;
 
-	if (fight_gear_owned()) return null;
 	return encounter_gear("orb") || preferred_orb("orb_luck");
 }
 
@@ -178,9 +178,9 @@ function log_camp_kill() {
 }
 
 function dungeon_kill_luck() {
-	const luck = luck_window() && !luck_hp_blocked() && !panicking && !disengaging();
-	const name = luck ? "dungeon_luck" : "dungeon_guard";
-	return camp_gear_set(name + "_live", equipment_sets[name]);
+	const calm = !panicking && !disengaging();
+	const name = calm && luck_window() && !luck_hp_blocked() ? "dungeon_luck" : "dungeon_guard";
+	return camp_gear_set(name + "_live", equipment_sets[name].filter(entry => calm || entry.slot !== "orb"));
 }
 
 function resolve_healer_fight() {

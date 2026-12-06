@@ -24,7 +24,7 @@ DUNGEONS.spider = {
 		absorb_nearby: true,
 		aggroed_only: true,
 		defensive_targeting: true,
-		orb: "orb_luck",
+		orb: "orb_dps",
 		kill_luck: true,
 		engage_radius: 50,
 		cohesion_range: 50,

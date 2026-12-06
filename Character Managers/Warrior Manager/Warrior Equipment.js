@@ -70,6 +70,8 @@ function model_prediction() {
 
 function resolve_warrior_orb() {
 	if (panicking || disengaging()) return "panic";
+	const dungeon_orb = dungeon_setting("orb", null);
+	if (dungeon_orb && set_available(dungeon_orb)) return dungeon_orb;
 	return encounter_gear("orb") || preferred_orb("orb_dps");
 }
 
