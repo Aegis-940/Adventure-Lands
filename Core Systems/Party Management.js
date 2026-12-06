@@ -63,7 +63,7 @@ var _tank_panic_latched = false;
 
 function tank_panic() {
 	const tank = COHESION_FOLLOWERS.includes(character.name) ? get_player("Myras") : null;
-	if (!tank || tank.rip) {
+	if (!tank || tank.rip || dungeon_flag("fight_through_tank_panic")) {
 		_tank_panic_latched = false;
 		return false;
 	}

@@ -32,6 +32,7 @@ const CM_HANDLERS = {
 		if (name !== "Myras") return;
 		const late = Date.now() - data.t;
 		if (late >= ERRLOG_STORAGE_LATE_MS) errlog_timeline("cm_late", `panic ${data.state} from ${name} ${late}ms (sent ${data.t})`);
+		if (data.state && dungeon_flag("fight_through_tank_panic")) return;
 		if (!data.state) _tank_panic_latched = false;
 		if (!data.state && panicking) {
 			const threat = panic_threat();

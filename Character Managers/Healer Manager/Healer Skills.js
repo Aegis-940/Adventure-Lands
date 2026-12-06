@@ -3,7 +3,7 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 var HEALER_SKILLS = [
-	{ name: "curse", gate: "combat", wanted: () => character.mp >= skill_mp_cost("curse") + panic_mp_reserve(), cast: () => handle_curse() },
+	{ name: "curse", gate: "alive", wanted: curse_wanted, cast: () => handle_curse() },
 	{ name: "absorb", gate: "combat", wanted: tick => tick.penalty < 500, cast: () => handle_absorb() },
 	{ name: "darkblessing", gate: "combat", wanted: dark_blessing_wanted, cast: () => use_skill("darkblessing") },
 ];
@@ -88,6 +88,30 @@ function curse_mp_floor() {
 	return Math.max(character.max_mp * CURSE_MP_FLOOR_PCT, 2 * character.mp_cost + skill_mp_cost("partyheal"));
 }
 
+function curse_wanted() {
+	if (character.mp < skill_mp_cost("curse") + panic_mp_reserve()) return false;
+	if (!should_pause_combat_loop()) return true;
+	return panicking && dungeon_flag("keep_boss_cursed") && !disengaging() && !dungeon_bailing() && !cave_paused();
+}
+
+function held_curse_boss() {
+	if (!dungeon_flag("keep_boss_cursed")) return null;
+	const bosses = active_dungeon().bosses.map(b => b.mtype);
+	let best = null;
+	let best_dps = 0;
+	for (const id in parent.entities) {
+		const e = parent.entities[id];
+		if (e.type !== "monster" || e.dead || !e.visible || !e.target || e.immune) continue;
+		if (!bosses.includes(e.mtype) || !is_in_range(e, "curse")) continue;
+		const dps = monster_dps_on(e, character);
+		if (dps > best_dps) {
+			best = e;
+			best_dps = dps;
+		}
+	}
+	return best;
+}
+
 function party_focus_ids() {
 	const ids = [];
 	for (const name of COHESION_FOLLOWERS) {
@@ -100,9 +124,9 @@ function party_focus_ids() {
 async function handle_curse() {
 	if (is_on_cooldown("curse")) return;
 
-	const kited = kited_boss();
-	if (kited) {
-		if (curse_expiring(kited) && is_in_range(kited, "curse")) await use_skill("curse", kited);
+	const held = kited_boss() || held_curse_boss();
+	if (held) {
+		if (curse_expiring(held) && is_in_range(held, "curse")) await use_skill("curse", held);
 		return;
 	}
 

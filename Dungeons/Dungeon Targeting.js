@@ -74,6 +74,7 @@ function dungeon_skip_target(mob) {
 	}
 
 	if (on_party) return false;
+	if (d.flags && d.flags.tank_pulls_only && character.name !== PARTY_TANK) return true;
 
 	const suppressed = dungeon_suppressed_types();
 	if (suppressed && suppressed.includes(mob.mtype)) return true;
