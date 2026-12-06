@@ -5,20 +5,9 @@
 const ODINO_LUCK_LEAD_MS = 600;
 const ODINO_LUCK_HIT_HP = 9000;
 const ODINO_RATE_WINDOW_MS = 1000;
-const ODINO_LUCK_STOP_HP_PCT = 0.60;
-const ODINO_LUCK_RESUME_HP_PCT = 0.75;
 
 let _odino_hp_trace = {};
 let _odino_dying = {};
-let _odino_luck_blocked = false;
-
-function odino_luck_blocked() {
-	const pct = character.hp / character.max_hp;
-	if (pct < ODINO_LUCK_STOP_HP_PCT) _odino_luck_blocked = true;
-	else if (pct > ODINO_LUCK_RESUME_HP_PCT) _odino_luck_blocked = false;
-	return _odino_luck_blocked;
-}
-
 function odino_wave(ctx) {
 	const now = Date.now();
 	const traces = {};
@@ -38,7 +27,7 @@ function odino_wave(ctx) {
 
 function odino_luck(ctx) {
 	const wave = odino_wave(ctx);
-	return wave && !odino_luck_blocked();
+	return wave && !luck_hp_blocked();
 }
 
 encounter("odino", {

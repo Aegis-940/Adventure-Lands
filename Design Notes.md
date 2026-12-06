@@ -143,7 +143,7 @@ The watch was per odino. When the watched odino died, `kill_rate()` started over
 
 Then:
 - Each `luck_due()` answer held the luck set for 1.5s (`ODINO_WAVE_HOLD_MS`). The kills of a wave kept extending it, so a wave cost one swap in and one out.
-- Below 60% HP she wears `odino_guard` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line. This part stays.
+- Below 60% HP she wears `odino_guard` and stays in it until she is back above 75%. The gap between the two numbers stops her switching back and forth when her HP sits near the line. This part stays. The gate is `luck_hp_blocked()` in `Healer Combat.js` (`luck_stop_hp_pct`, `luck_resume_hp_pct`), shared with the spider dungeon since 12-06.
 
 **A dying window replaces the hold, and the chests wait for it** (2026-12-04, the user's call: luck on the moment before a death, then normal plus gold, loot, normal). A 60s gear capture on `96dc7a1` showed the hold still misbehaving:
 - Luck went on 2.7–2.9s before the first kill. The bscorpion `luck_burst_hp` of 15,000 is too big for a pack that dies together.
@@ -832,7 +832,14 @@ A `limitdcreport` from the server (sent just before it closes the socket for cal
 
 **Resume after a reload** (from 11-08). A reload mid-run used to walk the party out and spend a new key, leaving the live Queens behind. Now, if Myras starts inside the instance, `resume_in_instance()` waits up to 90s for Ulric and Riva to be back on the map (the followers' rejoin watch brings them in through her `in`), then runs the boss list from the top. A dead Queen resolves as "already dead" after `DUNGEON_ABSENT_ROUNDS` polls at her spot. If the party never arrives, it falls back to a fresh run.
 
-**Luck at the kill** (`kill_luck`, from 11-08, the user's call). A Queen's drop rolls on its target's luck, so when the Queen she stands on targets Myras and is about to die (`luck_due()`, as at the camp), she wears `camp_luck` (the rabbit's foot is already her dungeon orb). The rest of the time the fight rule holds `dungeon_fight` (xarmor+7, cearring+3 ×2, spookyamulet+3), so the window's chest, earrings and weapons come back, and the loadout rule stands down during the window so the two don't trade the mainhand. Most of a Queen's table is certain (cocoon, two spider silk, poison); the luck pays on the 1-in-3 troll and the global drops. When the Queen is on Ulric or Riva as its kill comes due, Myras absorbs it onto herself first (`kill_luck_absorb_target()`, ahead of every other absorb), unless its hit would be too big for her, so the window still opens on her luck.
+**Luck at the kill** (`kill_luck`, from 11-08, the user's call). A Queen's drop rolls on its target's luck, so when the Queen she stands on targets Myras and is about to die (`luck_due()`, as at the camp), she wears her luck set. Most of a Queen's table is certain (cocoon, two spider silk, poison); the luck pays on the 1-in-3 troll and the global drops. When the Queen is on Ulric or Riva as its kill comes due, Myras absorbs it onto herself first (`kill_luck_absorb_target()`, ahead of every other absorb), unless its hit would be too big for her, so the window still opens on her luck.
+
+**Her spider gear is her odino gear** (2026-12-06, the user's call: tank heavy physical hits, and be in luck before each kill). In a `kill_luck` dungeon the fight rule owns every swapped slot for the whole run (`fight_gear_owned()`), so each switch is one `equip_batch` and the loadout rule never trades her mainhand:
+- `dungeon_guard`: `odino_guard` (lmace+8, lantern+3, xarmor+7, cearring+4 and +3) plus spookyamulet+3. Red hits for 10,000 physical and Brown and Black for 840 and 1,200; the lantern's 25 evasion and the armour pieces are worth there what they are worth against the odinos (`Odino.js`).
+- `dungeon_luck`: `odino_luck` (lmace+8, mshield+8, Lucky cdragon, cloverstud+2 ×2) plus spookyamulet+3, while `luck_window()` holds. The rabbit's foot stays on through the orb rule (`orb: "orb_luck"`).
+- The odino HP gate is shared: below `luck_stop_hp_pct` (60%) she keeps the guard set, and wears luck again only above `luck_resume_hp_pct` (75%) (`luck_hp_blocked()`, moved from `Odino.js` to `Healer Combat.js`). Panic or disengaging also keeps the guard set.
+
+Until this change she wore `single_target` (firestaff+9, mshield) to attack and `luck` (lmace, mshield) to heal, with `dungeon_fight` (xarmor+7, cearring+3 ×2, spookyamulet+3) under them and `camp_luck` in the window. The `attack_loadout`/`heal_loadout` flags and `dungeon_loadout()` went with it; no other dungeon used them. Her basic attack is unchanged: she still swings at the Queen, now with the lmace.
 
 ### `Dreams Cave.js`
 

@@ -43,6 +43,8 @@ var CONFIG = {
 		...EQUIPMENT_DEFAULTS,
 		luck_lead_ms: 600,
 		luck_burst_hp: 15000,
+		luck_stop_hp_pct: 0.60,
+		luck_resume_hp_pct: 0.75,
 
 		weapon_sets: ["luck"],
 	},
@@ -168,10 +170,20 @@ var equipment_sets = {
 	fireres: [
 		{ item_name: "wbookhs", slot: "offhand", level: 2, l: "l" },
 	],
-	dungeon_fight: [
-		{ item_name: "xarmor", slot: "chest", level: 7, l: "l" },
-		{ item_name: "cearring", slot: "earring1", level: 3, l: "" },
+	dungeon_guard: [
+		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
+		{ item_name: "lantern", slot: "offhand", level: 3, l: "l" },
+		{ item_name: "xarmor", slot: "chest", level: 7, l: "" },
+		{ item_name: "cearring", slot: "earring1", level: 4, l: "" },
 		{ item_name: "cearring", slot: "earring2", level: 3, l: "" },
+		{ item_name: "spookyamulet", slot: "amulet", level: 3, l: "l" },
+	],
+	dungeon_luck: [
+		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
+		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
+		{ item_name: "cdragon", slot: "chest", level: 0, l: "l" },
+		{ item_name: "cloverstud", slot: "earring1", level: 2, l: "" },
+		{ item_name: "cloverstud", slot: "earring2", level: 2, l: "" },
 		{ item_name: "spookyamulet", slot: "amulet", level: 3, l: "l" },
 	],
 };

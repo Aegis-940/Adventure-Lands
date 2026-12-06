@@ -82,21 +82,8 @@ function heal_report() {
 	}
 }
 
-function dungeon_loadout() {
-	const attack_set = dungeon_setting("attack_loadout", null);
-	const heal_set = dungeon_setting("heal_loadout", null);
-	if (!attack_set || !heal_set) return null;
-	if (dungeon_flag("kill_luck") && luck_window()) return null;
-
-	const wanted = heal_wanted() ? heal_set : attack_set;
-
-	return set_available(wanted) ? wanted : null;
-}
-
 function resolve_healer_loadout() {
 	if (fight_gear_owned()) return null;
-	const in_dungeon_loadout = dungeon_loadout();
-	if (in_dungeon_loadout) return in_dungeon_loadout;
 
 	const override = encounter_gear("loadout");
 	if (override) return override;
@@ -146,6 +133,7 @@ var _camp_fight_amulet = null;
 var _kill_watch = null;
 
 function fight_gear_owned() {
+	if (dungeon_flag("kill_luck")) return true;
 	if (!is_at_bscorpion_farm() && !tank_boss_nearby()) return false;
 	return !panicking && !disengaging();
 }
@@ -190,8 +178,8 @@ function log_camp_kill() {
 }
 
 function dungeon_kill_luck() {
-	if (panicking || disengaging()) return null;
-	const name = luck_window() ? "camp_luck" : "dungeon_fight";
+	const luck = luck_window() && !luck_hp_blocked() && !panicking && !disengaging();
+	const name = luck ? "dungeon_luck" : "dungeon_guard";
 	return camp_gear_set(name + "_live", equipment_sets[name]);
 }
 

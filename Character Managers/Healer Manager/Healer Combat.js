@@ -241,6 +241,15 @@ function luck_kill_target() {
 	return info ? info.entity : null;
 }
 
+var _luck_hp_blocked = false;
+
+function luck_hp_blocked() {
+	const pct = character.hp / character.max_hp;
+	if (pct < CONFIG.equipment.luck_stop_hp_pct) _luck_hp_blocked = true;
+	else if (pct > CONFIG.equipment.luck_resume_hp_pct) _luck_hp_blocked = false;
+	return _luck_hp_blocked;
+}
+
 function luck_window() {
 	const mob = luck_kill_target();
 	return !!mob && !!mob.target && luck_due(mob);
