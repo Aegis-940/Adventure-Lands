@@ -306,7 +306,8 @@ const SELLABLE_ITEMS = [
 	"angelwings", "snowflakes", "epyjamas", "ecape", "eears", "eslippers", "carrotsword",
 	"pinkie", "oozingterror", "quiver", "fieldgen0", "confetti", "cake", "partyhat", "poker", "ftrinket",
 	"intamulet", "dexamulet", "stramulet", "strbelt", "dexbelt", "intbelt", "glolipop", "broom", "frankypants", "jacko",
-	"cave_counterweight", "cave_locktooth", "cave_reedscythe", "gbow", "gcape", "sparkstaff", "sweaterhs"
+	"cave_counterweight", "cave_locktooth", "cave_reedscythe", "gbow", "gcape", "sparkstaff", "sweaterhs",
+	"tshirt0", "tshirt1", "tshirt2", "tshirt3", "tshirt4"
 ];
 
 function vendorable(item) {
