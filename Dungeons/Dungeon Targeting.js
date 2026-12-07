@@ -74,12 +74,20 @@ function dungeon_skip_target(mob) {
 	}
 
 	if (on_party) return false;
-	if (d.flags && d.flags.tank_pulls_only && character.name !== PARTY_TANK) return true;
+	if (d.flags && d.flags.tank_pulls_only && character.name !== PARTY_TANK && dungeon_party_engaged()) return true;
 
 	const suppressed = dungeon_suppressed_types();
 	if (suppressed && suppressed.includes(mob.mtype)) return true;
 
 	if (d.only && !d.only.includes(mob.mtype)) return true;
+	return false;
+}
+
+function dungeon_party_engaged() {
+	for (const id in parent.entities) {
+		const e = parent.entities[id];
+		if (e.type === "monster" && !e.dead && e.target && DUNGEON_PARTY.includes(e.target)) return true;
+	}
 	return false;
 }
 
