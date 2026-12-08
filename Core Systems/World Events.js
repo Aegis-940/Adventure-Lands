@@ -48,7 +48,8 @@ function event_goal() {
 	if (seen && !boss_strayed(seen)) {
 		const stand = event_stand_point(target.name, seen);
 		const place = event_place(target, seen);
-		if (is_in_range(seen, "attack") || can_move_to(stand.x, stand.y)
+		const fights_from_here = is_in_range(seen, "attack") && !event_spot_wanted(target, seen);
+		if (fights_from_here || can_move_to(stand.x, stand.y)
 			|| Math.hypot(character.x - stand.x, character.y - stand.y) <= EVENT_STAND_ARRIVE
 			|| Math.hypot(character.x - place.x, character.y - place.y) <= EVENT_PLACE_ARRIVE) {
 			return { local: "event", pursuit: true, label, event: target.name };
