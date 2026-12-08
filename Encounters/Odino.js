@@ -67,8 +67,9 @@ function odino_track_spawns() {
 	}
 
 	const alive_ids = new Set(alive.map(e => e.id));
+	const dt = now - _odino_poll_at;
 	odino_wave_density(now);
-	odino_wave_deaths(now, [..._odino_seen].filter(id => !alive_ids.has(id)));
+	odino_wave_deaths(now, [..._odino_seen].filter(id => !alive_ids.has(id)), alive);
 
 	const fresh = alive.filter(e => !_odino_seen.has(e.id) && +e.id > _odino_last_spawn).sort((a, b) => a.id - b.id);
 	let live = alive.filter(e => _odino_seen.has(e.id)).length;
@@ -85,11 +86,15 @@ function odino_track_spawns() {
 		live++;
 		_odino_last_spawn = id;
 		_odino_last_spawn_at = now;
-		_odino_life[e.id] = { seq: _odino_wave_seq, born: now, pulled: 0, dmg: 0, max_hp: e.max_hp, temp: !!_odino_temps[e.id] };
+		_odino_life[e.id] = {
+			seq: _odino_wave_seq, born: now, pulled: 0, dmg: 0, max_hp: e.max_hp, temp: !!_odino_temps[e.id],
+			crit: 0, supershot: 0, cursed: 0, marked: 0, hp1: null, dm: null,
+		};
 		if (_odino_wave) _odino_wave.spawns++;
 	}
 
 	odino_wave_pulls(now, alive);
+	odino_wave_status(alive, dt);
 	_odino_seen = alive_ids;
 	for (const id in _odino_temps) {
 		if (!alive_ids.has(id)) delete _odino_temps[id];
@@ -112,6 +117,41 @@ function odino_on_hit(data) {
 	if (!life || data.heal || !data.damage) return;
 	life.dmg += data.damage;
 	_odino_poll_dmg += data.damage;
+	if (data.crit) life.crit += data.damage;
+	if (data.source === "supershot") life.supershot += data.damage;
+	odino_wave_reach(data);
+}
+
+function odino_wave_reach(data) {
+	const w = _odino_wave;
+	if (!w || !data.pid) return;
+	const who = `${data.hid}:${data.source || "attack"}`;
+	const r = w.reach[who] || (w.reach[who] = { shots: 0, hits: 0, alive: 0 });
+	if (!w.pids[data.pid]) {
+		w.pids[data.pid] = true;
+		r.shots++;
+		r.alive += _odino_seen.size;
+	}
+	r.hits++;
+}
+
+function odino_wave_status(alive, dt) {
+	for (const e of alive) {
+		const life = _odino_life[e.id];
+		if (!life) continue;
+		if (e.s.cursed) life.cursed += dt;
+		if (e.s.marked) life.marked += dt;
+	}
+}
+
+function odino_wave_snapshot(alive) {
+	const tank = get_player("Myras");
+	for (const e of alive) {
+		const life = _odino_life[e.id];
+		if (!life || life.hp1 !== null) continue;
+		life.hp1 = Math.round(1000 * e.hp / e.max_hp);
+		if (tank) life.dm = Math.round(distance(tank, e));
+	}
 }
 
 function odino_wave_density(now) {
@@ -125,9 +165,10 @@ function odino_wave_density(now) {
 	_odino_poll_dmg = 0;
 }
 
-function odino_wave_deaths(now, dead) {
+function odino_wave_deaths(now, dead, alive) {
 	const w = _odino_wave;
 	if (!w || !dead.length) return;
+	odino_wave_snapshot(alive);
 	let live = _odino_seen.size;
 	for (const id of dead) {
 		const life = _odino_life[id];
@@ -144,6 +185,12 @@ function odino_wave_deaths(now, dead) {
 				over: Math.round(life.dmg - life.max_hp),
 				pull: life.pulled ? life.pulled - life.born : null,
 				life: now - life.born,
+				hp1: life.hp1,
+				dm: life.dm,
+				crit: Math.round(life.crit),
+				ss: Math.round(life.supershot),
+				cursed: life.cursed,
+				marked: life.marked,
 			});
 		}
 		live--;
@@ -185,12 +232,13 @@ function odino_wave_cascade(now, live, temps) {
 			deaths: w.deaths,
 			alive_ms: w.alive_ms,
 			alive_dmg: w.alive_dmg,
+			reach: w.reach,
 		});
 	}
 	_odino_wave_seq++;
 	_odino_wave = {
 		seq: _odino_wave_seq, at: now, live, temps, peak: 0, spawns: 0, kills: 0, temps_killed: 0, instant_respawns: 0,
-		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {},
+		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {}, reach: {}, pids: {},
 	};
 }
 
