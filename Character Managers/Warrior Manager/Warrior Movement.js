@@ -142,7 +142,6 @@ var STANDOFF_ARRIVE_PX = 4;
 var _standoff_at = 0;
 
 function standoff_wanted(target) {
-	if (!experiment_value("warrior_standoff", false)) return false;
 	return target.mtype === home && CONFIG.equipment.cleave_maps.includes(character.map);
 }
 
