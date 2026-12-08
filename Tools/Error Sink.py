@@ -237,6 +237,7 @@ ARCHIVES = {
     "decisions": os.path.join(REPO, "decisions.jsonl"),
     "loot": os.path.join(REPO, "loot.jsonl"),
     "phoenix": os.path.join(REPO, "phoenix.jsonl"),
+    "odino_wave": os.path.join(REPO, "odino_waves.jsonl"),
 }
 
 

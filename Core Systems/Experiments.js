@@ -6,7 +6,6 @@ const EXPERIMENT_BLOCK_MIN = 30;
 
 var EXPERIMENTS = {
 	warrior_standoff: { variants: { off: false, on: true } },
-	odino_temps_last: { variants: { off: 0, on: 0.1 }, block_min: 60 },
 };
 
 function experiment_variant(name) {
