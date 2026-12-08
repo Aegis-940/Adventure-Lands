@@ -208,8 +208,10 @@ How it works:
 - `instant_respawns`: normals that died with 4 or fewer alive. Each one respawned in 25ms instead of joining the next wave, so this is the failure count to drive to zero.
 - `kill_span_ms` (first to last kill in the cycle), `empty_ms` (last kill to the next cascade: the field-empty wait), `cycle_ms`.
 - `pull_ms_median` and `pull_ms_max`: spawn to first target, from Ulric's view.
+- `wave` and `deaths`: the cycle's sequence number, and every odino that died in it: `wave` (the cycle it spawned in, so deaths group by spawn wave across records), `t` (ms after this cycle's cascade), `temp`, `live` (alive counting itself), `over` (overkill: every party hit on it, as the server reported the damage uncapped, minus its max HP), `pull` and `life` (ms from spawn).
+- `alive_ms` and `alive_dmg`: per count of odinos alive, the time spent there and the damage landed, which gives damage per second against density.
 
-A death is an odino that was alive at the last 50ms poll and is now dead or gone, so the alive count at each death is approximate within one poll.
+A death is an odino that was alive at the last 50ms poll and is now dead or gone, so the alive count at each death is approximate within one poll. Odinos alive at reload are left out of `deaths`. Everything is timed on arrival, about one ping (~200ms) after the server, so absolute times are late but differences between events are good to about ±100ms. The recorder is telemetry, never an input: decisions must not run on these server returns (the user, 12-08).
 
 **Myras holds up to 13 and zap-pulls fresh odinos** (`aggro_cap: 13`, `zap_pull: true`, 2026-12-03, the user's call). A 34s probe of her frame that day found:
 - At least one fresh odino unpulled 54% of the time, and 93% of those were already in her range.

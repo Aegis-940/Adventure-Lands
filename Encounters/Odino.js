@@ -41,8 +41,11 @@ let _odino_temps = {};
 let _odino_last_spawn = 0;
 let _odino_last_spawn_at = 0;
 let _odino_temps_left = 0;
-let _odino_born = {};
+let _odino_life = {};
 let _odino_wave = null;
+let _odino_wave_seq = 0;
+let _odino_poll_at = 0;
+let _odino_poll_dmg = 0;
 
 function odino_cascade_temps(live) {
 	return live + 1 <= ODINO_COUNT / 2 ? 2 * (3 - live) : 0;
@@ -55,14 +58,16 @@ function odino_track_spawns() {
 		if (e.type === "monster" && e.mtype === "odino" && !e.dead) alive.push(e);
 	}
 
+	const now = Date.now();
 	if (!_odino_seen) {
 		_odino_seen = new Set(alive.map(e => e.id));
 		_odino_last_spawn = Math.max(0, ...alive.map(e => +e.id));
+		_odino_poll_at = now;
 		return;
 	}
 
-	const now = Date.now();
 	const alive_ids = new Set(alive.map(e => e.id));
+	odino_wave_density(now);
 	odino_wave_deaths(now, [..._odino_seen].filter(id => !alive_ids.has(id)));
 
 	const fresh = alive.filter(e => !_odino_seen.has(e.id) && +e.id > _odino_last_spawn).sort((a, b) => a.id - b.id);
@@ -80,7 +85,7 @@ function odino_track_spawns() {
 		live++;
 		_odino_last_spawn = id;
 		_odino_last_spawn_at = now;
-		_odino_born[e.id] = now;
+		_odino_life[e.id] = { seq: _odino_wave_seq, born: now, pulled: 0, dmg: 0, max_hp: e.max_hp, temp: !!_odino_temps[e.id] };
 		if (_odino_wave) _odino_wave.spawns++;
 	}
 
@@ -89,23 +94,58 @@ function odino_track_spawns() {
 	for (const id in _odino_temps) {
 		if (!alive_ids.has(id)) delete _odino_temps[id];
 	}
-	for (const id in _odino_born) {
-		if (!alive_ids.has(id)) delete _odino_born[id];
+	for (const id in _odino_life) {
+		if (!alive_ids.has(id)) delete _odino_life[id];
 	}
 }
 
+function odino_is_temp(mob) {
+	return !!_odino_temps[mob.id];
+}
+
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// WAVE RECORDER — one record per cascade to cascade: how full the cascade was, and what kept the field from emptying
+// WAVE RECORDER — one record per cascade to cascade: how full the cascade was, every death in it, and the damage at each count alive
 // --------------------------------------------------------------------------------------------------------------------------------- //
+
+function odino_on_hit(data) {
+	const life = _odino_life[data.id];
+	if (!life || data.heal || !data.damage) return;
+	life.dmg += data.damage;
+	_odino_poll_dmg += data.damage;
+}
+
+function odino_wave_density(now) {
+	const w = _odino_wave;
+	if (w) {
+		const n = _odino_seen.size;
+		w.alive_ms[n] = (w.alive_ms[n] || 0) + now - _odino_poll_at;
+		w.alive_dmg[n] = (w.alive_dmg[n] || 0) + _odino_poll_dmg;
+	}
+	_odino_poll_at = now;
+	_odino_poll_dmg = 0;
+}
 
 function odino_wave_deaths(now, dead) {
 	const w = _odino_wave;
 	if (!w || !dead.length) return;
 	let live = _odino_seen.size;
 	for (const id of dead) {
+		const life = _odino_life[id];
+		const temp = !!_odino_temps[id];
 		w.kills++;
-		if (_odino_temps[id]) w.temps_killed++;
+		if (temp) w.temps_killed++;
 		else if (live <= ODINO_INSTANT_LIVE) w.instant_respawns++;
+		if (life) {
+			w.deaths.push({
+				wave: life.seq,
+				t: now - w.at,
+				temp: temp ? 1 : 0,
+				live,
+				over: Math.round(life.dmg - life.max_hp),
+				pull: life.pulled ? life.pulled - life.born : null,
+				life: now - life.born,
+			});
+		}
 		live--;
 		if (!w.first_kill) w.first_kill = now;
 		w.last_kill = now;
@@ -117,9 +157,10 @@ function odino_wave_pulls(now, alive) {
 	if (!w) return;
 	w.peak = Math.max(w.peak, alive.length);
 	for (const e of alive) {
-		if (!e.target || !_odino_born[e.id]) continue;
-		w.pulls.push(now - _odino_born[e.id]);
-		delete _odino_born[e.id];
+		const life = _odino_life[e.id];
+		if (!e.target || !life || life.pulled) continue;
+		life.pulled = now;
+		w.pulls.push(now - life.born);
 	}
 }
 
@@ -128,6 +169,7 @@ function odino_wave_cascade(now, live, temps) {
 	if (w && w.kills && character.name === ODINO_WAVE_RECORDER && home === "odino") {
 		const pulls = w.pulls.slice().sort((a, b) => a - b);
 		errlog_archive("odino_wave", {
+			wave: w.seq,
 			live_before: w.live,
 			temps: w.temps,
 			peak: w.peak,
@@ -140,17 +182,21 @@ function odino_wave_cascade(now, live, temps) {
 			cycle_ms: now - w.at,
 			pull_ms_median: pulls.length ? pulls[Math.floor(pulls.length / 2)] : null,
 			pull_ms_max: pulls.length ? pulls[pulls.length - 1] : null,
+			deaths: w.deaths,
+			alive_ms: w.alive_ms,
+			alive_dmg: w.alive_dmg,
 		});
 	}
-	_odino_wave = { at: now, live, temps, peak: 0, spawns: 0, kills: 0, temps_killed: 0, instant_respawns: 0, first_kill: 0, last_kill: 0, pulls: [] };
-}
-
-function odino_is_temp(mob) {
-	return !!_odino_temps[mob.id];
+	_odino_wave_seq++;
+	_odino_wave = {
+		seq: _odino_wave_seq, at: now, live, temps, peak: 0, spawns: 0, kills: 0, temps_killed: 0, instant_respawns: 0,
+		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {},
+	};
 }
 
 function odino_start() {
 	every("odino spawns", { ms: ODINO_SPAWN_POLL_MS, kind: "automation" }, odino_track_spawns);
+	if (character.name === ODINO_WAVE_RECORDER) on_socket("hit", "odino_wave_hits", odino_on_hit);
 }
 
 function odino_luck(ctx) {
