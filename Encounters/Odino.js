@@ -33,6 +33,7 @@ const ODINO_COUNT = 7;
 const ODINO_SPAWN_POLL_MS = 50;
 const ODINO_SAME_CALL_MS = 120;
 const ODINO_TEMPS_LAST_BIAS = 0.1;
+const ODINO_TEMPS_LAST_MIN = 4;
 const ODINO_INSTANT_LIVE = Math.floor(ODINO_COUNT * 2 / 3);
 const ODINO_WAVE_RECORDER = "Ulric";
 
@@ -106,6 +107,10 @@ function odino_track_spawns() {
 
 function odino_is_temp(mob) {
 	return !!_odino_temps[mob.id];
+}
+
+function odino_temps_last_bias() {
+	return Object.keys(_odino_temps).length >= ODINO_TEMPS_LAST_MIN ? ODINO_TEMPS_LAST_BIAS : 0;
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -267,7 +272,7 @@ encounter("odino", {
 		warrior: { target_weights: { protects: 2, healthy_temps_last: 1, close: 0.05 } },
 		ranger: { target_weights: { healthy_temps_last: 1 } },
 		priest: { attack: false, loot_hold: odino_wave, zap_pull: true, zap_lone: true, zapper_min_mp_pct: 0.75 },
-		all: { temps_last_bias: ODINO_TEMPS_LAST_BIAS },
+		all: { temps_last_bias: odino_temps_last_bias },
 	},
 	traits: {
 		all: { temp: odino_is_temp },
