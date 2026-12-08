@@ -158,7 +158,7 @@ function takes_one_damage(mob) {
 }
 
 function must_not_touch(mob) {
-	if (off_limits(mob) || rime_shell_held(mob)) return true;
+	if (off_limits(mob) || rime_shell_held(mob) || encounter_trait("never_touch", mob)) return true;
 	if (mob.target) return false;
 	if (kite_ring(mob)) return character.name !== BOSS_KITER;
 	return hit_too_big(mob, character);

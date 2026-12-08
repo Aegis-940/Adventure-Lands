@@ -9,10 +9,10 @@ encounter("pppompom", {
 	},
 });
 
-encounter("redfairy", {
-	mtypes: ["redfairy"],
-	allows: {
-		warrior: { agitate: false },
+encounter("fairies", {
+	mtypes: ["redfairy", "greenfairy", "bluefairy"],
+	traits: {
+		all: { never_touch: true },
 	},
 });
 
