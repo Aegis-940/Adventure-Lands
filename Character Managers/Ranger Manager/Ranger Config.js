@@ -88,7 +88,7 @@ var equipment_sets = {
 		{ item_name: "coat", slot: "chest", level: 10, l: "l" },
 	],
 	mana_chest: [
-		{ item_name: "tshirt9", slot: "chest", level: 5, l: "l" },
+		{ item_name: "tshirt9", slot: "chest", l: "l" },
 	],
 	panic: PANIC_ORB_SET,
 	orb: [

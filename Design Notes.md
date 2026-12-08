@@ -1100,6 +1100,8 @@ Shot choice on a shelled Djinn is under Encounters → `Rime Djinn.js`.
 
 In free-mana mode the shirt goes on `chest_engage_shots` (2) of the widest wanted shot (`desired_shot()`) above the point where that shot stops being affordable: 1,210 MP for a 5-shot. It comes off at 90%. The engage line used to follow the shot the chooser could afford *now*, so it fell as she did (1,210 → 1,090 → 964). She settled near 1,090 in the coat, where potions alone pay for a 3-shot/plain mix of about 60/40, and the shirt was on in only 2 of 29 ledger snapshots. The +5 shirt steals 1.5%, worth about 80–110 MP per 5-shot on five targets. That doesn't fully pay for 5-shots alongside potions, but it does pay for 3-shots, so she settles at the 5-shot line and alternates 5- and 3-shots.
 
+The `mana_chest` entry names no level, so the planner takes the highest `tshirt9` she holds (`copy_rank()` ranks by level when the set gives none), and any worn copy counts as the set. Until 12-08 it was pinned to +5, so an upgraded shirt would have been ignored, or warned about and swapped in anyway.
+
 ---
 
 ## Merchant (Riff)
