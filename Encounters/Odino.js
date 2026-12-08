@@ -32,7 +32,7 @@ function odino_wave(ctx) {
 const ODINO_COUNT = 7;
 const ODINO_SPAWN_POLL_MS = 50;
 const ODINO_SAME_CALL_MS = 120;
-const ODINO_TAIL_DEFAULT = { bias: 0.1, swing_normals: false };
+const ODINO_TEMPS_LAST_BIAS = 0.1;
 const ODINO_INSTANT_LIVE = Math.floor(ODINO_COUNT * 2 / 3);
 const ODINO_WAVE_RECORDER = "Ulric";
 
@@ -199,15 +199,6 @@ function odino_start() {
 	if (character.name === ODINO_WAVE_RECORDER) on_socket("hit", "odino_wave_hits", odino_on_hit);
 }
 
-function odino_tail() {
-	return experiment_value("odino_tail", ODINO_TAIL_DEFAULT);
-}
-
-function odino_warrior_weights() {
-	if (odino_tail().swing_normals) return { protects: 2, engaged_normal: 1.5, healthy_temps_last: 1, close: 0.05 };
-	return { protects: 2, healthy_temps_last: 1, close: 0.05 };
-}
-
 function odino_luck(ctx) {
 	const wave = odino_wave(ctx);
 	return wave && !luck_hp_blocked();
@@ -225,10 +216,10 @@ encounter("odino", {
 		priest: { aggro_cap: 13 },
 	},
 	settings: {
-		warrior: { target_weights: () => odino_warrior_weights() },
+		warrior: { target_weights: { protects: 2, healthy_temps_last: 1, close: 0.05 } },
 		ranger: { target_weights: { healthy_temps_last: 1 } },
 		priest: { attack: false, loot_hold: odino_wave, zap_pull: true, zap_lone: true, zapper_min_mp_pct: 0.75 },
-		all: { temps_last_bias: () => odino_tail().bias },
+		all: { temps_last_bias: ODINO_TEMPS_LAST_BIAS },
 	},
 	traits: {
 		all: { temp: odino_is_temp },

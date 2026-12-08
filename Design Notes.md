@@ -208,7 +208,18 @@ How it works:
 - `c_margin10_swing`: 10%, and Ulric's main swing strictly on a normal that is already on someone (`engaged_normal`, weight 1.5 on top of `protects: 2`, so a normal on Myras always beats a temp on Myras, and an unpulled normal never beats anything she holds).
 - `d_margin5_swing`: both.
 
-`warrior_standoff` moved to 2-hour blocks the same night so each variant runs under both of its settings. Judge per variant from `odino_waves.jsonl` (spawn-wave death spread, normals in the tail, share of 13s; drop each block's first 5 minutes, while HP settles) and ledger kills per window (`variant_start`).
+`warrior_standoff` moved to 2-hour blocks the same night so each variant runs under both of its settings.
+
+Result (20:30–07:10, build 98ffc63; each block's first 5 minutes dropped, and the 03:35 Grinch trip):
+
+| variant | kills/h (Ulric ledger) | waves of 13 | spread (median) | normals in the tail per wave | party damage/s |
+|---|---|---|---|---|---|
+| `a_margin10` | 2068 | 56% | 2.10s | 0.91 | 96k |
+| `b_margin5` | 1992 | 41% | 2.03s | 1.21 | 92k |
+| `c_margin10_swing` | 2037 | 48% | 2.37s | 1.13 | 94k |
+| `d_margin5_swing` | 1941 | 41% | 2.01s | 1.47 | 82k |
+
+The 10% margin with no swing rule won on every count but the spread, so it stays, and the experiment ended on 12-09. A 5% margin lets a normal fall into the tail more often (more 25ms respawns, fewer 13s), and pinning Ulric's swing to normals cost splash damage. The spread barely moved with either lever: ~2s, against the user's 1s target. The kill rate is ~6% over the 12-08 baseline (~1950/h) and short of their 2300/h. The one death (Ulric, 01:37) came under `d`.
 
 **The wave recorder** (2026-12-08, for tuning toward 13 every wave). Ulric's tracker writes one `odino_wave` record per cascade-to-cascade cycle to `odino_waves.jsonl`, at the moment the next cascade lands:
 - `live_before` and `temps`: the alive count when the cycle's cascade landed and the temps it brought (6 is a full wave).

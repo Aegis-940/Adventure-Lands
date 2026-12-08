@@ -89,7 +89,6 @@ const TARGET_TERMS = {
 
 	healthy_temps_last: mob => TARGET_TERMS.healthy(mob) + (spawn_temp(mob) ? 0 : encounter_setting("temps_last_bias", 0)),
 
-	engaged_normal: mob => (mob.target && !spawn_temp(mob) ? 1 : 0),
 
 	hp_low: mob => -(mob.hp || 0),
 
