@@ -128,7 +128,7 @@ function maintain_xp_booster() {
 // PERIODIC RESET - Reload the game tab every N hours, five minutes before the hour
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-const RESET_INTERVAL_HOURS = 4;
+const RESET_INTERVAL_HOURS = 12;
 const RESET_MINUTE = 55;
 const RESET_WINDOW_MINUTES = 2;
 let _last_reset_bucket = null;
