@@ -5,7 +5,15 @@
 const EXPERIMENT_BLOCK_MIN = 30;
 
 var EXPERIMENTS = {
-	warrior_standoff: { variants: { off: false, on: true } },
+	warrior_standoff: { variants: { off: false, on: true }, block_min: 120 },
+	odino_tail: {
+		variants: {
+			a_margin10: { bias: 0.1, swing_normals: false },
+			b_margin5: { bias: 0.05, swing_normals: false },
+			c_margin10_swing: { bias: 0.1, swing_normals: true },
+			d_margin5_swing: { bias: 0.05, swing_normals: true },
+		},
+	},
 };
 
 function experiment_variant(name) {
