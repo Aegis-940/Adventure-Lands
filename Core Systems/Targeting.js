@@ -87,12 +87,19 @@ const TARGET_TERMS = {
 
 	healthy: mob => (mob.max_hp ? (mob.hp || 0) / mob.max_hp : 0),
 
+	healthy_temps_last: mob => TARGET_TERMS.healthy(mob) + (spawn_temp(mob) ? 0 : encounter_setting("temps_last_bias", 0)),
+
 	hp_low: mob => -(mob.hp || 0),
 
 	hp_high: mob => (mob.hp || 0),
 
 	close: mob => -distance(character, mob),
 };
+
+function spawn_temp(mob) {
+	const temp = encounter_trait("temp", mob);
+	return !!temp && temp(mob);
+}
 
 function normalise(values) {
 	let lo = Infinity;

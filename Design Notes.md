@@ -183,11 +183,24 @@ The orbs are pinned too: Ulric wears `orb_dps` (`cave_loaded_die`) and Myras `or
 - Their warrior's main target was in the top third by HP 83% of the time, their ranger's 63%. Splash was 66% and 76% of their damage.
 
 How it's set up:
-- **Ulric:** `{ protects: 2, healthy: 1, close: 0.05 }`. The `protects` weight outweighs `healthy`, so a fresh odino that nobody has pulled never beats one Myras holds, and Ulric doesn't pull onto himself.
+- **Ulric:** `{ protects: 2, healthy: 1, close: 0.05 }` (`healthy_temps_last` since 12-08, below). The `protects` weight outweighs `healthy`, so a fresh odino that nobody has pulled never beats one Myras holds, and Ulric doesn't pull onto himself.
 - **Riva:** `{ healthy: 1 }`, through `score_targets()` instead of `target_damage_value()`. Her pool already holds only what targets the party. 5shot takes the first five of `in_range`, so all five arrows land on the healthiest odinos.
 - **Myras:** her pulling and movement are unchanged; the user wants her moving.
 
 In dungeons the encounter isn't live, so the dungeon weights still apply.
+
+**Temps die last** (`healthy_temps_last`, the `odino_temps_last` experiment, 2026-12-08, the user's call). The full wave of 13 is the server's grow cascade (`server.js` `remove_monster()` and `new_monster()`, odino `count: 7`, `grow`, `respawn: 3`):
+- A normal odino killed while 5 or more are alive (the dying one counted) respawns in 3.0–3.9s. One killed while 4 or fewer are alive respawns in 25ms.
+- A spawn that lands with 2 or fewer alive brings temporary odinos, recursively: 6 with 0 alive, 4 with 1, 2 with 2. Temps never respawn.
+- So 13 is 7 normals plus 6 temps, and it needs two things: the field empty when the first 3s respawn lands, and every normal killed while 5 or more are alive. A normal in the last four respawns at once, alone or as a small cascade, and the field never empties. **The last four to die must be temps.**
+
+What it was before (11:50–19:30 on 12-08, from Myras's chest bursts, one per wave because `loot_hold` keeps them until the wave ends): waves of 9, 11 and 13 (346, 260 and 222 of them), so the field emptied for a full cascade in about a quarter of them. A wave took ~19.5s whatever its size (19.3s for 9, 19.9s for 13): ~80% of the damage is splash and cleave, so each odino dies in about the same time however many there are, and kills scale with wave size (0.47/s at 9, 0.65/s at 13). Healthiest-first made the order worse than random for this: each wave arrives as the cascade (1 normal and the temps, together) and then the 3s respawns, which trail by 8–15 HP points. Healthiest-first only brings them level, so the normals were often among the last four.
+
+How it works:
+- `odino_track_spawns()` (every 50ms on each fighter) replays the cascade from monster ids. Ids come from one server-wide counter and a cascade is made in one synchronous call, so its odinos have consecutive ids: the lowest is the respawn and the next `odino_cascade_temps(live)` are temps, where `live` is the odinos alive just before it. A consecutive id more than 120ms after the last spawn starts a new call, because on a quiet server a later respawn can take the very next id (`025…032` at 12:43). Only ids above the highest ever seen count as spawns, so odinos coming into view, or there at reload, stay unclassified (normal). Checked offline against the server's rule over a simulated hour: 98% right, and the misses come from a kill and a spawn inside one 50ms poll.
+- `healthy_temps_last` is `healthy` plus `temps_last_bias` for a normal. It is one term, not a second weight, because `score_targets()` normalises each term across the pool, and a separate weight would be a different HP margin every tick. Inside the term the bias stays in absolute HP fraction. The temp test reaches Targeting through the encounter's `temp` trait.
+- The bias is 0.1 (10% HP): normals take the aimed hits until they are 10 points below the temps, and splash still keeps the wave dying together. In a simulation of the spawn rule with the party's measured damage, 0.1 gave a full cascade on nearly every wave, against ~48% with no bias. 0.02 and 0.2 were worse than none: too little leaves normals in the tail, too much kills them so early that their 3s respawns land before the wave is dead.
+- `odino_temps_last` alternates 0 and 0.1 in 60-minute blocks. That is orthogonal to `warrior_standoff`'s 30-minute blocks, so the two don't confound. With 0 the term is `healthy` exactly. Judge it with `python "Tools/Data Store.py" experiment odino_temps_last`, and with the wave sizes from the chest bursts in `loot.jsonl`.
 
 **Myras holds up to 13 and zap-pulls fresh odinos** (`aggro_cap: 13`, `zap_pull: true`, 2026-12-03, the user's call). A 34s probe of her frame that day found:
 - At least one fresh odino unpulled 54% of the time, and 93% of those were already in her range.

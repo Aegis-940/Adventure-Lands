@@ -179,6 +179,7 @@ function run_character(s) {
 
 	handoff_loop();
 	bscorpion_start();
+	odino_start();
 	farm_ledger_start();
 	farm_survey_start();
 	cipher_gather_start();
