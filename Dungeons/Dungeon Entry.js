@@ -16,7 +16,7 @@ async function join_dungeon_instance(data) {
 	const entrance = data.entrance;
 
 	_dungeon_joining = true;
-	_dungeon_moving = true;
+	const release = claim_dungeon_travel();
 	stop_movement("joining the instance");
 
 	try {
@@ -42,7 +42,7 @@ async function join_dungeon_instance(data) {
 		log_msg("error", `Gave up entering the instance after ${DUNGEON_JOIN_TIMEOUT_MS / 1000}s`);
 	} finally {
 		_dungeon_joining = false;
-		_dungeon_moving = false;
+		release();
 	}
 }
 

@@ -873,6 +873,10 @@ A `limitdcreport` from the server (sent just before it closes the socket for cal
 
 ## Dungeons
 
+### `Dungeon Runner.js`
+
+**Scripted travel holds a claim.** The main tick stands the travel arbiter down while `dungeon_moving()` is true: a bail-out, or any open claim from `claim_dungeon_travel()`. Every scripted journey (`dungeon_travel()`), the leader's walk to the entrance and wait for the party in (`run_dungeon()`), and a follower's join (`join_dungeon_instance()`) takes one and releases its own in a `finally`; releasing twice is harmless. Until 12-09 it was one boolean that four places wrote, and the join's and the run's `finally` cleared it without regard to a journey still under way, which handed that journey back to an arbiter that stops any journey it did not order.
+
 ### `Spider Dungeon.js`
 
 `DUNGEONS.spider`, three Spider Queens in `spider_instance`, one key a run. Each Queen has 4.5M HP, stands still, hits from 640 and shares one rage box (−320,−1700 → 320,−1150), so walking to the first pulls all three: Red 10,000 physical every 2.5s (it hit Riva for 8,872 on 11-08, her max is 10,297), Brown 840 twice a second, Black 1,200 at 1.1/s. `engage_radius: 50` keeps every fighter on the Queen they stand on, so the order in `bosses` is the kill order. Red goes first (from 11-08): it is the only Queen whose single hit nearly kills Riva, and it sits at the centre of the room, so it is the one to be rid of while the party is fresh. Then Brown, then Black. Runs on 11-08 took 13–16 minutes. Black took 3:45 and 4:03 in two runs and 7:14 in the third (run 51): Riva was stuck behind a wall (below).

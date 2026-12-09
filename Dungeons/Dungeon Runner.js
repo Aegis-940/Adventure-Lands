@@ -152,21 +152,28 @@ function dungeon_protected_keys() {
 // SCRIPTED TRAVEL — the arbiter releases any movement it did not order, so it has to stand down for ours
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-let _dungeon_moving = false;
+let _dungeon_travel_claims = 0;
 
 function dungeon_moving() {
 	if (dungeon_bailing()) return true;
-	return _dungeon_moving;
+	return _dungeon_travel_claims > 0;
 }
 
-let _dungeon_travel_depth = 0;
+function claim_dungeon_travel() {
+	_dungeon_travel_claims++;
+	let held = true;
+	return () => {
+		if (!held) return;
+		held = false;
+		_dungeon_travel_claims--;
+	};
+}
+
 let _dungeon_travel_active = null;
 
 async function dungeon_travel(destination, options) {
 	const previous = _dungeon_travel_active;
-
-	_dungeon_travel_depth++;
-	_dungeon_moving = true;
+	const release = claim_dungeon_travel();
 	try {
 		if (previous) {
 			stop_movement("dungeon travel: superseded");
@@ -181,8 +188,7 @@ async function dungeon_travel(destination, options) {
 			if (_dungeon_travel_active === journey) _dungeon_travel_active = null;
 		}
 	} finally {
-		_dungeon_travel_depth--;
-		if (_dungeon_travel_depth === 0) _dungeon_moving = false;
+		release();
 	}
 }
 
@@ -262,7 +268,7 @@ async function run_dungeon(dungeon) {
 		return false;
 	}
 	_dungeon_running = true;
-	_dungeon_moving = true;
+	const release_entry = claim_dungeon_travel();
 	set_suppress_reset(true);
 	send_cm(DUNGEON_FOLLOWERS, { type: "suppress_reset" });
 	try {
@@ -300,7 +306,7 @@ async function run_dungeon(dungeon) {
 			await wait_for_party_in_instance(dungeon);
 		}
 
-		_dungeon_moving = false;
+		release_entry();
 		reset_dungeon_progress();
 		dungeon_log(dungeon, "Full party in instance — proceeding");
 
@@ -340,7 +346,7 @@ async function run_dungeon(dungeon) {
 		dungeon_log(dungeon, "Entry aborted", "warn");
 		return false;
 	} finally {
-		_dungeon_moving = false;
+		release_entry();
 		_dungeon_running = false;
 		if (!_dungeon_reset_hold) {
 			set_suppress_reset(false);
