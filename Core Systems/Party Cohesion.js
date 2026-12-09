@@ -124,6 +124,8 @@ function party_cohesion_hold(event) {
 
 	const limit = (party_member_in_danger() || _cohesion_holding) ? cohesion_regroup() : cohesion_range();
 	const travelling = is_travelling();
+	const was_holding = _cohesion_holding;
+	let held_for = null;
 	_cohesion_holding = COHESION_FOLLOWERS.some(name => {
 		const s = party_state(name);
 		if (!s || s.rip || automation_paused(name)) return false;
@@ -133,9 +135,28 @@ function party_cohesion_hold(event) {
 			delete _cohesion_desync[name];
 			return false;
 		}
-		return !cohesion_desync(name, s);
+		if (cohesion_desync(name, s)) return false;
+		held_for = { name, s };
+		return true;
 	});
+	if (_cohesion_holding && !was_holding) errlog_timeline("cohesion", cohesion_hold_trace(held_for.name, held_for.s, limit));
 	return _cohesion_holding;
+}
+
+function cohesion_hold_trace(name, s, limit) {
+	const told = read_state_cache(name);
+	const where = s.map === character.map ? `d=${Math.round(Math.hypot(s.x - character.x, s.y - character.y))}` : `on ${s.map}`;
+	return `hold for ${name} ${where} limit=${limit} live=${s.live ? 1 : 0} goal=${told ? told.goal : "-"} age=${told ? Date.now() - told.last_seen : "-"}`;
+}
+
+function follow_trace() {
+	const pos = leader_position();
+	if (!pos) return "";
+	const told = read_state_cache(MOVEMENT_LEADER);
+	const d = pos.map === character.map ? Math.round(Math.hypot(character.x - pos.x, character.y - pos.y)) : pos.map;
+	const crumbs = _trail.map === character.map ? _trail.crumbs.length + (_trail.exhausted ? "!" : "") : "x";
+	const route = smart.moving ? (smart.found ? "go" : "search") : "-";
+	return `d=${d} live=${get_player(MOVEMENT_LEADER) ? 1 : 0} form=${pos.formation ? 1 : 0} lead_mv=${pos.going ? 1 : 0} me_mv=${character.moving ? 1 : 0} route=${route} crumbs=${crumbs} age=${told ? Date.now() - told.last_seen : "-"}`;
 }
 
 const COHESION_DESYNC_MS = 5000;

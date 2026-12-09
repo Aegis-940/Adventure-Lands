@@ -16,9 +16,15 @@ const GOAL_LOG_MS = 1500;
 let _goal_logged = null;
 let _goal_logged_at = 0;
 
+let _goal_traced = null;
+
 function set_goal(goal) {
 	_current_goal = goal;
 	const label = goal ? goal.label : "idle";
+	if (label !== _goal_traced) {
+		_goal_traced = label;
+		errlog_timeline("goal", `${label} ${follow_trace()}`);
+	}
 	if (label === _goal_logged) return;
 	const now = Date.now();
 	if (now - _goal_logged_at < GOAL_LOG_MS) return;
