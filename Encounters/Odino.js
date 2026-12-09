@@ -34,6 +34,7 @@ const ODINO_SPAWN_POLL_MS = 50;
 const ODINO_SAME_CALL_MS = 120;
 const ODINO_TEMPS_LAST_BIAS = 0.1;
 const ODINO_TEMPS_LAST_MIN = 4;
+const ODINO_TAIL_SINGLE_ALIVE = 5;
 const ODINO_INSTANT_LIVE = Math.floor(ODINO_COUNT * 2 / 3);
 const ODINO_WAVE_RECORDER = "Ulric";
 
@@ -47,6 +48,7 @@ let _odino_wave = null;
 let _odino_wave_seq = 0;
 let _odino_poll_at = 0;
 let _odino_poll_dmg = 0;
+let _odino_alive = 0;
 
 function odino_cascade_temps(live) {
 	return live + 1 <= ODINO_COUNT / 2 ? 2 * (3 - live) : 0;
@@ -60,6 +62,7 @@ function odino_track_spawns() {
 	}
 
 	const now = Date.now();
+	_odino_alive = alive.length;
 	if (!_odino_seen) {
 		_odino_seen = new Set(alive.map(e => e.id));
 		_odino_last_spawn = Math.max(0, ...alive.map(e => +e.id));
@@ -107,6 +110,10 @@ function odino_track_spawns() {
 
 function odino_is_temp(mob) {
 	return !!_odino_temps[mob.id];
+}
+
+function odino_tail_weapon() {
+	return _odino_alive > 0 && _odino_alive <= ODINO_TAIL_SINGLE_ALIVE ? "single" : null;
 }
 
 function odino_temps_last_bias() {
@@ -263,6 +270,7 @@ encounter("odino", {
 	mtypes: ["odino"],
 	gear: {
 		warrior: { orb: "orb_dps" },
+		ranger: { weapon: odino_tail_weapon },
 		priest: { loadout: ctx => odino_luck(ctx) ? "odino_luck" : "odino_guard", orb: "orb_luck" },
 	},
 	home_settings: {
