@@ -95,8 +95,6 @@ const TARGET_TERMS = {
 	hp_high: mob => (mob.hp || 0),
 
 	close: mob => -distance(character, mob),
-
-	rank: mob => encounter_rank(mob),
 };
 
 function spawn_temp(mob) {
