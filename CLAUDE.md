@@ -174,7 +174,7 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 
 ## Party
 
-- **Leader:** `Ulric` (Warrior). **Members:** `Riva` (Ranger), `Myras` (Healer), `Riff` (Merchant, usually on another map, so `get_player("Riff")` returning null is normal).
+- **Leaders:** `Ulric` (Warrior) leads the game party (`PARTY_LEADER`: invites); `Myras` leads movement (`MOVEMENT_LEADER`: the others follow her, and she holds for them). **Members:** `Riva` (Ranger), `Myras` (Healer), `Riff` (Merchant, usually on another map, so `get_player("Riff")` returning null is normal).
 - Riff supports the others: delivers potions, collects loot, upgrades.
 
 ### The Healer tanks — not the Warrior
