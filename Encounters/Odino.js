@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; Myras doesn't attack, and zaps a fresh odino only when it is the only one free and she is above 75% MP; Ulric and Riva hit the healthiest odino so the pack dies together, temps last so the next wave cascades in full
+// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; her luck set goes on for a dying Pale Dino as for an odino; Myras doesn't attack, and zaps a fresh odino only when it is the only one free and she is above 75% MP; Ulric and Riva hit the healthiest odino so the pack dies together, temps last so the next wave cascades in full
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const ODINO_LUCK_LEAD_MS = 600;
@@ -338,6 +338,11 @@ function odino_luck(ctx) {
 	return wave && !luck_hp_blocked();
 }
 
+function odino_pale_luck(ctx) {
+	const pale = ctx.mobs.of("paledino").find(mob => mob.target);
+	return !!pale && luck_due(pale) && !luck_hp_blocked();
+}
+
 encounter("odino", {
 	tier: "spawn",
 	homes: ["odino"],
@@ -345,7 +350,7 @@ encounter("odino", {
 	gear: {
 		warrior: { orb: "orb_dps", weapon: odino_warrior_weapon },
 		ranger: { weapon: odino_ranger_weapon },
-		priest: { loadout: ctx => odino_luck(ctx) ? "odino_luck" : "odino_guard", orb: "orb_luck" },
+		priest: { loadout: ctx => odino_luck(ctx) || odino_pale_luck(ctx) ? "odino_luck" : "odino_guard", orb: "orb_luck" },
 	},
 	home_settings: {
 		priest: { aggro_cap: 13 },
