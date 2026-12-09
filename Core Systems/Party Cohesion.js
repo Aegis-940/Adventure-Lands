@@ -272,6 +272,10 @@ function trail_step(goal) {
 	step_to(goal.point, LOCAL_MOVE_SLOP);
 }
 
+function follow_journey_on() {
+	return travel_is_active() && current_goal_label() === "follow";
+}
+
 function follow_goal() {
 	const pos = leader_position();
 	if (!pos || pos.rip) return null;
@@ -301,6 +305,9 @@ function follow_goal() {
 
 	const fd = CONFIG.movement.follow_distance;
 	const arrive = pos.formation ? fd : (closing ? cohesion_regroup() : cohesion_range());
+	if (follow_journey_on() && d > cohesion_regroup()) {
+		return { label: "follow", map: pos.map, x: pos.x, y: pos.y, radius: Math.min(fd + 30, arrive), chasing: true, disengage: pos.disengaging };
+	}
 	const near = approach(pos, {
 		label: "follow",
 		arrive,
@@ -315,6 +322,6 @@ function follow_goal() {
 		near.pace = pace;
 		return near;
 	}
-	const point = trail_point();
+	const point = pos.map === character.map && trail_point();
 	return point ? { local: "trail", label: "follow-trail", point, pace, chasing: true, disengage: pos.disengaging } : near;
 }
