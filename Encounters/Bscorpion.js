@@ -32,8 +32,7 @@ function is_at_bscorpion_farm() {
 	return home === "bscorpion" && at_bscorpion_farm(character);
 }
 
-function party_camped(event) {
-	if (home !== "bscorpion" || event) return false;
+function party_camped() {
 	if (character.name === MOVEMENT_LEADER) return is_at_bscorpion_farm();
 	const pos = leader_position();
 	return !pos || at_bscorpion_farm(pos);
@@ -318,6 +317,7 @@ encounter("bscorpion", {
 		priest: { loadout: "single_target", orb: "orb_luck" },
 	},
 	home_settings: {
+		all: { camped: () => party_camped() },
 		ranger: { panic_aggro: 99 },
 	},
 	traits: {

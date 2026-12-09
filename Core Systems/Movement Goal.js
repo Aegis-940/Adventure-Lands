@@ -43,8 +43,8 @@ function movement_goal() {
 
 	const event = ignoring_events || !encounter_home_setting("events", true) ? null : event_goal();
 	if (event && event.local === "kite") return event;
-	const scripted_camp = party_camped(event);
-	const cohesion_hold = !scripted_camp && party_cohesion_hold(event);
+	const camped = !event && encounter_home_setting("camped", false);
+	const cohesion_hold = !camped && party_cohesion_hold(event);
 
 	if (event && event.pursuit) {
 		if (cohesion_hold) return { hold: true, label: "cohesion", disengage: false };
@@ -55,7 +55,7 @@ function movement_goal() {
 		return { hold: true, label: "cohesion", disengage: !!(event && event.disengage) };
 	}
 
-	const follow = scripted_camp ? null : follow_goal();
+	const follow = camped ? null : follow_goal();
 	if (follow) return follow;
 	if (event) return event;
 

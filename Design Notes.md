@@ -297,7 +297,7 @@ Positioning for the desertland bscorpion/primling camp. It owns no movement loop
 
 **Combat pause.** At the camp `should_pause_combat_loop()` never pauses a follower for being beyond cohesion range of the leader. That formation rule stopped Riva shooting whenever Myras's orbit took her to the far side. The general rule reads `cohesion_range()` (250); it was a fixed 200 while `follow_goal()` let a follower stand up to 250 away, a band where he neither moved nor fought.
 
-**Scoping.** Camp-only behaviour keys on `is_at_bscorpion_farm()` (which includes the `home` check), never on `home` alone, so none of it follows the party to a boss. `party_camped()` is the only carve-out from cohesion: following and Myras's cohesion hold are off only while no event is up and Myras is at the camp, so boss trips and the walk back keep the party together.
+**Scoping.** Camp-only behaviour keys on `is_at_bscorpion_farm()` (which includes the `home` check), never on `home` alone, so none of it follows the party to a boss. `party_camped()` is the only carve-out from cohesion: following and Myras's cohesion hold are off only while no event is up and Myras is at the camp, so boss trips and the walk back keep the party together. It is the encounter's `camped` home setting; `movement_goal()` asks `encounter_home_setting("camped", false)` with no event up, so core movement no longer names the camp.
 
 **Ulric's cleave.** Ulric cleaves the lone scorpion (a one-mob minimum at the camp). Each cleave is half a swing of bataxe damage and its own sugar rush roll, mana-bound by `can_cleave()`. It stands down while sugar rush is up, where the bataxe swap's penalty costs more than a 274ms swing.
 
