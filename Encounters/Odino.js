@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; her luck set goes on for a dying Pale Dino as for an odino; Myras doesn't attack, and zaps a fresh odino only when it is the only one free and she is above 75% MP; Ulric and Riva hit the healthiest odino so the pack dies together, temps last so the next wave cascades in full; Riva's firebow catches up a normal that arrived late
+// ODINO — the mforest spawn: Myras holds them with her lantern (evasion) and wears her luck set only while an odino on the party is about to die; chests wait for the wave to end; Ulric rolls his loaded die, Myras wears her luck orb; her luck set goes on for a dying Pale Dino as for an odino; Myras doesn't attack, and zaps a fresh odino only when it is the only one free and she is above 75% MP; Ulric and Riva hit the healthiest odino so the pack dies together, temps last so the next wave cascades in full; Riva's firebow catches up the normals that arrived late (3shot when two or more)
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const ODINO_LUCK_LEAD_MS = 600;
@@ -115,45 +115,45 @@ function odino_temps_last_bias() {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// RIVA'S FOCUS — a normal well above the pack's HP gets her firebow basic attacks until the pack catches up
+// RIVA'S FOCUS — every normal well above the pack's HP gets her firebow until the pack catches up: a basic attack on one, 3shot on two or more
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const ODINO_FOCUS_GAP = 0.12;
 const ODINO_FOCUS_RELEASE = 0.03;
 const ODINO_FOCUS_MIN_ALIVE = 3;
 
-let _odino_focus_id = null;
+let _odino_focus = {};
 
 function odino_track_focus(alive, dt) {
 	const engaged = alive.filter(e => e.target);
-	let best = null;
-	let best_gap = 0;
+	const focus = {};
 	if (engaged.length >= ODINO_FOCUS_MIN_ALIVE) {
 		const share = engaged.map(e => remaining_hp(e) / e.max_hp);
 		engaged.forEach((e, i) => {
 			if (_odino_temps[e.id]) return;
 			const others = share.filter((_, j) => j !== i).sort((a, b) => a - b);
 			const gap = share[i] - others[Math.floor(others.length / 2)];
-			const need = e.id === _odino_focus_id ? ODINO_FOCUS_RELEASE : ODINO_FOCUS_GAP;
-			if (gap >= need && gap > best_gap) {
-				best = e;
-				best_gap = gap;
-			}
+			const need = _odino_focus[e.id] ? ODINO_FOCUS_RELEASE : ODINO_FOCUS_GAP;
+			if (gap >= need) focus[e.id] = gap;
 		});
 	}
-	_odino_focus_id = best ? best.id : null;
-	if (best && _odino_wave) _odino_wave.focus_ms += dt;
+	_odino_focus = focus;
+	const count = Object.keys(focus).length;
+	if (count && _odino_wave) _odino_wave.focus_ms += dt;
+	if (count > 1 && _odino_wave) _odino_wave.focus_multi_ms += dt;
+}
+
+function odino_focus_reachable(id) {
+	const mob = parent.entities[id];
+	return !!mob && !mob.dead && is_in_range(mob);
 }
 
 function odino_focus_in_reach() {
-	if (!_odino_focus_id) return null;
-	const mob = parent.entities[_odino_focus_id];
-	return mob && !mob.dead && is_in_range(mob) ? mob : null;
+	return Object.keys(_odino_focus).some(odino_focus_reachable);
 }
 
 function odino_focus_rank(mob) {
-	const focus = odino_focus_in_reach();
-	return focus && focus.id === mob.id ? 1 : 0;
+	return _odino_focus[mob.id] && odino_focus_reachable(mob.id) ? _odino_focus[mob.id] : 0;
 }
 
 function odino_ranger_weapon() {
@@ -161,7 +161,7 @@ function odino_ranger_weapon() {
 }
 
 function odino_ranger_single_shot() {
-	return !!odino_focus_in_reach();
+	return odino_focus_in_reach();
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -290,12 +290,13 @@ function odino_wave_cascade(now, live, temps) {
 			alive_dmg: w.alive_dmg,
 			reach: w.reach,
 			focus_ms: w.focus_ms,
+			focus_multi_ms: w.focus_multi_ms,
 		});
 	}
 	_odino_wave_seq++;
 	_odino_wave = {
 		seq: _odino_wave_seq, at: now, live, temps, peak: 0, spawns: 0, kills: 0, temps_killed: 0, instant_respawns: 0,
-		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {}, reach: {}, pids: {}, focus_ms: 0,
+		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {}, reach: {}, pids: {}, focus_ms: 0, focus_multi_ms: 0,
 	};
 }
 

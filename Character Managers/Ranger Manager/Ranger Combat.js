@@ -300,11 +300,32 @@ function coop_boss_only(in_range) {
 	return [boss, ...in_range.filter(m => m !== boss)];
 }
 
+function ranked_shot_affordable() {
+	return shot_usable(SHOT_PROFILES.find(p => p.name === "3shot"))
+		&& character.mp >= skill_mp_cost("3shot") + panic_mp_reserve();
+}
+
+function focus_shot_choice(in_range, focus_shot) {
+	const ranked = focus_shot ? in_range.filter(m => encounter_rank(m) > 0) : [];
+	if (ranked.length >= 2 && ranked_shot_affordable()) {
+		return { name: "3shot", targets: ranked.concat(in_range.filter(m => !ranked.includes(m))).slice(0, 3) };
+	}
+	return { name: "attack", targets: [in_range[0]] };
+}
+
+function free_shot_choice(in_range) {
+	const shelled = rime_shell_casting();
+	return shelled && in_range.includes(shelled)
+		? choose_shell_shot(shelled, in_range)
+		: choose_attack_option(coop_boss_only(in_range));
+}
+
 function handle_attack() {
 	const { sorted_by_value, in_range } = cache.targets;
 	if (!sorted_by_value.length) return;
 
-	const single_target_mode = dungeon_flag("single_target") || encounter_setting("single_shot", false);
+	const focus_shot = encounter_setting("single_shot", false);
+	const single_target_mode = dungeon_flag("single_target") || focus_shot;
 
 	if (single_target_mode) {
 		if (character.mp < Math.max(100, panic_mp_reserve())) return;
@@ -314,13 +335,9 @@ function handle_attack() {
 			return run_basic_action(attack(forced), "attack", forced);
 		}
 		if (!in_range.length) return;
-		return run_basic_action(attack(in_range[0]), "attack", in_range[0]);
 	}
 
-	const shelled = rime_shell_casting();
-	const choice = shelled && in_range.includes(shelled)
-		? choose_shell_shot(shelled, in_range)
-		: choose_attack_option(coop_boss_only(in_range));
+	const choice = single_target_mode ? focus_shot_choice(in_range, focus_shot) : free_shot_choice(in_range);
 	if (!choice) return;
 
 	if (choice.name === "attack") return run_basic_action(attack(choice.targets[0]), "attack", choice.targets[0]);
