@@ -129,10 +129,11 @@ Every loop is an `every(name, { ms, kind }, fn)` from the scheduler. The body re
 1. Disabled (dead or stunned): the role's `on_disabled` hook, retry in 250ms.
 2. The role's `update_cache()`, then `panic_check()` unless the role skips it.
 3. Paused: drop the goal and release the travel arbiter.
-4. `stuck_escape_check()`, the channel walk and `town_shortcut_check()`, then the role's `pre_move()`.
-5. `movement_goal()`: where to go (lethal pursuer, dreams, events and bosses, cohesion, follow, encounters, home). A home's encounter can switch events and cohesion off (`home_settings`: the phoenix hunt does both), which leaves its own `goal` in charge.
-6. A scripted dungeon walk owns movement this tick if one is running.
-7. `travel_arbiter(goal)` owns long-range movement. When it doesn't take the goal, the tick loots or calls `movement_local(goal)` for where to stand.
+4. The role's `pre_move()` (Riva's licence).
+5. `movement_goal()`: where to go (dreams, events and bosses, cohesion, follow, encounters, home). It decides and sends nothing; it first records the leader's trail, the one thing it senses. A home's encounter can switch events and cohesion off (`home_settings`: the phoenix hunt does both), which leaves its own `goal` in charge. `set_goal()` keeps it as `current_goal()` and writes the 🧭 line.
+6. `movement_actions(goal)`: what the goal asks to be sent (an event's `join`, a trick-or-treat knock, the convoy pace, the disengage scare), then `stuck_escape_check()`, the channel walk and `town_shortcut_check()`, all reading this tick's goal.
+7. A scripted dungeon walk owns movement this tick if one is running.
+8. `travel_arbiter(goal)` owns long-range movement. When it doesn't take the goal, the tick loots or calls `movement_local(goal)` for where to stand.
 
 Combat runs beside it, not inside it: each role starts its own action, skill and equipment loops from its entry point. The action loop is shared (`start_action_loop(ROLE_ACTION)`); the skill loops run the role's table through `run_skills()`.
 

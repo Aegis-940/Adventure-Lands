@@ -273,7 +273,6 @@ function trail_step(goal) {
 }
 
 function follow_goal() {
-	record_leader_trail();
 	const pos = leader_position();
 	if (!pos || pos.rip) return null;
 

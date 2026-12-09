@@ -10,6 +10,15 @@ function announce_game_event(data) {
 const EVENT_JOIN_RETRY_MS = 5000;
 const EVENT_REACH = 0.8;
 let _last_event_join = 0;
+let _event_join_wanted = null;
+
+function event_join_send() {
+	const name = _event_join_wanted;
+	_event_join_wanted = null;
+	if (!name || Date.now() - _last_event_join <= EVENT_JOIN_RETRY_MS) return;
+	_last_event_join = Date.now();
+	join(name).catch(() => { });
+}
 
 function engage_hp_ok(e) {
 	return boss_engageable(e.name, e.data);
@@ -34,10 +43,7 @@ function event_goal() {
 
 	if (target.join === true && !seen) {
 		if (target.wait && character.map === target.data.map) return event_wait_goal(target, label);
-		if (Date.now() - _last_event_join > EVENT_JOIN_RETRY_MS) {
-			_last_event_join = Date.now();
-			join(target.name).catch(() => { });
-		}
+		_event_join_wanted = target.name;
 		return null;
 	}
 

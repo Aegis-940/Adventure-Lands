@@ -32,6 +32,8 @@ function local_wait() {
 }
 
 function movement_goal() {
+	record_leader_trail();
+
 	const dreams = dreams_goal();
 	if (dreams) return dreams;
 
@@ -76,6 +78,13 @@ function movement_goal() {
 	}
 
 	return null;
+}
+
+function movement_actions(goal) {
+	event_join_send();
+	if (goal && goal.knock !== undefined) knock_when_ready(goal.knock);
+	convoy_pace(goal);
+	disengage_check();
 }
 
 const LOCAL_STEPS = {

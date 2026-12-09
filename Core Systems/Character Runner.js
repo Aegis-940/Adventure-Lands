@@ -159,16 +159,14 @@ function run_character(s) {
 			return TICK_RATE.main;
 		}
 
-		stuck_escape_check();
-		channel_walk();
-		town_shortcut_check();
-
 		if (typeof s.pre_move === "function") await s.pre_move();
 
 		const goal = movement_goal();
 		set_goal(goal);
-		convoy_pace(goal);
-		disengage_check();
+		movement_actions(goal);
+		stuck_escape_check();
+		channel_walk();
+		town_shortcut_check();
 		if (dungeon_moving()) return TICK_RATE.main;
 
 		const travelling = travel_arbiter(goal);

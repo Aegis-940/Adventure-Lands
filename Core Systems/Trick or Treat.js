@@ -40,6 +40,10 @@ function doors_to_knock(map) {
 		.filter(i => !map || door_stand(i).map === map);
 }
 
+function knock_when_ready(i) {
+	if (!_knock_in_flight && Date.now() - _knock_at > KNOCK_RETRY_MS) knock_door(i);
+}
+
 async function knock_door(i) {
 	_knock_in_flight = true;
 	_knock_at = Date.now();
@@ -71,10 +75,7 @@ function trick_or_treat_goal() {
 	const gap = stand => Math.hypot(character.x - stand.x, character.y - stand.y);
 	const { i, stand } = doors.map(i => ({ i, stand: door_stand(i) })).sort((a, b) => gap(a.stand) - gap(b.stand))[0];
 
-	if (gap(stand) <= KNOCK_REACH) {
-		if (!_knock_in_flight && Date.now() - _knock_at > KNOCK_RETRY_MS) knock_door(i);
-		return { local: "keep", label: KNOCK_LABEL, disengage: true };
-	}
+	if (gap(stand) <= KNOCK_REACH) return { local: "keep", label: KNOCK_LABEL, disengage: true, knock: i };
 	return { label: KNOCK_LABEL, map: stand.map, x: stand.x, y: stand.y, radius: KNOCK_REACH / 2, disengage: true };
 }
 
