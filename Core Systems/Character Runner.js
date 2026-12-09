@@ -12,6 +12,21 @@ function current_goal_label() {
 	return _current_goal ? _current_goal.label : null;
 }
 
+const GOAL_LOG_MS = 1500;
+let _goal_logged = null;
+let _goal_logged_at = 0;
+
+function set_goal(goal) {
+	_current_goal = goal;
+	const label = goal ? goal.label : "idle";
+	if (label === _goal_logged) return;
+	const now = Date.now();
+	if (now - _goal_logged_at < GOAL_LOG_MS) return;
+	_goal_logged = label;
+	_goal_logged_at = now;
+	log_msg("event", `🧭 ${label}`);
+}
+
 // --------------------------------------------------------------------------------------------------------------------------------- //
 // SHARED LOOPS — the pieces each combat character used to keep its own copy of
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -139,7 +154,7 @@ function run_character(s) {
 		if (typeof s.skip_panic_check !== "function" || !s.skip_panic_check()) panic_check();
 
 		if (!automation_enabled()) {
-			_current_goal = null;
+			set_goal(null);
 			travel_arbiter(null);
 			return TICK_RATE.main;
 		}
@@ -151,7 +166,7 @@ function run_character(s) {
 		if (typeof s.pre_move === "function") await s.pre_move();
 
 		const goal = movement_goal();
-		_current_goal = goal;
+		set_goal(goal);
 		convoy_pace(goal);
 		disengage_check();
 		if (dungeon_moving()) return TICK_RATE.main;

@@ -104,29 +104,15 @@ function travel_release() {
 	_travel.search_since = 0;
 }
 
-let _local_label = null;
-let _local_label_at = 0;
-
-function log_local_goal(label) {
-	if (label === _local_label) return;
-	_local_label = label;
-	const now = Date.now();
-	if (now - _local_label_at < 1500) return;
-	_local_label_at = now;
-	log_msg("event", `🧭 ${label}`);
-}
-
 function travel_arbiter(goal) {
 	if (!goal || goal.local) {
 		if (goal && goal.passive && travel_ours() && travel_searching()) return true;
 		travel_release();
-		log_local_goal(goal ? goal.label : "idle");
 		return false;
 	}
 
 	if (goal.hold) {
 		travel_release();
-		if (_travel.label !== goal.label) log_msg("event", `🧭 ${goal.label}`);
 		_travel.label = goal.label;
 		return true;
 	}
@@ -184,7 +170,6 @@ function travel_arbiter(goal) {
 		if (smart.moving) stop_movement("arbiter: " + label);
 		_travel.at = now;
 		_travel.released = false;
-		if (_travel.label !== label) log_msg("event", `🧭 ${label}`);
 		_travel.label = label;
 		_travel.active = true;
 
