@@ -32,7 +32,7 @@ async function join_dungeon_instance(data) {
 		const until = Date.now() + DUNGEON_JOIN_TIMEOUT_MS;
 		while (Date.now() < until) {
 			if (character.map === map) {
-				send_cm("Myras", { type: "instance_ready" });
+				send_cm(MOVEMENT_LEADER, { type: "instance_ready" });
 				return;
 			}
 			try { await enter(map, instance_id); } catch (e) { }

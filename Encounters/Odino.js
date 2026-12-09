@@ -157,7 +157,7 @@ function odino_wave_status(alive, dt) {
 }
 
 function odino_wave_snapshot(alive) {
-	const tank = get_player("Myras");
+	const tank = get_player(PARTY_TANK);
 	for (const e of alive) {
 		const life = _odino_life[e.id];
 		if (!life || life.hp1 !== null) continue;

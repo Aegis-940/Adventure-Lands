@@ -65,7 +65,7 @@ function make_distance_from_monsters_scorer() {
 
 function reposition_center() {
 	if (dungeon_flag("center_on_tank")) {
-		const healer = get_player("Myras");
+		const healer = get_player(PARTY_TANK);
 		if (!healer || healer.rip || healer.map !== character.map) return null;
 		return { x: healer.x, y: healer.y };
 	}
