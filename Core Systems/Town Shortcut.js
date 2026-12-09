@@ -284,5 +284,6 @@ function town_landed() {
 		return;
 	}
 	smart.plot = [];
+	smart.flags = {};
 	smart.found = smart.searching = false;
 }

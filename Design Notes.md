@@ -479,6 +479,8 @@ Why the native town edge is not used is in [`Game API Reference.md`](Game%20API%
 
 **Landing.** On landing, a route point in a straight line is spliced in; otherwise the search restarts from the landing (`smart.found = false`). The route is spliced onto the best point reachable from the landing.
 
+**The restart clears `smart.flags`.** The game's `start_pathfinding()` resets the queue but not `smart.flags`, and `bfs()` skips every node off the destination map once `smart.flags.map` is set (`smart.prune.map`). The journey's first search sets it on reaching the destination map, so a restart that kept it could not leave the landing map: every cross-map journey whose landing had no route point in sight failed on the spot with "Path not found!". Desertland's spawn sees none of the way to main, and all four `"event-grinch" failed (no path)` lines of the 12-09 15:37 Grinch trip came one tick after a desertland landing. Reproduced offline over the game's own `bfs()` (desertland 0,0 → main: no path with the flag kept, eight nodes with it cleared).
+
 **Walking while channelling.** The channel is cast while the walk continues, so an interruption (heals, swaps and hits all cancel it server-side) just leaves her walking. It re-evaluates each second. Myras's heals and party heal run while disengaged by choice, and her orb swaps to the jacko as the trip starts, so her first channel is often interrupted.
 
 **Follower copies (`mode: "copy"`).** Followers copy a channel they see on the leader (`get_player(MOVEMENT_LEADER).c.town`) and cancel theirs if she stops hers short.
