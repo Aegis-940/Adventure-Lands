@@ -1198,6 +1198,8 @@ The `mana_chest` entry names no level, so the planner takes the highest `tshirt9
 
 `delivery_target()` is the first live fighter who wants a pickup (mluck due, a full pack with loose loot, or gold over the threshold), else the first live one. The run walks to that fighter and ends within 200px of them. Before the phoenix hunt it walked to the first live party member and ended when any was in range. With the party spread over three maps, that sent Riff to Ulric on every run while Myras or Riva filled up.
 
+**Gear deliveries** (`deliver_gear(name, items)`, 2026-12-10). One delivery run takes named items from Riff's bag to one fighter: `delivery_target()` picks that fighter first, and once in range `hand_over_gear()` sends each item (by name and level) before the mluck and hand-off. It runs once; a missing or locked item is logged and skipped. `deliver_riva_upgrades()` is the first use (cave_loaded_die+2 and alloyquiver+8). Riva's `boom` quiver and `orb` die entries carry no `level`, so she wears the highest copy she holds, and `reserved_gear_slots()` keeps that copy out of her loot hand-off.
+
 ### `Merchant Gear.js`
 
 Riff's default gear and his gathering tools are equipment sets (`default`, `rod`, `pickaxe` in Merchant Config) equipped through `equip_once()`, so `best_copy()`, the sent view and the doublehand offhand clear protect him as they do the fighters. They used to be raw `equip()`/`unequip()` calls by bag index with 400ms waits between them.

@@ -66,6 +66,7 @@ var DELIVERY_WAIT_MAX_ATTEMPTS = 40;
 var HANDOFF_WAIT_MS = 15000;
 
 var _delivery_requested = false;
+var _gear_delivery = null;
 
 function request_delivery(reason) {
 	if (_delivery_requested) return;
@@ -95,6 +96,7 @@ function should_run_delivery() {
 }
 
 function delivery_target() {
+	if (_gear_delivery && delivery_alive(_gear_delivery.name)) return _gear_delivery.name;
 	const alive = PARTY.filter(delivery_alive);
 	return alive.find(name => delivery_wanted(party_state(name))) || alive[0] || null;
 }
@@ -112,6 +114,38 @@ async function wait_for_handoff() {
 	if (await wait_until(() => !character.esize || !handoff_pending(), HANDOFF_WAIT_MS, 250)) return;
 	log_msg("warn", `Hand-off still going after ${HANDOFF_WAIT_MS / 1000}s — leaving anyway.`);
 }
+
+function deliver_gear(name, items) {
+	_gear_delivery = { name, items };
+	request_delivery(`gear for ${name}: ${items.map(i => i.name + "+" + i.level).join(", ")}`);
+}
+
+function deliver_riva_upgrades() {
+	deliver_gear("Riva", [{ name: "cave_loaded_die", level: 2 }, { name: "alloyquiver", level: 8 }]);
+}
+
+async function hand_over_gear() {
+	const delivery = _gear_delivery;
+	if (!delivery || !member_within_range(delivery.name)) return;
+	_gear_delivery = null;
+	for (const want of delivery.items) {
+		const num = character.items.findIndex(it => it && it.name === want.name && (it.level || 0) === want.level);
+		if (num === -1) {
+			log_msg("warn", `🎁 No ${want.name}+${want.level} in my bag for ${delivery.name}`);
+			continue;
+		}
+		try {
+			await send_item(delivery.name, num, 1);
+			log_msg("event", `🎁 Sent ${want.name}+${want.level} to ${delivery.name}`);
+		} catch (e) {
+			log_msg("warn", `🎁 ${want.name}+${want.level} to ${delivery.name} failed: ${e?.reason || e?.response || e}`);
+		}
+	}
+}
+
+console_api({
+	deliver_riva_upgrades: "one delivery run: Riff takes cave_loaded_die+2 and alloyquiver+8 from his bag to Riva",
+});
 
 function handle_delivering_state() {
 	return run_task("Delivering", async () => {
@@ -146,6 +180,7 @@ function handle_delivering_state() {
 				log_msg("warn", "No party member came within range — heading home anyway.");
 			}
 
+			await hand_over_gear();
 			await buff_nearby_players();
 			await wait_for_handoff();
 			await sell_items();

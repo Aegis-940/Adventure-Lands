@@ -78,7 +78,7 @@ var equipment_sets = {
 	],
 	boom: [
 		{ item_name: "pouchbow", slot: "mainhand", level: 10, l: "l" },
-		{ item_name: "alloyquiver", slot: "offhand", level: 7, l: "l" },
+		{ item_name: "alloyquiver", slot: "offhand", l: "l" },
 	],
 	heal: [
 		{ item_name: "cupid", slot: "mainhand", level: 9, l: "l" },
@@ -92,7 +92,7 @@ var equipment_sets = {
 	],
 	panic: PANIC_ORB_SET,
 	orb: [
-		{ item_name: "cave_loaded_die", slot: "orb", level: 1, l: "l" },
+		{ item_name: "cave_loaded_die", slot: "orb", l: "l" },
 	],
 	temporal: [
 		{ item_name: "orboftemporal", slot: "orb", level: 0, l: "l" },
