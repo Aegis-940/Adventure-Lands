@@ -236,10 +236,7 @@ function phoenix_goal() {
 function phoenix_step(goal, engage_step) {
 	const bird = phoenix_in_sight();
 	if (!bird) return;
-	if (engage_step) return engage_step(bird);
-	if (is_in_range(bird, "attack")) return;
-	const stand = engage_point(bird);
-	local_move(stand.x, stand.y);
+	return engage_on_foot(bird, engage_step);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //

@@ -269,10 +269,7 @@ function passage_step(goal) {
 }
 
 function trail_step(goal) {
-	const p = goal.point;
-	if (Math.hypot(character.x - p.x, character.y - p.y) < LOCAL_MOVE_SLOP) return;
-	if (character.moving && Math.hypot(character.going_x - p.x, character.going_y - p.y) < LOCAL_MOVE_SLOP) return;
-	walk(p.x, p.y);
+	step_to(goal.point, LOCAL_MOVE_SLOP);
 }
 
 function follow_goal() {

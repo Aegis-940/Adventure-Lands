@@ -101,10 +101,7 @@ function event_step(event_type, engage_step) {
 	const boss = event_monster(event_type);
 	if (!boss) return;
 	if (event_spot_step(event_type, boss)) return;
-	if (engage_step) return engage_step(boss);
-	if (is_in_range(boss, "attack")) return;
-	const stand = engage_point(boss);
-	local_move(stand.x, stand.y);
+	return engage_on_foot(boss, engage_step);
 }
 
 const EVENT_SPOT_RADIUS = 50;

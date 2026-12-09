@@ -465,6 +465,8 @@ The two movement owners are `movement_goal()` (where to go: the one priority lis
 
 **`walk()`.** Every local step goes through `walk()`, which is `move()` behind the game's `can_walk()`. A bare `move()` within 8s of a door transport, or while disabled, rejects with `unable`. The follow steps fired through a door crossing were the `unhandled_rejection` lines of 10-10.
 
+**`step_to(point, tolerance)`.** The one arrival test for a local step: nothing if the character stands within the tolerance of the point or is already walking to within it, otherwise `local_move()`. The trail step and the bscorpion camp's stations and rail use it, each with its own tolerance; it returns false only when the point is out of line of sight, which the rail falls back on. `engage_on_foot(target, engage_step)` is the boss step shared by events and the phoenix: the role's engage step when it has one (Ulric), otherwise walk to `engage_point()` unless already in range.
+
 Why the native town edge is not used is in [`Game API Reference.md`](Game%20API%20Reference.md).
 
 ### `Town Shortcut.js`

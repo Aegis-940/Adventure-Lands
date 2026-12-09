@@ -17,6 +17,19 @@ function local_move(x, y) {
 	return walk(x, y);
 }
 
+function step_to(p, tolerance) {
+	if (Math.hypot(character.x - p.x, character.y - p.y) <= tolerance) return true;
+	if (character.moving && Math.hypot(character.going_x - p.x, character.going_y - p.y) <= tolerance) return true;
+	return local_move(p.x, p.y);
+}
+
+function engage_on_foot(target, engage_step) {
+	if (engage_step) return engage_step(target);
+	if (is_in_range(target, "attack")) return;
+	const stand = engage_point(target);
+	local_move(stand.x, stand.y);
+}
+
 function standoff_point(target, reach) {
 	const a = Math.atan2(character.y - target.y, character.x - target.x);
 	return { x: target.x + Math.cos(a) * reach, y: target.y + Math.sin(a) * reach };

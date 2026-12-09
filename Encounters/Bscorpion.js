@@ -112,13 +112,7 @@ function station_distance(info, angle) {
 function move_distance_from_bscorpion(info) {
 	const angle = Math.atan2(character.y - info.y, character.x - info.x);
 	const desired = station_distance(info, angle);
-	const new_x = info.x + Math.cos(angle) * desired;
-	const new_y = info.y + Math.sin(angle) * desired;
-
-	if (Math.hypot(character.x - new_x, character.y - new_y) <= CAMP_MOVE_TOLERANCE) return;
-	if (character.moving && Math.hypot(character.going_x - new_x, character.going_y - new_y) <= CAMP_MOVE_TOLERANCE) return;
-
-	local_move(new_x, new_y);
+	step_to({ x: info.x + Math.cos(angle) * desired, y: info.y + Math.sin(angle) * desired }, CAMP_MOVE_TOLERANCE);
 }
 
 function move_to_camp_station(desired) {
@@ -126,13 +120,7 @@ function move_to_camp_station(desired) {
 	if (character.map !== loc.map) return;
 
 	const angle = Math.atan2(character.y - loc.y, character.x - loc.x);
-	const new_x = loc.x + Math.cos(angle) * desired;
-	const new_y = loc.y + Math.sin(angle) * desired;
-
-	if (Math.hypot(character.x - new_x, character.y - new_y) <= CAMP_STAGING_TOLERANCE) return;
-	if (character.moving && Math.hypot(character.going_x - new_x, character.going_y - new_y) <= CAMP_STAGING_TOLERANCE) return;
-
-	local_move(new_x, new_y);
+	step_to({ x: loc.x + Math.cos(angle) * desired, y: loc.y + Math.sin(angle) * desired }, CAMP_STAGING_TOLERANCE);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -163,9 +151,7 @@ function rail_step(rail) {
 	const info = find_nearest_bscorpion();
 	const spot = info ? rail_station(rail, info.entity) : rail_point(rail, rail.wait);
 
-	if (Math.hypot(character.x - spot.x, character.y - spot.y) <= CAMP_MOVE_TOLERANCE) return;
-	if (character.moving && Math.hypot(character.going_x - spot.x, character.going_y - spot.y) <= CAMP_MOVE_TOLERANCE) return;
-	if (local_move(spot.x, spot.y)) return;
+	if (step_to(spot, CAMP_MOVE_TOLERANCE)) return;
 
 	const join = rail_nearest(rail);
 	local_move(join.x, join.y);
