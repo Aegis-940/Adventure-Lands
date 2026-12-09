@@ -6,10 +6,6 @@
 // CORE UTILITIES
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-function fire_and_forget_move(dest, on_done) {
-	Promise.resolve(smart_move(dest, on_done)).catch(() => { });
-}
-
 function walk(x, y) {
 	if (!can_walk(character)) return false;
 	move(x, y);
@@ -40,7 +36,7 @@ function cancel_town_channel() {
 }
 
 function town_teleport() {
-	Promise.resolve(use_skill("use_town")).catch(() => { });
+	return Promise.resolve(use_skill("use_town")).catch(() => { });
 }
 
 function channel_walk() {

@@ -101,7 +101,7 @@ async function dungeon_bail_out(reason, broadcast = true, emergency = true) {
 			}
 
 			if (!town_channelling()) {
-				try { await use_skill("use_town"); } catch (e) { }
+				await town_teleport();
 			}
 
 			await sleep(DUNGEON_BAIL_POLL_MS);

@@ -134,16 +134,6 @@ function travel_arbiter(goal) {
 	const now = Date.now();
 	const label_changed = _travel.label !== goal.label;
 
-	if (goal.to) {
-		if (!smart.moving && (label_changed || now - _travel.at > TRAVEL_REISSUE_MS)) {
-			_travel.at = now;
-			_travel.label = goal.label;
-			_travel.interrupt = null;
-			fire_and_forget_move({ to: goal.to }, goal.on_arrive);
-		}
-		return true;
-	}
-
 	const map = goal.map || character.map;
 	const radius = goal.radius || TRAVEL_ARRIVE;
 

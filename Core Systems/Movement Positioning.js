@@ -94,7 +94,7 @@ function orbit_reposition(make_score, options) {
 	if (dungeon_flag("stack_on_center")) {
 		if (Math.hypot(character.x - center.x, character.y - center.y) <= threshold) return;
 		if (!can_move_to(center.x, center.y)) return;
-		return move(center.x, center.y);
+		return walk(center.x, center.y);
 	}
 
 	const score = make_score();
@@ -104,7 +104,7 @@ function orbit_reposition(make_score, options) {
 	if (!spot) return;
 	if (Math.hypot(character.x - spot.x, character.y - spot.y) <= threshold) return;
 
-	move(spot.x, spot.y);
+	walk(spot.x, spot.y);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -122,7 +122,7 @@ function orbit_away(ring, threat) {
 
 	if (Math.abs(Math.hypot(fx, fy) - ring.radius) > ORBIT_RADIUS_TOL) {
 		const away = Math.atan2(character.y - threat.y, character.x - threat.x);
-		move(ring.x + Math.cos(away) * ring.radius, ring.y + Math.sin(away) * ring.radius);
+		walk(ring.x + Math.cos(away) * ring.radius, ring.y + Math.sin(away) * ring.radius);
 		return;
 	}
 
@@ -136,5 +136,5 @@ function orbit_away(ring, threat) {
 	const ccw = spot(my_angle + step);
 	const away_from_threat = Math.hypot(cw.x - threat.x, cw.y - threat.y) > Math.hypot(ccw.x - threat.x, ccw.y - threat.y) ? cw : ccw;
 
-	move(away_from_threat.x, away_from_threat.y);
+	walk(away_from_threat.x, away_from_threat.y);
 }

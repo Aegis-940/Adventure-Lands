@@ -13,15 +13,11 @@
   "Character Managers/Ranger Manager/Ranger Combat.js": 6,
   "Character Managers/Ranger Manager/Ranger Skills.js": 1,
   "Character Managers/Warrior Manager/Warrior Combat.js": 1,
-  "Character Managers/Warrior Manager/Warrior Movement.js": 1,
   "Character Managers/Warrior Manager/Warrior Skills.js": 6,
   "Core Systems/Character Messaging.js": 1,
   "Core Systems/Farm Ledger.js": 1,
-  "Core Systems/Movement Positioning.js": 4,
   "Core Systems/Party Management.js": 1,
   "Core Systems/World Events.js": 1,
-  "Dungeons/Crypt Route.js": 1,
-  "Dungeons/Dungeon Escape.js": 1,
   "Encounters/Bscorpion.js": 1,
   "Interface/Bank Sort Order.js": 1
  },
@@ -29,7 +25,6 @@
   "Core Systems/Decision Log.js": 5,
   "Core Systems/Error Log.js": 2,
   "Dungeons/Dungeon Entry.js": 2,
-  "Dungeons/Dungeon Escape.js": 1,
   "Dungeons/Dungeon Runner.js": 1
  },
  "typeof_guard": {

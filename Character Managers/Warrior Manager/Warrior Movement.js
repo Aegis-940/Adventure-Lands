@@ -113,7 +113,7 @@ function warrior_close_in(target) {
 		if (!_warrior_detour) return;
 	}
 
-	if (!character.moving) move(_warrior_detour.x, _warrior_detour.y);
+	if (!character.moving) walk(_warrior_detour.x, _warrior_detour.y);
 }
 
 function warrior_clear_overlap(target) {

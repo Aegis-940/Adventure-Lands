@@ -157,7 +157,7 @@ function crypt_step_toward(target) {
 	if (can_move_to(target.x, target.y)) {
 		if (smart.moving) stop_movement("crypt route: direct pursuit");
 		_crypt_path_to = null;
-		move(target.x, target.y);
+		walk(target.x, target.y);
 		return;
 	}
 
