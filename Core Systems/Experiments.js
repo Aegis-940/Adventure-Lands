@@ -4,7 +4,9 @@
 
 const EXPERIMENT_BLOCK_MIN = 30;
 
-var EXPERIMENTS = {};
+var EXPERIMENTS = {
+	odino_overnight: { variants: { a_base: "base", b_ulric: "ulric", c_riva: "riva", d_tail: "tail" } },
+};
 
 function experiment_variant(name) {
 	const e = EXPERIMENTS[name];

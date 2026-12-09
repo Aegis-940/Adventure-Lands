@@ -304,7 +304,7 @@ function handle_attack() {
 	const { sorted_by_value, in_range } = cache.targets;
 	if (!sorted_by_value.length) return;
 
-	const single_target_mode = dungeon_flag("single_target");
+	const single_target_mode = dungeon_flag("single_target") || encounter_setting("single_shot", false);
 
 	if (single_target_mode) {
 		if (character.mp < Math.max(100, panic_mp_reserve())) return;

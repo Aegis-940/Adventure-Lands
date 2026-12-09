@@ -47,6 +47,7 @@ let _odino_wave = null;
 let _odino_wave_seq = 0;
 let _odino_poll_at = 0;
 let _odino_poll_dmg = 0;
+let _odino_alive = 0;
 
 function odino_cascade_temps(live) {
 	return live + 1 <= ODINO_COUNT / 2 ? 2 * (3 - live) : 0;
@@ -60,6 +61,7 @@ function odino_track_spawns() {
 	}
 
 	const now = Date.now();
+	_odino_alive = alive.length;
 	if (!_odino_seen) {
 		_odino_seen = new Set(alive.map(e => e.id));
 		_odino_last_spawn = Math.max(0, ...alive.map(e => +e.id));
@@ -96,6 +98,7 @@ function odino_track_spawns() {
 
 	odino_wave_pulls(now, alive);
 	odino_wave_status(alive, dt);
+	odino_track_focus(alive, dt);
 	_odino_seen = alive_ids;
 	for (const id in _odino_temps) {
 		if (!alive_ids.has(id)) delete _odino_temps[id];
@@ -110,7 +113,84 @@ function odino_is_temp(mob) {
 }
 
 function odino_temps_last_bias() {
+	if (odino_tail_normals_last()) return ODINO_NORMALS_LAST_BIAS;
 	return Object.keys(_odino_temps).length >= ODINO_TEMPS_LAST_MIN ? ODINO_TEMPS_LAST_BIAS : 0;
+}
+
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// OVERNIGHT TEST — a normal well above the pack's HP is the focus; one arm per way of catching it up, and one for the tail
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+const ODINO_EXPERIMENT = "odino_overnight";
+const ODINO_FOCUS_GAP = 0.12;
+const ODINO_FOCUS_RELEASE = 0.03;
+const ODINO_FOCUS_MIN_ALIVE = 3;
+const ODINO_TAIL_SINGLE_ALIVE = 5;
+const ODINO_TAIL_NORMALS_LAST = 4;
+const ODINO_NORMALS_LAST_BIAS = -1;
+
+let _odino_focus_id = null;
+
+function odino_arm() {
+	return experiment_value(ODINO_EXPERIMENT, "base");
+}
+
+function odino_track_focus(alive, dt) {
+	const engaged = alive.filter(e => e.target);
+	let best = null;
+	let best_gap = 0;
+	if (engaged.length >= ODINO_FOCUS_MIN_ALIVE) {
+		const share = engaged.map(e => remaining_hp(e) / e.max_hp);
+		engaged.forEach((e, i) => {
+			if (_odino_temps[e.id]) return;
+			const others = share.filter((_, j) => j !== i).sort((a, b) => a - b);
+			const gap = share[i] - others[Math.floor(others.length / 2)];
+			const need = e.id === _odino_focus_id ? ODINO_FOCUS_RELEASE : ODINO_FOCUS_GAP;
+			if (gap >= need && gap > best_gap) {
+				best = e;
+				best_gap = gap;
+			}
+		});
+	}
+	_odino_focus_id = best ? best.id : null;
+	if (best && _odino_wave) _odino_wave.focus_ms += dt;
+}
+
+function odino_focus_in_reach(arm) {
+	if (odino_arm() !== arm || !_odino_focus_id) return null;
+	const mob = parent.entities[_odino_focus_id];
+	return mob && !mob.dead && is_in_range(mob) ? mob : null;
+}
+
+function odino_focus_rank(arm) {
+	return mob => {
+		const focus = odino_focus_in_reach(arm);
+		return focus && focus.id === mob.id ? 1 : 0;
+	};
+}
+
+function odino_warrior_weapon() {
+	return odino_focus_in_reach("ulric") ? "single" : null;
+}
+
+function odino_ranger_weapon() {
+	const arm = odino_arm();
+	if (arm === "riva") return odino_focus_in_reach("riva") ? "single" : null;
+	if (arm === "tail") return _odino_alive > 0 && _odino_alive <= ODINO_TAIL_SINGLE_ALIVE ? "single" : null;
+	return null;
+}
+
+function odino_ranger_single_shot() {
+	return !!odino_focus_in_reach("riva");
+}
+
+function odino_tail_normals_last() {
+	return odino_arm() === "tail" && _odino_alive > 0 && _odino_alive <= ODINO_TAIL_NORMALS_LAST
+		&& Object.keys(_odino_temps).length > 0;
+}
+
+function odino_ranger_may_attack(mob) {
+	return !odino_tail_normals_last() || odino_is_temp(mob);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -238,12 +318,13 @@ function odino_wave_cascade(now, live, temps) {
 			alive_ms: w.alive_ms,
 			alive_dmg: w.alive_dmg,
 			reach: w.reach,
+			focus_ms: w.focus_ms,
 		});
 	}
 	_odino_wave_seq++;
 	_odino_wave = {
 		seq: _odino_wave_seq, at: now, live, temps, peak: 0, spawns: 0, kills: 0, temps_killed: 0, instant_respawns: 0,
-		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {}, reach: {}, pids: {},
+		first_kill: 0, last_kill: 0, pulls: [], deaths: [], alive_ms: {}, alive_dmg: {}, reach: {}, pids: {}, focus_ms: 0,
 	};
 }
 
@@ -262,17 +343,25 @@ encounter("odino", {
 	homes: ["odino"],
 	mtypes: ["odino"],
 	gear: {
-		warrior: { orb: "orb_dps" },
+		warrior: { orb: "orb_dps", weapon: odino_warrior_weapon },
+		ranger: { weapon: odino_ranger_weapon },
 		priest: { loadout: ctx => odino_luck(ctx) ? "odino_luck" : "odino_guard", orb: "orb_luck" },
 	},
 	home_settings: {
 		priest: { aggro_cap: 13 },
 	},
 	settings: {
-		warrior: { target_weights: { protects: 2, healthy_temps_last: 1, close: 0.05 } },
-		ranger: { target_weights: { healthy_temps_last: 1 } },
+		warrior: { target_weights: { protects: 2, healthy_temps_last: 1, close: 0.05, rank: 10 } },
+		ranger: { target_weights: { healthy_temps_last: 1 }, single_shot: odino_ranger_single_shot },
 		priest: { attack: false, loot_hold: odino_wave, zap_pull: true, zap_lone: true, zapper_min_mp_pct: 0.75 },
 		all: { temps_last_bias: odino_temps_last_bias },
+	},
+	allows: {
+		ranger: { attack: odino_ranger_may_attack },
+	},
+	rank: {
+		warrior: odino_focus_rank("ulric"),
+		ranger: odino_focus_rank("riva"),
 	},
 	traits: {
 		all: { temp: odino_is_temp },
