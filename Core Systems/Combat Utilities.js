@@ -148,6 +148,10 @@ function off_limits(mob) {
 	return rule.avoid.includes(mob.mtype) || !at_event_spot(rule);
 }
 
+function splash_off_limits(mob) {
+	return off_limits(mob) && !(mob.target && event_rule_here().avoid.includes(mob.mtype));
+}
+
 function kite_ring(mob) {
 	const event = event_entry_of(mob.mtype);
 	return event && event.kite ? event.kite : null;
@@ -158,7 +162,15 @@ function takes_one_damage(mob) {
 }
 
 function must_not_touch(mob) {
-	if (off_limits(mob) || rime_shell_held(mob) || encounter_trait("never_touch", mob)) return true;
+	return off_limits(mob) || touch_forbidden(mob);
+}
+
+function must_not_splash(mob) {
+	return splash_off_limits(mob) || touch_forbidden(mob);
+}
+
+function touch_forbidden(mob) {
+	if (rime_shell_held(mob) || encounter_trait("never_touch", mob)) return true;
 	if (mob.target) return false;
 	if (kite_ring(mob)) return character.name !== BOSS_KITER;
 	return hit_too_big(mob, character);
@@ -178,7 +190,7 @@ function splash_would_touch(mob, explosion) {
 	for (const id in parent.entities) {
 		const e = parent.entities[id];
 		if (e.type !== "monster" || e.dead || e.id === mob.id || distance(e, mob) > radius) continue;
-		if (must_not_touch(e)) return true;
+		if (must_not_splash(e)) return true;
 		if (e.target) continue;
 		loose_dps += monster_dps_on(e, character);
 		if (counts(e)) loose++;

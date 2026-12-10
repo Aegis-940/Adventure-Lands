@@ -43,7 +43,7 @@ function stomp_wanted(tank, shell) {
 	if (shell) return true;
 	if (rime_shell_pending_within(G.skills.stomp.range)) return false;
 	if (!tank || tank.rip) return false;
-	if (blocker_within(G.skills.stomp.range, must_not_touch)) return false;
+	if (blocker_within(G.skills.stomp.range, must_not_splash)) return false;
 	if (tank.hp >= tank.max_hp * STOMP_TANK_HP_PCT) return false;
 
 	for (const id in parent.entities) {
@@ -155,7 +155,7 @@ function can_cleave() {
 	if (!tank) return false;
 
 	const blocked = blocker_within(G.skills.cleave.range, e =>
-		!encounter_allows("cleave", e) || boss_blocks_cleave(e) || must_not_touch(e)
+		!encounter_allows("cleave", e) || boss_blocks_cleave(e) || must_not_splash(e)
 	);
 	if (blocked) return false;
 
