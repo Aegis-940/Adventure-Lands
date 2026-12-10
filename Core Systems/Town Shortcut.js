@@ -31,27 +31,6 @@ function plot_route(head) {
 	return route;
 }
 
-function best_join(route, origin) {
-	let best = null;
-	let along = 0;
-	for (let i = 1; i < route.length; i++) {
-		const a = route[i - 1];
-		const b = route[i];
-		const len = Math.hypot(b.x - a.x, b.y - a.y);
-		const n = Math.max(1, Math.ceil(len / TOWN_SAMPLE_PX));
-		for (let s = 1; s <= n; s++) {
-			const x = a.x + (b.x - a.x) * s / n;
-			const y = a.y + (b.y - a.y) * s / n;
-			const gain = along + len * s / n - Math.hypot(x - origin.x, y - origin.y);
-			if (best && gain <= best.gain) continue;
-			if (!can_move({ map: character.map, x: origin.x, y: origin.y, going_x: x, going_y: y, base: character.base })) continue;
-			best = { x, y, gain, next: b.idx };
-		}
-		along += len;
-	}
-	return best;
-}
-
 const SPAWN_GRID = 20;
 const SPAWN_STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
 const _spawn_walk = {};
@@ -277,10 +256,9 @@ function town_landed() {
 	_town.logged = null;
 	town_note("landed", ch);
 	if (!smart.moving || !smart.found) return;
-	const route = plot_route([{ x: character.going_x, y: character.going_y, idx: -1 }]);
-	const join = best_join(route, { x: character.real_x, y: character.real_y });
-	if (join) {
-		smart.plot = [{ map: character.map, x: join.x, y: join.y }].concat(smart.plot.slice(join.next));
+	const plot = nav_world_plot(smart, smart.use_town);
+	if (plot) {
+		smart.plot = plot;
 		return;
 	}
 	smart.plot = [];

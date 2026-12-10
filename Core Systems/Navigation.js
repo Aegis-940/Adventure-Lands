@@ -303,3 +303,128 @@ function nav_next_point(map, from, to) {
 	}
 	return { point: points[1], length: path.length };
 }
+
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// WORLD ROUTES — the fastest way between two places on any maps: walks between doors, the transporter, and the town teleport
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+const ROUTE_DOOR_SECONDS = 1;
+const ROUTE_TOWN_MIN_GAIN_MS = 3000;
+const ROUTE_SKIP_DOOR_TAGS = ["complicated", "key", "protected"];
+
+let _route_lengths = {};
+
+function route_map_usable(map) {
+	const def = G.maps[map];
+	return !!def && !def.ignore && !def.irregular && !!G.geometry[map];
+}
+
+function route_walk_length(map, a, b, cached) {
+	const key = cached ? `${map}|${a.x},${a.y}|${b.x},${b.y}` : null;
+	if (key && _route_lengths[key] !== undefined) return _route_lengths[key];
+	const path = nav_path(map, a, b);
+	const length = path ? path.length : Infinity;
+	if (key) _route_lengths[key] = length;
+	return length;
+}
+
+function route_exits(map, target_map, town) {
+	const def = G.maps[map];
+	const out = [];
+	for (const door of def.doors || []) {
+		if (door.slice(7).some(tag => ROUTE_SKIP_DOOR_TAGS.includes(tag))) continue;
+		if (door[4] === "bank" && target_map !== "bank" && !def.mount) continue;
+		if (!route_map_usable(door[4])) continue;
+		const at = def.spawns[door[6]];
+		const land = G.maps[door[4]].spawns[door[5] || 0];
+		out.push({ kind: "door", at: { x: at[0], y: at[1] }, to: door[4], s: door[5] || 0, land: { x: land[0], y: land[1] }, seconds: ROUTE_DOOR_SECONDS });
+	}
+	for (const npc of def.npcs || []) {
+		if (npc.id !== "transporter" || !npc.position) continue;
+		for (const place in G.npcs.transporter.places) {
+			if (place === map || !route_map_usable(place)) continue;
+			const s = G.npcs.transporter.places[place];
+			const land = G.maps[place].spawns[s];
+			out.push({ kind: "transport", at: { x: npc.position[0], y: npc.position[1] }, to: place, s, land: { x: land[0], y: land[1] }, seconds: ROUTE_DOOR_SECONDS });
+		}
+	}
+	if (town && !def.instance) {
+		const spawn = def.spawns[0];
+		out.push({ kind: "town", at: null, to: map, s: 0, land: { x: spawn[0], y: spawn[1] }, seconds: town });
+	}
+	return out;
+}
+
+function nav_route(from, to, opts = {}) {
+	if (!route_map_usable(from.map) || !route_map_usable(to.map)) return null;
+	const speed = opts.speed || character.speed || 50;
+	const town = opts.town ? (G.conditions.town.duration + min_ping() + ROUTE_TOWN_MIN_GAIN_MS) / 1000 : 0;
+	const best = new Map();
+	const open = [];
+	const push = (node) => {
+		const key = `${node.final ? "end" : node.map}:${Math.round(node.x)},${Math.round(node.y)}`;
+		if (best.has(key) && best.get(key).seconds <= node.seconds) return;
+		best.set(key, node);
+		open.push(node);
+	};
+	push({ map: from.map, x: from.x, y: from.y, seconds: 0, prev: null, legs: [], start: true });
+	let done = null;
+	while (open.length) {
+		let k = 0;
+		for (let i = 1; i < open.length; i++) if (open[i].seconds < open[k].seconds) k = i;
+		const node = open[k];
+		open.splice(k, 1);
+		if (done && node.seconds >= done.seconds) break;
+		if (node.final) {
+			done = node;
+			break;
+		}
+		const here = { x: node.x, y: node.y };
+		if (node.map === to.map) {
+			const length = route_walk_length(node.map, here, to, false);
+			if (length < Infinity) {
+				push({ map: to.map, x: to.x, y: to.y, seconds: node.seconds + length / speed, prev: node, legs: [{ type: "walk", map: to.map, x: to.x, y: to.y }], final: true });
+			}
+		}
+		for (const exit of route_exits(node.map, to.map, town)) {
+			let walk = 0;
+			const legs = [];
+			if (exit.at) {
+				walk = route_walk_length(node.map, here, exit.at, !node.start);
+				if (walk === Infinity) continue;
+				legs.push({ type: "walk", map: node.map, x: exit.at.x, y: exit.at.y, exit: exit.kind });
+			}
+			legs.push({ type: exit.kind, map: node.map, to: exit.to, s: exit.s, at: exit.at, land: exit.land });
+			push({ map: exit.to, x: exit.land.x, y: exit.land.y, seconds: node.seconds + walk / speed + exit.seconds, prev: node, legs });
+		}
+	}
+	if (!done) return null;
+	const legs = [];
+	for (let n = done; n; n = n.prev) legs.unshift(...n.legs);
+	return { legs, seconds: done.seconds };
+}
+
+function nav_world_plot(to, town) {
+	const from = { map: character.map, x: character.real_x, y: character.real_y };
+	const route = nav_route(from, to, { town });
+	if (!route) return null;
+	const plot = [];
+	let at = { x: from.x, y: from.y };
+	for (const leg of route.legs) {
+		if (leg.type === "walk") {
+			const path = nav_path(leg.map, at, leg);
+			if (!path) return null;
+			let last = at;
+			for (const p of path.points.slice(1)) {
+				if (Math.hypot(p.x - last.x, p.y - last.y) < 1) continue;
+				plot.push({ map: leg.map, x: p.x, y: p.y });
+				last = p;
+			}
+			at = { x: leg.x, y: leg.y };
+			continue;
+		}
+		plot.push(leg.type === "town" ? { town: true, map: leg.map } : { transport: true, map: leg.to, s: leg.s });
+		at = leg.land;
+	}
+	return plot;
+}

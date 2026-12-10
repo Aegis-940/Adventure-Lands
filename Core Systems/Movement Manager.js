@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// MOVEMENT MANAGER — smarter_move(), walk() and the small movement helpers, the town cast, and the route resplice
+// MOVEMENT MANAGER — smarter_move(), walk() and the small movement helpers, the town cast, and the route replan
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -107,10 +107,11 @@ function smarter_move(destination, on_done, options = {}) {
 	smart.plot = [];
 	smart.flags = {};
 	smart.searching = smart.found = false;
-	if (options.plot) {
-		smart.plot = options.plot;
+	const plot = options.plot || nav_world_plot(smart, town_allowed);
+	if (plot) {
+		smart.plot = plot;
 		smart.searching = smart.found = true;
-	}
+	} else errlog_count("route fell back to the game's search");
 	smart.on_done = done => {
 		if (!done && !smart.moving) complete(false, MOVE_NO_PATH);
 	};
@@ -151,31 +152,24 @@ function smarter_move(destination, on_done, options = {}) {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ROUTE RESPLICE — when the next node is out of reach, continue from the first later node in sight instead of searching again
+// ROUTE REPLAN — when the next node is out of reach or on another map, plan again from here instead of searching again
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-const ROUTE_RESPLICE_LOOKAHEAD = 12;
-
-function route_resplice() {
-	if (!smart.moving || !smart.found || character.moving || !smart.plot.length) return;
+function route_replan() {
+	if (!smart.moving || !smart.found || character.moving || is_transporting(character)) return;
 	const first = smart.plot[0];
-	if (first.map !== character.map || first.transport || first.town) return;
-	if (can_move_to(first.x, first.y)) return;
-	const limit = Math.min(smart.plot.length, ROUTE_RESPLICE_LOOKAHEAD);
-	for (let i = 1; i < limit; i++) {
-		const node = smart.plot[i];
-		if (node.map !== character.map || node.transport || node.town) return;
-		if (!can_move_to(node.x, node.y)) continue;
-		errlog_count("route respliced");
-		smart.plot.splice(0, i);
-		return;
-	}
+	if (!first || first.transport || first.town) return;
+	if (first.map === character.map && can_move_to(first.x, first.y)) return;
+	const plot = nav_world_plot(smart, smart.use_town);
+	if (!plot) return;
+	errlog_count("route replanned");
+	smart.plot = plot;
 }
 
 const native_smart_move_logic = smart_move_logic;
 
 function routed_smart_move_logic() {
-	route_resplice();
+	route_replan();
 	native_smart_move_logic();
 }
 

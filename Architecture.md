@@ -48,7 +48,7 @@ Kernel/                               stage 1: boot, scheduler, events, storage
 Core Systems/                         shared by all four characters
     Global Config.js                  stage 2: party constants, LOCATIONS, shared CONFIG defaults, every
                                       cross-character var with a neutral default, no-op stubs
-    Movement Manager.js               smarter_move(), walk(), town_teleport(), the route resplice
+    Movement Manager.js               smarter_move() (the plot from nav_route()), walk(), town_teleport(), the route replan
     Travel Arbiter.js                 the one owner of long-range movement
     Town Shortcut.js                  town teleport while walking; followers copy or join the leader's
     Stuck Escape.js                   last-resort town out of a pocket
