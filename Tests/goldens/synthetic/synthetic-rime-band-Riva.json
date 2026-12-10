@@ -10,8 +10,8 @@
   "shot": "piercingshot",
   "heal_target": null,
   "goal": {
-   "label": "follow-close",
-   "local": "step",
+   "label": "follow",
+   "local": "pursue",
    "hold": false,
    "passive": false
   },
@@ -102,8 +102,8 @@
     {
      "event": "move",
      "payload": [
-      5,
-      -1680
+      16,
+      -1684
      ]
     }
    ]

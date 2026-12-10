@@ -2,23 +2,6 @@
 // MOVEMENT GOAL — the one priority list for the three combat characters, and the local steps that place them
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-function approach(pos, o) {
-	const map = pos.map || character.map;
-	const travel = { label: o.label, map, x: pos.x, y: pos.y, radius: o.radius || o.arrive, chasing: o.chasing, disengage: o.disengage };
-	if (map !== character.map) return travel;
-
-	const d = Math.hypot(character.x - pos.x, character.y - pos.y);
-	if (d <= o.arrive && !o.aim) return o.arrived;
-
-	let step = standoff_point(o.aim || pos, o.ring);
-	if (o.aim && !can_move_to(step.x, step.y)) step = standoff_point(pos, o.ring);
-	if (can_move_to(step.x, step.y)) {
-		return { local: "step", label: o.label + "-close", step, chasing: o.chasing, disengage: o.disengage };
-	}
-	if (d <= o.arrive) return o.arrived;
-	return travel;
-}
-
 const LOCAL_MOVE_SLOP = 15;
 
 function local_step(goal) {
@@ -32,7 +15,7 @@ function local_wait() {
 }
 
 function movement_goal() {
-	record_leader_trail();
+	record_leader_seen();
 
 	const dreams = dreams_goal();
 	if (dreams) return dreams;
@@ -89,7 +72,7 @@ function movement_actions(goal) {
 
 const LOCAL_STEPS = {
 	step: goal => local_step(goal),
-	trail: goal => trail_step(goal),
+	pursue: goal => pursue_step(goal),
 	passage: goal => passage_step(goal),
 	wait: () => local_wait(),
 	kite: goal => kite_step(goal.event),

@@ -54,7 +54,8 @@ Core Systems/                         shared by all four characters
     Stuck Escape.js                   last-resort town out of a pocket
     Movement Goal.js                  movement_goal() (where to go) and movement_local() (where to stand)
     Movement Positioning.js           orbit scoring around a centre
-    Party Cohesion.js                 follow goal, breadcrumb trail, cohesion holds
+    Navigation.js                     our own pathfinder: walk grid, A*, straightening
+    Party Cohesion.js                 follow goal, cohesion holds
     World Events.js                   live bosses and seasonal events, the walk to them
     Combat Utilities.js               entity and boss predicates, the combat pause, lethal monsters
     Combat Formulas.js                the server's damage and heal arithmetic
@@ -130,7 +131,7 @@ Every loop is an `every(name, { ms, kind }, fn)` from the scheduler. The body re
 2. The role's `update_cache()`, then `panic_check()` unless the role skips it.
 3. Paused: drop the goal and release the travel arbiter.
 4. The role's `pre_move()` (Riva's licence).
-5. `movement_goal()`: where to go (dreams, events and bosses, cohesion, follow, encounters, home). It decides and sends nothing; it first records the leader's trail, the one thing it senses. A home's encounter can switch events and cohesion off (`home_settings`: the phoenix hunt does both), which leaves its own `goal` in charge. `set_goal()` keeps it as `current_goal()` and writes the 🧭 line.
+5. `movement_goal()`: where to go (dreams, events and bosses, cohesion, follow, encounters, home). It decides and sends nothing; it first records where the leader was last seen, the one thing it senses. A home's encounter can switch events and cohesion off (`home_settings`: the phoenix hunt does both), which leaves its own `goal` in charge. `set_goal()` keeps it as `current_goal()` and writes the 🧭 line.
 6. `movement_actions(goal)`: what the goal asks to be sent (an event's `join`, a trick-or-treat knock, the convoy pace, the disengage scare), then `stuck_escape_check()`, the channel walk and `town_shortcut_check()`, all reading this tick's goal.
 7. A scripted dungeon walk owns movement this tick if one is running.
 8. `travel_arbiter(goal)` owns long-range movement. When it doesn't take the goal, the tick loots or calls `movement_local(goal)` for where to stand.

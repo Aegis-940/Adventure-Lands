@@ -8,10 +8,6 @@ const COHESION_FOLLOWERS = ["Ulric", "Riva"];
 const COHESION_DANGER_HP = 0.5;
 const XP_LAG_LEVELS = 0.05;
 const XP_LAG_CLEAR = 0.02;
-const FOLLOW_RING = 0.8;
-const TRAIL_CORNER = 20;
-const TRAIL_MAX = 60;
-const TRAIL_JUMP = 120;
 
 let _xp_lagging = false;
 
@@ -154,9 +150,8 @@ function follow_trace() {
 	if (!pos) return "";
 	const told = read_state_cache(MOVEMENT_LEADER);
 	const d = pos.map === character.map ? Math.round(Math.hypot(character.x - pos.x, character.y - pos.y)) : pos.map;
-	const crumbs = _trail.map === character.map ? `${_trail.crumbs.length - _trail.next}/${_trail.crumbs.length}` : "x";
 	const route = smart.moving ? (smart.found ? "go" : "search") : "-";
-	return `d=${d} live=${get_player(MOVEMENT_LEADER) ? 1 : 0} form=${pos.formation ? 1 : 0} lead_mv=${pos.going ? 1 : 0} me_mv=${character.moving ? 1 : 0} route=${route} crumbs=${crumbs} age=${told ? Date.now() - told.last_seen : "-"}`;
+	return `d=${d} live=${get_player(MOVEMENT_LEADER) ? 1 : 0} form=${pos.formation ? 1 : 0} lead_mv=${pos.going ? 1 : 0} me_mv=${character.moving ? 1 : 0} route=${route} age=${told ? Date.now() - told.last_seen : "-"}`;
 }
 
 const COHESION_DESYNC_MS = 5000;
@@ -210,46 +205,11 @@ function follower_holds_back(event) {
 	return !c || c.goal !== event.label;
 }
 
-let _trail = { map: null, crumbs: [], seen: null, leg: null, next: 0 };
+let _leader_seen = { map: null, x: 0, y: 0 };
 
-function record_leader_trail() {
+function record_leader_seen() {
 	const live = get_player(MOVEMENT_LEADER);
-	if (!live) return;
-	const here = { x: live.x, y: live.y };
-	if (_trail.map !== character.map || !_trail.seen || Math.hypot(here.x - _trail.seen.x, here.y - _trail.seen.y) > TRAIL_JUMP) {
-		_trail = { map: character.map, crumbs: [], seen: here, leg: null, next: 0 };
-	}
-	_trail.seen = here;
-	const leg = live.moving ? { x: live.going_x, y: live.going_y } : here;
-	if (_trail.leg && Math.hypot(leg.x - _trail.leg.x, leg.y - _trail.leg.y) < 1) return;
-	const turned_at_end = _trail.leg && Math.hypot(here.x - _trail.leg.x, here.y - _trail.leg.y) < TRAIL_CORNER;
-	_trail.crumbs.push(turned_at_end ? _trail.leg : here);
-	_trail.leg = leg;
-	if (_trail.crumbs.length > TRAIL_MAX) {
-		_trail.crumbs.shift();
-		_trail.next = Math.max(0, _trail.next - 1);
-	}
-}
-
-function trail_seen_her() {
-	if (_trail.map === character.map) _trail.next = _trail.crumbs.length;
-}
-
-function trail_point() {
-	if (_trail.map !== character.map) return null;
-	const live = get_player(MOVEMENT_LEADER);
-	const points = _trail.crumbs.slice(_trail.next);
-	const last = live ? { x: live.x, y: live.y, live: true } : _trail.seen;
-	if (last) points.push(last);
-	for (let i = points.length - 1; i >= 0; i--) {
-		const p = points[i];
-		if (!can_move_to(p.x, p.y)) continue;
-		if (Math.hypot(character.x - p.x, character.y - p.y) > LOCAL_MOVE_SLOP) return p;
-		if (p.live) return p;
-		_trail.next = Math.min(_trail.crumbs.length, _trail.next + i + 1);
-		return null;
-	}
-	return null;
+	if (live) _leader_seen = { map: character.map, x: live.x, y: live.y };
 }
 
 const PASSAGE_RETRY_MS = 1000;
@@ -257,8 +217,8 @@ const TRANSPORTER_REACH = 75;
 let _passage_sent_at = 0;
 
 function leader_passage(pos) {
-	if (_trail.map !== character.map || !_trail.seen) return null;
-	const seen = _trail.seen;
+	if (_leader_seen.map !== character.map) return null;
+	const seen = _leader_seen;
 	for (const door of G.maps[character.map].doors) {
 		if (door[4] !== pos.map) continue;
 		if (is_door_close(character.map, door, seen.x, seen.y)) return { to: door[4], s: door[5] || 0, door };
@@ -294,61 +254,45 @@ function passage_step(goal) {
 	transport(goal.passage.to, goal.passage.s).catch(() => { });
 }
 
-function trail_step(goal) {
-	step_to(goal.point, LOCAL_MOVE_SLOP);
-}
+const PURSUE_SLOP = 2;
 
-function follow_journey_on() {
-	return travel_is_active() && current_goal_label() === "follow";
+function pursue_step(goal) {
+	step_to(goal.point, PURSUE_SLOP);
 }
 
 function follow_goal() {
 	const pos = leader_position();
 	if (!pos || pos.rip) return null;
 
-	const d = pos.map === character.map
-		? Math.hypot(character.x - pos.x, character.y - pos.y)
-		: Infinity;
+	const same_map = pos.map === character.map;
+	const d = same_map ? Math.hypot(character.x - pos.x, character.y - pos.y) : Infinity;
 	const closing = cohesion_closing(d);
 	const pace = follow_pace(pos, d);
+	const disengage = pos.disengaging;
 
-	if (pos.town && pos.map === character.map && town_near_spawn()) {
-		return { local: "keep", label: "await-town", passive: true, disengage: pos.disengaging };
+	if (pos.town && same_map && town_near_spawn()) {
+		return { local: "keep", label: "await-town", passive: true, disengage };
 	}
 
-	if (pos.map !== character.map) {
+	if (!same_map) {
 		const passage = leader_passage(pos);
 		if (passage) {
-			if (passage_usable(passage)) {
-				return { local: "passage", label: "follow-door", passage, chasing: true, disengage: pos.disengaging };
-			}
+			if (passage_usable(passage)) return { local: "passage", label: "follow-door", passage, chasing: true, disengage };
 			const at = passage_point(passage);
-			if (can_move_to(at.x, at.y)) {
-				return { local: "step", label: "follow-door", step: at, chasing: true, disengage: pos.disengaging };
-			}
+			const next = nav_next_point(character.map, { x: character.real_x, y: character.real_y }, at);
+			if (next) return { local: "pursue", label: "follow-door", point: next.point, chasing: true, disengage };
 		}
 	}
 
 	const fd = CONFIG.movement.follow_distance;
 	const arrive = pos.formation ? fd : (closing ? cohesion_regroup() : cohesion_range());
-	if (follow_journey_on() && d > cohesion_regroup()) {
-		return { label: "follow", map: pos.map, x: pos.x, y: pos.y, radius: Math.min(fd + 30, arrive), chasing: true, disengage: pos.disengaging };
+	const walking_with_her = pos.formation && pos.going;
+	if (same_map && d <= arrive && !walking_with_her) return { local: pos.formation ? "keep" : "farm", label: "with-leader", pace, disengage };
+
+	if (same_map) {
+		const target = walking_with_her ? pos.going : { x: pos.x, y: pos.y };
+		const next = nav_next_point(character.map, { x: character.real_x, y: character.real_y }, target);
+		if (next) return { local: "pursue", label: "follow", point: next.point, pace, chasing: true, disengage };
 	}
-	const near = approach(pos, {
-		label: "follow",
-		arrive,
-		radius: Math.min(fd + 30, arrive),
-		ring: fd * FOLLOW_RING,
-		aim: pos.formation ? pos.going : null,
-		chasing: true,
-		disengage: pos.disengaging,
-		arrived: { local: pos.formation ? "keep" : "farm", label: "with-leader", pace, disengage: pos.disengaging },
-	});
-	if (near.local) {
-		trail_seen_her();
-		near.pace = pace;
-		return near;
-	}
-	const point = pos.map === character.map && trail_point();
-	return point ? { local: "trail", label: "follow-trail", point, pace, chasing: true, disengage: pos.disengaging } : near;
+	return { label: "follow-journey", map: pos.map, x: pos.x, y: pos.y, radius: Math.min(fd + 30, arrive), chasing: true, disengage };
 }

@@ -26,6 +26,7 @@
 
 	const scripts = [
 		"Core Systems/Error Log.js",
+		"Core Systems/Navigation.js",
 		"Core Systems/Movement Manager.js",
 		"Core Systems/Travel Arbiter.js",
 		"Core Systems/Town Shortcut.js",

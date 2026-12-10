@@ -1,0 +1,305 @@
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// NAVIGATION — our own walk grid over the game's wall lines: paths on one map, and the furthest point of one in a straight line
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+const NAV_STEP = 8;
+const NAV_BASE = { h: 8, v: 7, vn: 2 };
+const NAV_MARGIN = 1;
+const NAV_SNAP_CELLS = 3;
+const NAV_SNAP_FAR_CELLS = 8;
+const NAV_SNAP_KEEP = 4;
+const NAV_LOS_SAMPLE = 2;
+const NAV_ON_LINE = 0.01;
+
+let _nav_grids = {};
+let _nav_search = null;
+
+function nav_can_walk(map, x, y, tx, ty) {
+	return can_move({ map, x, y, going_x: tx, going_y: ty, base: NAV_BASE });
+}
+
+function nav_grid(map) {
+	if (_nav_grids[map]) return _nav_grids[map];
+	const geo = G.geometry[map];
+	const x0 = Math.floor(geo.min_x / NAV_STEP) * NAV_STEP;
+	const y0 = Math.floor(geo.min_y / NAV_STEP) * NAV_STEP;
+	const w = Math.ceil((geo.max_x - x0) / NAV_STEP) + 1;
+	const h = Math.ceil((geo.max_y - y0) / NAV_STEP) + 1;
+	const blocked = new Uint8Array(w * h);
+	const mark = (px_lo, px_hi, py_lo, py_hi) => {
+		const ix_lo = Math.max(0, Math.ceil((px_lo - x0) / NAV_STEP));
+		const ix_hi = Math.min(w - 1, Math.floor((px_hi - x0) / NAV_STEP));
+		const iy_lo = Math.max(0, Math.ceil((py_lo - y0) / NAV_STEP));
+		const iy_hi = Math.min(h - 1, Math.floor((py_hi - y0) / NAV_STEP));
+		for (let iy = iy_lo; iy <= iy_hi; iy++) blocked.fill(1, iy * w + ix_lo, iy * w + ix_hi + 1);
+	};
+	const m = NAV_MARGIN;
+	for (const [x, ya, yb] of geo.x_lines || []) mark(x - NAV_BASE.h - m, x + NAV_BASE.h + m, ya - NAV_BASE.vn - m, yb + NAV_BASE.v + m);
+	for (const [y, xa, xb] of geo.y_lines || []) mark(xa - NAV_BASE.h - m, xb + NAV_BASE.h + m, y - NAV_BASE.vn - m, y + NAV_BASE.v + m);
+	_nav_grids[map] = { map, x0, y0, w, h, blocked };
+	return _nav_grids[map];
+}
+
+function nav_free(grid, ix, iy) {
+	return ix >= 0 && iy >= 0 && ix < grid.w && iy < grid.h && !grid.blocked[iy * grid.w + ix];
+}
+
+function nav_cell_point(grid, i) {
+	return { x: grid.x0 + (i % grid.w) * NAV_STEP, y: grid.y0 + Math.floor(i / grid.w) * NAV_STEP };
+}
+
+function nav_snaps(grid, p) {
+	const near = nav_snaps_within(grid, p, NAV_SNAP_CELLS);
+	return near.length ? near : nav_snaps_within(grid, p, NAV_SNAP_FAR_CELLS);
+}
+
+function nav_snaps_within(grid, p, reach) {
+	const cx = Math.round((p.x - grid.x0) / NAV_STEP);
+	const cy = Math.round((p.y - grid.y0) / NAV_STEP);
+	const near = [];
+	for (let dy = -reach; dy <= reach; dy++) {
+		for (let dx = -reach; dx <= reach; dx++) {
+			const ix = cx + dx;
+			const iy = cy + dy;
+			if (!nav_free(grid, ix, iy)) continue;
+			const i = iy * grid.w + ix;
+			const q = nav_cell_point(grid, i);
+			near.push({ i, q, cost: Math.hypot(q.x - p.x, q.y - p.y) });
+		}
+	}
+	near.sort((a, b) => a.cost - b.cost);
+	const out = [];
+	for (const c of near) {
+		if (!nav_can_walk(grid.map, p.x, p.y, c.q.x, c.q.y)) continue;
+		out.push({ i: c.i, cost: c.cost });
+		if (out.length >= NAV_SNAP_KEEP) break;
+	}
+	return out;
+}
+
+function nav_search_state(n) {
+	if (!_nav_search || _nav_search.g.length < n) {
+		_nav_search = {
+			g: new Float64Array(n), came: new Int32Array(n), stamp: new Uint32Array(n), closed: new Uint32Array(n), gen: 0,
+			heap_f: new Float64Array(1024), heap_i: new Int32Array(1024), size: 0,
+		};
+	}
+	const s = _nav_search;
+	s.gen++;
+	if (s.gen === 0xffffffff) {
+		s.stamp.fill(0);
+		s.closed.fill(0);
+		s.gen = 1;
+	}
+	s.size = 0;
+	return s;
+}
+
+function nav_heap_push(s, f, i) {
+	if (s.size === s.heap_f.length) {
+		const hf = new Float64Array(s.size * 2);
+		const hi = new Int32Array(s.size * 2);
+		hf.set(s.heap_f);
+		hi.set(s.heap_i);
+		s.heap_f = hf;
+		s.heap_i = hi;
+	}
+	const hf = s.heap_f;
+	const hi = s.heap_i;
+	let k = s.size++;
+	while (k > 0) {
+		const up = (k - 1) >> 1;
+		if (hf[up] <= f) break;
+		hf[k] = hf[up];
+		hi[k] = hi[up];
+		k = up;
+	}
+	hf[k] = f;
+	hi[k] = i;
+}
+
+function nav_heap_pop(s) {
+	const hf = s.heap_f;
+	const hi = s.heap_i;
+	const top = hi[0];
+	s.heap_top_f = hf[0];
+	const n = --s.size;
+	const lf = hf[n];
+	const li = hi[n];
+	let k = 0;
+	for (;;) {
+		const l = 2 * k + 1;
+		if (l >= n) break;
+		const r = l + 1;
+		const c = r < n && hf[r] < hf[l] ? r : l;
+		if (hf[c] >= lf) break;
+		hf[k] = hf[c];
+		hi[k] = hi[c];
+		k = c;
+	}
+	hf[k] = lf;
+	hi[k] = li;
+	return top;
+}
+
+function nav_grid_path(grid, from, to) {
+	const goal_tail = new Map();
+	for (const st of nav_snaps(grid, to)) goal_tail.set(st.i, st.cost);
+	if (!goal_tail.size) return null;
+	const starts = nav_snaps(grid, from);
+	if (!starts.length) return null;
+
+	const w = grid.w;
+	const h = grid.h;
+	const blocked = grid.blocked;
+	const step = NAV_STEP;
+	const diag = Math.SQRT2 * step;
+	const bend = (Math.SQRT2 - 1) * step;
+	const gx = (to.x - grid.x0) / step;
+	const gy = (to.y - grid.y0) / step;
+	const s = nav_search_state(w * h);
+	const gen = s.gen;
+	const g_of = s.g;
+	const came = s.came;
+	const stamp = s.stamp;
+	const closed = s.closed;
+	const guess = (ix, iy) => {
+		const dx = ix > gx ? ix - gx : gx - ix;
+		const dy = iy > gy ? iy - gy : gy - iy;
+		return dx > dy ? dx * step + dy * bend : dy * step + dx * bend;
+	};
+	for (const st of starts) {
+		if (stamp[st.i] === gen && g_of[st.i] <= st.cost) continue;
+		stamp[st.i] = gen;
+		g_of[st.i] = st.cost;
+		came[st.i] = -1;
+		nav_heap_push(s, st.cost + guess(st.i % w, (st.i / w) | 0), st.i);
+	}
+
+	let reached = -1;
+	let reached_cost = Infinity;
+	let expansions = 0;
+	while (s.size) {
+		const i = nav_heap_pop(s);
+		if (s.heap_top_f >= reached_cost) break;
+		if (closed[i] === gen) continue;
+		closed[i] = gen;
+		expansions++;
+		const gi = g_of[i];
+		const tail = goal_tail.get(i);
+		if (tail !== undefined && gi + tail < reached_cost) {
+			reached = i;
+			reached_cost = gi + tail;
+		}
+		const ix = i % w;
+		const iy = (i - ix) / w;
+		const e = ix + 1 < w && !blocked[i + 1];
+		const west = ix > 0 && !blocked[i - 1];
+		const south = iy + 1 < h && !blocked[i + w];
+		const north = iy > 0 && !blocked[i - w];
+		for (let d = 0; d < 8; d++) {
+			let ni;
+			let cost;
+			let nx = ix;
+			let ny = iy;
+			switch (d) {
+				case 0: if (!e) continue; ni = i + 1; nx++; cost = step; break;
+				case 1: if (!west) continue; ni = i - 1; nx--; cost = step; break;
+				case 2: if (!south) continue; ni = i + w; ny++; cost = step; break;
+				case 3: if (!north) continue; ni = i - w; ny--; cost = step; break;
+				case 4: if (!e || !south || blocked[i + w + 1]) continue; ni = i + w + 1; nx++; ny++; cost = diag; break;
+				case 5: if (!e || !north || blocked[i - w + 1]) continue; ni = i - w + 1; nx++; ny--; cost = diag; break;
+				case 6: if (!west || !south || blocked[i + w - 1]) continue; ni = i + w - 1; nx--; ny++; cost = diag; break;
+				default: if (!west || !north || blocked[i - w - 1]) continue; ni = i - w - 1; nx--; ny--; cost = diag; break;
+			}
+			const g = gi + cost;
+			if (stamp[ni] === gen && g_of[ni] <= g) continue;
+			stamp[ni] = gen;
+			g_of[ni] = g;
+			came[ni] = i;
+			nav_heap_push(s, g + guess(nx, ny), ni);
+		}
+	}
+	if (reached < 0) return null;
+
+	const cells = [];
+	for (let i = reached; i >= 0; i = came[i]) cells.push(nav_cell_point(grid, i));
+	cells.reverse();
+	return { cells, expansions };
+}
+
+function nav_corners(points) {
+	const out = [points[0]];
+	for (let i = 1; i < points.length - 1; i++) {
+		const a = out[out.length - 1];
+		const b = points[i];
+		const c = points[i + 1];
+		if ((b.x - a.x) * (c.y - b.y) !== (b.y - a.y) * (c.x - b.x)) out.push(b);
+	}
+	out.push(points[points.length - 1]);
+	return out;
+}
+
+function nav_grid_sees(grid, a, b) {
+	const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / NAV_LOS_SAMPLE);
+	const w = grid.w;
+	const blocked = grid.blocked;
+	for (let k = 0; k <= n; k++) {
+		const t = n ? k / n : 0;
+		const fx = (a.x + (b.x - a.x) * t - grid.x0) / NAV_STEP;
+		const fy = (a.y + (b.y - a.y) * t - grid.y0) / NAV_STEP;
+		const ix = Math.floor(fx + NAV_ON_LINE);
+		const iy = Math.floor(fy + NAV_ON_LINE);
+		const ex = fx - ix > NAV_ON_LINE ? 1 : 0;
+		const ey = fy - iy > NAV_ON_LINE ? 1 : 0;
+		if (ix < 0 || iy < 0 || ix + ex >= w || iy + ey >= grid.h) return false;
+		const i = iy * w + ix;
+		if (blocked[i] || blocked[i + ex] || blocked[i + ey * w] || blocked[i + ey * w + ex]) return false;
+	}
+	return true;
+}
+
+function nav_smooth(grid, points) {
+	const out = [points[0]];
+	let i = 0;
+	while (i < points.length - 1) {
+		let j = i + 1;
+		while (j + 1 < points.length && nav_grid_sees(grid, points[i], points[j + 1])) j++;
+		out.push(points[j]);
+		i = j;
+	}
+	return out;
+}
+
+function nav_length(points) {
+	let length = 0;
+	for (let i = 1; i < points.length; i++) length += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+	return length;
+}
+
+function nav_path(map, from, to) {
+	if (nav_can_walk(map, from.x, from.y, to.x, to.y)) {
+		const points = [{ x: from.x, y: from.y }, { x: to.x, y: to.y }];
+		return { points, length: nav_length(points), expansions: 0 };
+	}
+	const grid = nav_grid(map);
+	const found = nav_grid_path(grid, from, to);
+	if (!found) return null;
+	const cells = nav_smooth(grid, nav_corners(found.cells));
+	const points = [{ x: from.x, y: from.y }].concat(cells, [{ x: to.x, y: to.y }]);
+	return { points, length: nav_length(points), expansions: found.expansions };
+}
+
+function nav_next_point(map, from, to) {
+	const path = nav_path(map, from, to);
+	if (!path) return null;
+	const points = path.points;
+	if (points.length > 2 && Math.hypot(points[1].x - from.x, points[1].y - from.y) < 1) points.splice(1, 1);
+	if (points.length === 2) return { point: points[1], length: path.length };
+	const grid = nav_grid(map);
+	const sees = nav_grid_sees(grid, from, from) ? p => nav_grid_sees(grid, from, p) : p => nav_can_walk(map, from.x, from.y, p.x, p.y);
+	for (let k = points.length - 1; k > 1; k--) {
+		if (sees(points[k])) return { point: points[k], length: path.length };
+	}
+	return { point: points[1], length: path.length };
+}

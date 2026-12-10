@@ -11,8 +11,8 @@
   "shot": "3shot",
   "heal_target": null,
   "goal": {
-   "label": "follow-close",
-   "local": "step",
+   "label": "follow-journey",
+   "local": null,
    "hold": false,
    "passive": false
   },
@@ -107,11 +107,7 @@
    "result": null,
    "sent": [
     {
-     "event": "move",
-     "payload": [
-      -840,
-      139
-     ]
+     "event": "farm_step"
     }
    ]
   }
