@@ -15,6 +15,7 @@ const TOWN_OWN_CHANGE_GRACE_MS = 500;
 const TOWN_LEAD_GONE_GRACE_MS = 1000;
 const TOWN_LEAD_SEEN_LANDED_MS = 2500;
 const TOWN_PENDING_MS = 1000;
+const TOWN_ESCAPE_TARGETS = 5;
 const TOWN_CAST_KEY = "AL_town_cast";
 const TOWN_CAST_FRESH_MS = 1500;
 
@@ -100,10 +101,16 @@ function town_near_spawn() {
 	return Math.hypot(character.real_x - s.x, character.real_y - s.y) <= TOWN_SPAWN_NEAR;
 }
 
+function town_allowed_here() {
+	return !character.rip && !G.maps[character.map].instance && !in_dungeon() && !town_near_spawn();
+}
+
 function town_shortcut_eligible() {
-	if (character.rip || G.maps[character.map].instance || in_dungeon()) return false;
-	if (town_near_spawn()) return false;
-	return monsters_targeting_me() === 0;
+	return town_allowed_here() && monsters_targeting_me() === 0;
+}
+
+function town_copy_eligible() {
+	return town_allowed_here() && monsters_targeting_me() <= TOWN_ESCAPE_TARGETS;
 }
 
 function town_note(event, ch) {
@@ -187,7 +194,7 @@ function leader_waiting_at_spawn() {
 }
 
 function town_copy_leader() {
-	if (!follow_has_leader() || !town_shortcut_eligible()) return false;
+	if (!follow_has_leader() || !town_copy_eligible()) return false;
 	const lead = get_player(MOVEMENT_LEADER);
 	const cast = leader_cast_fresh();
 	const mode = (lead && lead.c.town) || cast ? "copy" : leader_waiting_at_spawn() ? "join" : null;

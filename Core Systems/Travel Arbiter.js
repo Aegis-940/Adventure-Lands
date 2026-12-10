@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// TRAVEL ARBITER — the single owner of long-range movement for this character: journeys, failures, escalation to town, parked routes
+// TRAVEL ARBITER — the single owner of long-range movement for this character: journeys, failures, escalation to town
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const TRAVEL_REISSUE_MS = 3000;
@@ -19,7 +19,6 @@ let _travel = {
 	label: null, active: false, at: 0, interrupt: null, anchor: null, anchor_at: 0, search_since: 0,
 	failures: 0, fail_from: null, town: false, released: false,
 };
-let _parked = null;
 
 function travel_is_active() {
 	return _travel.active;
@@ -68,36 +67,11 @@ function travel_ours() {
 	return !!(smart.moving && _travel.interrupt && smart._interrupt === _travel.interrupt);
 }
 
-function travel_park() {
-	if (!travel_ours() || !smart.found) return;
-	const plot = character.moving
-		? [{ map: character.map, x: character.going_x, y: character.going_y }].concat(smart.plot)
-		: smart.plot.slice();
-	_parked = { label: _travel.label, map: smart.map, x: smart.x, y: smart.y, plot };
-	if (character.moving) walk(character.real_x, character.real_y);
-}
-
-function travel_parked_plot(label, map, x, y) {
-	const p = _parked;
-	_parked = null;
-	if (!p || p.label !== label || p.map !== map || p.x !== x || p.y !== y) return null;
-	const first = p.plot[0];
-	if (!first || first.town) return null;
-	if (first.transport) {
-		const at_door = G.maps[character.map].doors.some(door =>
-			door[4] === first.map && door_in_reach(character.map, door, character.real_x, character.real_y))
-			|| transporter_in_reach(character.map, character.real_x, character.real_y);
-		return at_door ? p.plot : null;
-	}
-	if (first.map !== character.map || !can_move_to(first.x, first.y)) return null;
-	return p.plot;
-}
-
 function travel_release() {
 	_travel.active = false;
 	if (smart.moving) {
-		travel_park();
 		stop_movement("arbiter: released");
+		if (character.moving) walk(character.real_x, character.real_y);
 		_travel.released = true;
 	}
 	_travel.interrupt = null;
@@ -178,14 +152,12 @@ function travel_arbiter(goal) {
 		if (town && !_travel.town) log_msg("warn", `"${label}": no walking route — allowing the town teleport`);
 		_travel.town = town;
 
-		const plot = travel_parked_plot(label, map, goal.x, goal.y);
-		if (plot) errlog_count("travel resumed parked route");
-		Promise.resolve(smarter_move({ map, x: goal.x, y: goal.y }, null, { timeout: TRAVEL_JOURNEY_TIMEOUT_MS, radius, town, plot }))
+		Promise.resolve(smarter_move({ map, x: goal.x, y: goal.y }, null, { timeout: TRAVEL_JOURNEY_TIMEOUT_MS, radius, town }))
 			.catch(e => {
 				if (e && (e.reason === MOVE_NO_PATH || e.reason === MOVE_TIMEOUT_REASON)) travel_failed(label, e.reason);
 			});
 		_travel.interrupt = smart._interrupt;
-		errlog_timeline("journey", `${label} -> ${map} ${Math.round(goal.x)},${Math.round(goal.y)} from ${character.map} ${Math.round(character.real_x)},${Math.round(character.real_y)} ${plot ? "parked" : smart.found ? `routed ${smart.plot.length}` : "game search"}${town ? " town" : ""}${stalled ? " stalled" : ""}${drifted && !stalled ? " drifted" : ""}`);
+		errlog_timeline("journey", `${label} -> ${map} ${Math.round(goal.x)},${Math.round(goal.y)} from ${character.map} ${Math.round(character.real_x)},${Math.round(character.real_y)} ${smart.found ? `routed ${smart.plot.length}` : "game search"}${town ? " town" : ""}${stalled ? " stalled" : ""}${drifted && !stalled ? " drifted" : ""}`);
 	}
 	return true;
 }

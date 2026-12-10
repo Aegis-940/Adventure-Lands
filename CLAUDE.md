@@ -62,7 +62,7 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 | `Global Config.js` | **First stage.** Constants, party constants, shared fighter defaults, `var` declarations of every cross-character symbol, and no-op stubs |
 | `Navigation.js` | Our own pathfinder: the walls rasterised into an 8px grid per map, A* over it, the path straightened. `nav_path()` and `nav_next_point()` (the furthest point of the path in a straight line). `nav_route()`: the fastest way across maps (doors, the transporter, town), and `nav_world_plot()`, the plot every `smarter_move()` journey walks. Followers use it on her map |
 | `Movement Manager.js` | `smarter_move()` (our router's plot on the game's executor), `walk()`, `local_move()`, `route_to()`, `town_teleport()` and the route replan ahead of the game's `smart_move_logic` |
-| `Travel Arbiter.js` | `travel_arbiter()`, the one owner of long-range movement: journeys, failure counting, escalation to the town edge, parked routes |
+| `Travel Arbiter.js` | `travel_arbiter()`, the one owner of long-range movement: journeys, failure counting, escalation to the town edge |
 | `Town Shortcut.js` | `town_shortcut_check()`: the town teleport cast while walking, followers copying or joining the leader's, the replan on landing |
 | `Stuck Escape.js` | `stuck_escape_check()`: town out of a pocket the pathfinder cannot leave |
 | `Movement Goal.js` | `movement_goal()` (where to go: the one priority list) and `movement_local()` (where to stand: `LOCAL_STEPS`, then the encounters' steps) |

@@ -107,7 +107,7 @@ function smarter_move(destination, on_done, options = {}) {
 	smart.plot = [];
 	smart.flags = {};
 	smart.searching = smart.found = false;
-	const plot = options.plot || nav_world_plot(smart, town_allowed);
+	const plot = nav_world_plot(smart, town_allowed);
 	if (plot) {
 		smart.plot = plot;
 		smart.searching = smart.found = true;
