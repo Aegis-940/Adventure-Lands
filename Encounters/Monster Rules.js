@@ -19,7 +19,10 @@ encounter("fairies", {
 encounter("nerfedmummy", {
 	mtypes: ["nerfedmummy"],
 	allows: {
-		ranger: { attack: false },
+		ranger: { attack: mob => mob.target === character.name },
+	},
+	traits: {
+		ranger: { always_attack: true, before_boss: true, panic_ignore: true },
 	},
 });
 
