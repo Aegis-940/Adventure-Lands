@@ -1,4 +1,4 @@
-// Cross-map journey simulation: the real smarter_move() plans, the game's own smart_move_logic() executes, every step is checked with can_move, a transport is accepted on the server's own reach (112px from a door's spawn, 160px from the transporter).
+// Cross-map journey simulation: the real smarter_move() plans and its route_tick() walks it, every step is checked with can_move, a transport is accepted on the server's own reach (112px from a door's spawn, 160px from the transporter).
 //   node "Tests/Journey Sim.js" <map> <x> <y> <to map> <to x> <to y> [speed] [town]
 const path = require("path");
 const vm = require("vm");
@@ -20,7 +20,7 @@ const DT = 100;
 		move = (x, y) => { Object.assign(parent.character, { moving: true, going_x: x, going_y: y }); return Promise.resolve(); };
 		parent.socket.emit = (event, data) => { if (event === "transport") __sim.transports.push(data); };
 		parent.push_deferred = () => Promise.resolve();
-		use = name => { if (name === "town") __sim.town = true; };
+		town_teleport = () => { __sim.town = true; return Promise.resolve(); };
 		log_msg = () => {};
 		game_log = (m) => __sim.log.push(m);
 		__done = null;
@@ -30,7 +30,7 @@ const DT = 100;
 	console.log(`plan (${ctx.__plan.length} nodes): ${ctx.__plan.join(" ")}`);
 	let t = 0;
 	for (; t < 600000; t += DT) {
-		run(`smart_move_logic()`);
+		run(`route_tick()`);
 		if (S.town && !S.town_left) {
 			S.town = false;
 			S.town_left = 3000;

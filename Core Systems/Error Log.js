@@ -475,7 +475,7 @@ function _errlog_heartbeat() {
 		goal: current_goal_label(),
 		x: Math.round(character.x),
 		y: Math.round(character.y),
-		smart: smart.moving ? (smart.found ? "walking" : (smart.searching ? "searching" : "starting")) : null,
+		smart: smart.moving ? "walking" : null,
 		plot: smart.plot ? smart.plot.length : 0,
 		fails: travel_failures(),
 	});

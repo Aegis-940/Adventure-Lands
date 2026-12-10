@@ -170,8 +170,6 @@ function run_character(s) {
 		const goal = movement_goal();
 		set_goal(goal);
 		movement_actions(goal);
-		stuck_escape_check();
-		channel_walk();
 		town_shortcut_check();
 		if (dungeon_moving()) return TICK_RATE.main;
 

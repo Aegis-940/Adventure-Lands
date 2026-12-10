@@ -6,7 +6,6 @@ const TOWN_MIN_GAIN_MS = 3000;
 const TOWN_LANDING_MS = 1500;
 const TOWN_RECHECK_MS = 1000;
 const TOWN_OWN_MS = 2000;
-const TOWN_SAMPLE_PX = 30;
 const TOWN_JUMP_PX = 100;
 const TOWN_SPAWN_NEAR = 150;
 const TOWN_LANDED_PX = 30;
@@ -26,65 +25,21 @@ function town_spawn() {
 	return { x: s[0], y: s[1] };
 }
 
-function plot_route(head) {
-	const route = head.slice();
-	for (let i = 0; i < smart.plot.length; i++) {
-		const node = smart.plot[i];
+function plot_leg() {
+	const leg = [{ x: character.real_x, y: character.real_y }];
+	if (character.moving) leg.push({ x: character.going_x, y: character.going_y });
+	for (const node of smart.plot) {
 		if (node.map !== character.map || node.transport || node.town) break;
-		route.push({ x: node.x, y: node.y, idx: i });
+		leg.push(node);
 	}
-	return route;
+	return leg;
 }
 
-const SPAWN_GRID = 20;
-const SPAWN_STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
-const _spawn_walk = {};
-
-function spawn_walk_field(map) {
-	const g = G.geometry[map];
-	const s = G.maps[map].spawns[0];
-	const origin = [Math.round(s[0] / SPAWN_GRID), Math.round(s[1] / SPAWN_GRID)];
-	const dist = { [origin[0] + "," + origin[1]]: 0 };
-	const queue = [origin];
-	for (let h = 0; h < queue.length; h++) {
-		const [cx, cy] = queue[h];
-		const d = dist[cx + "," + cy];
-		for (const [dx, dy, w] of SPAWN_STEPS) {
-			const x = cx + dx;
-			const y = cy + dy;
-			const key = x + "," + y;
-			const nd = d + w * SPAWN_GRID;
-			if (dist[key] !== undefined && dist[key] <= nd) continue;
-			if (x * SPAWN_GRID < g.min_x || x * SPAWN_GRID > g.max_x || y * SPAWN_GRID < g.min_y || y * SPAWN_GRID > g.max_y) continue;
-			if (!can_move({ map, x: cx * SPAWN_GRID, y: cy * SPAWN_GRID, going_x: x * SPAWN_GRID, going_y: y * SPAWN_GRID, base: character.base })) continue;
-			if (dist[key] === undefined) queue.push([x, y]);
-			dist[key] = nd;
-		}
-	}
-	return dist;
-}
-
-function walk_from_spawn(x, y) {
-	const field = _spawn_walk[character.map] || (_spawn_walk[character.map] = spawn_walk_field(character.map));
-	const d = field[Math.round(x / SPAWN_GRID) + "," + Math.round(y / SPAWN_GRID)];
-	return d === undefined ? Infinity : d;
-}
-
-function best_spawn_join(route) {
-	let best = null;
+function walk_saved_by_town(leg) {
 	let along = 0;
-	for (let i = 1; i < route.length; i++) {
-		const a = route[i - 1];
-		const b = route[i];
-		const len = Math.hypot(b.x - a.x, b.y - a.y);
-		const n = Math.max(1, Math.ceil(len / TOWN_SAMPLE_PX));
-		for (let s = 1; s <= n; s++) {
-			const gain = along + len * s / n - walk_from_spawn(a.x + (b.x - a.x) * s / n, a.y + (b.y - a.y) * s / n);
-			if (!best || gain > best.gain) best = { gain };
-		}
-		along += len;
-	}
-	return best;
+	for (let i = 1; i < leg.length; i++) along += Math.hypot(leg[i].x - leg[i - 1].x, leg[i].y - leg[i - 1].y);
+	const from_spawn = nav_path(character.map, town_spawn(), leg[leg.length - 1]);
+	return from_spawn ? along - from_spawn.length : 0;
 }
 
 function party_untargeted() {
@@ -210,7 +165,7 @@ function town_copy_leader() {
 
 function town_shortcut_plan() {
 	if (follow_has_leader() || !town_shortcut_eligible()) return;
-	if (!smart.moving || !smart.found || smart.use_town) return;
+	if (!smart.moving || smart.use_town) return;
 	const goal = current_goal();
 	if (!goal || goal.local || goal.hold) return;
 	if (!party_untargeted()) return;
@@ -221,12 +176,7 @@ function town_shortcut_plan() {
 	if (now - _town.checked_at < TOWN_RECHECK_MS) return;
 	_town.checked_at = now;
 
-	const head = [{ x: character.real_x, y: character.real_y, idx: -1 }];
-	if (character.moving) head.push({ x: character.going_x, y: character.going_y, idx: -1 });
-	const join = best_spawn_join(plot_route(head));
-	if (!join) return;
-
-	const saved_ms = join.gain / character.speed * 1000 - G.conditions.town.duration - min_ping() - TOWN_LANDING_MS;
+	const saved_ms = walk_saved_by_town(plot_leg()) / character.speed * 1000 - G.conditions.town.duration - min_ping() - TOWN_LANDING_MS;
 	if (saved_ms < TOWN_MIN_GAIN_MS) return;
 
 	errlog_count("town shortcut cast");
@@ -279,13 +229,7 @@ function town_landed() {
 	ch.landed = true;
 	_town.logged = null;
 	town_note("landed", ch);
-	if (!smart.moving || !smart.found) return;
+	if (!smart.moving) return;
 	const plot = nav_world_plot(smart, smart.use_town);
-	if (plot) {
-		smart.plot = plot;
-		return;
-	}
-	smart.plot = [];
-	smart.flags = {};
-	smart.found = smart.searching = false;
+	if (plot) smart.plot = plot;
 }

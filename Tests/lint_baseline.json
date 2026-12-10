@@ -5,7 +5,6 @@
  "emits": {
   "Character Managers/Healer Manager/Healer Combat.js": 2,
   "Character Managers/Healer Manager/Healer Skills.js": 8,
-  "Character Managers/Merchant Manager/Merchant Crafting.js": 1,
   "Character Managers/Merchant Manager/Merchant Exchange.js": 1,
   "Character Managers/Merchant Manager/Merchant Gathering.js": 1,
   "Character Managers/Merchant Manager/Merchant Party.js": 1,

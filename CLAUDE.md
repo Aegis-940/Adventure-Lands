@@ -61,10 +61,9 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 |------|------|
 | `Global Config.js` | **First stage.** Constants, party constants, shared fighter defaults, `var` declarations of every cross-character symbol, and no-op stubs |
 | `Navigation.js` | Our own pathfinder: the walls rasterised into an 8px grid per map, A* over it, the path straightened. `nav_path()` and `nav_next_point()` (the furthest point of the path in a straight line). `nav_route()`: the fastest way across maps (doors, the transporter, town), and `nav_world_plot()`, the plot every `smarter_move()` journey walks. Followers use it on her map |
-| `Movement Manager.js` | `smarter_move()` (our router's plot on the game's executor), `walk()`, `local_move()`, `route_to()`, `town_teleport()` and the route replan ahead of the game's `smart_move_logic` |
+| `Movement Manager.js` | `smarter_move()` and the `route` loop that walks its plot (doors, the transporter, town; replans when lost), `walk()`, `local_move()`, `route_to()`, `town_teleport()`. The game's pathfinder and executor never run |
 | `Travel Arbiter.js` | `travel_arbiter()`, the one owner of long-range movement: journeys, failure counting, escalation to the town edge |
 | `Town Shortcut.js` | `town_shortcut_check()`: the town teleport cast while walking, followers copying or joining the leader's, the replan on landing |
-| `Stuck Escape.js` | `stuck_escape_check()`: town out of a pocket the pathfinder cannot leave |
 | `Movement Goal.js` | `movement_goal()` (where to go: the one priority list) and `movement_local()` (where to stand: `LOCAL_STEPS`, then the encounters' steps) |
 | `Movement Positioning.js` | `best_orbit_spot()`, `reposition_center()`, `orbit_reposition()`: scoring candidate spots around a centre. `orbit_away()`: the ring walk shared by the bscorpion camp and the crabxx kite |
 | `Movement Test.js` | `move_test()` in the console: Myras leads the party round a tour of stops (doors, every transporter, mtunnel, long walks round walls), 5s at each, timing every leg into the `move_test` timeline; `move_test_stop()` ends it |

@@ -30,7 +30,6 @@
 		"Core Systems/Movement Manager.js",
 		"Core Systems/Travel Arbiter.js",
 		"Core Systems/Town Shortcut.js",
-		"Core Systems/Stuck Escape.js",
 		"Core Systems/Movement Goal.js",
 		"Core Systems/Movement Test.js",
 		"Encounters/Bscorpion.js",

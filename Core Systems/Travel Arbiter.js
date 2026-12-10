@@ -9,14 +9,13 @@ const TRAVEL_DRIFT_FRACTION = 0.3;
 const TRAVEL_ARRIVE = 40;
 const TRAVEL_STALL_MS = 8000;
 const TRAVEL_STALL_EPS = 30;
-const TRAVEL_SEARCH_MAX_MS = 60000;
 const TRAVEL_TOWN_AFTER_FAILURES = 2;
 const TRAVEL_PROGRESS_RESET = 200;
 const TRAVEL_FAILURE_LOG_EVERY = 10;
 const TRAVEL_JOURNEY_TIMEOUT_MS = 300000;
 
 let _travel = {
-	label: null, active: false, at: 0, interrupt: null, anchor: null, anchor_at: 0, search_since: 0,
+	label: null, active: false, at: 0, interrupt: null, anchor: null, anchor_at: 0,
 	failures: 0, fail_from: null, town: false, released: false,
 };
 
@@ -26,10 +25,6 @@ function travel_is_active() {
 
 function is_travelling() {
 	return travel_is_active() || !!smart.moving;
-}
-
-function travel_searching() {
-	return !!smart.moving && !!smart.searching && !smart.found;
 }
 
 function travel_failures() {
@@ -76,12 +71,10 @@ function travel_release() {
 	}
 	_travel.interrupt = null;
 	_travel.anchor = null;
-	_travel.search_since = 0;
 }
 
 function travel_arbiter(goal) {
 	if (!goal || goal.local) {
-		if (goal && goal.passive && travel_ours() && travel_searching()) return true;
 		travel_release();
 		return false;
 	}
@@ -113,14 +106,6 @@ function travel_arbiter(goal) {
 		|| smart.map !== map
 		|| Math.hypot(smart.x - goal.x, smart.y - goal.y) > Math.max(TRAVEL_DRIFT, remaining * TRAVEL_DRIFT_FRACTION);
 
-	const searching = travel_searching();
-	if (searching && !_travel.search_since) _travel.search_since = now;
-	if (!searching && _travel.search_since) {
-		_travel.search_since = 0;
-		_travel.anchor = null;
-	}
-	const search_overrun = _travel.search_since > 0 && now - _travel.search_since > TRAVEL_SEARCH_MAX_MS;
-
 	const teleporting = is_transporting(character);
 	const moved = !_travel.anchor
 		|| _travel.anchor.map !== character.map
@@ -130,18 +115,15 @@ function travel_arbiter(goal) {
 		_travel.anchor = { map: character.map, x: character.x, y: character.y };
 		_travel.anchor_at = now;
 	}
-	const stalled = !moved && !teleporting && !searching && now - _travel.anchor_at > TRAVEL_STALL_MS;
-
-	if (searching && !search_overrun) return true;
+	const stalled = !moved && !teleporting && now - _travel.anchor_at > TRAVEL_STALL_MS;
 
 	const floor = _travel.released && !smart.moving ? 0 : label_changed ? TRAVEL_REGOAL_MS : TRAVEL_REISSUE_MS;
-	if (now - _travel.at > floor && (drifted || foreign || stalled || search_overrun)) {
+	if (now - _travel.at > floor && (drifted || foreign || stalled)) {
 		const label = goal.label;
 		if (stalled) {
 			travel_failed(label, `no ground covered in ${TRAVEL_STALL_MS / 1000}s`);
 			_travel.anchor_at = now;
 		}
-		if (search_overrun) travel_failed(label, `pathfinder still searching after ${TRAVEL_SEARCH_MAX_MS / 1000}s`);
 		if (smart.moving) stop_movement("arbiter: " + label);
 		_travel.at = now;
 		_travel.released = false;
@@ -157,7 +139,7 @@ function travel_arbiter(goal) {
 				if (e && (e.reason === MOVE_NO_PATH || e.reason === MOVE_TIMEOUT_REASON)) travel_failed(label, e.reason);
 			});
 		_travel.interrupt = smart._interrupt;
-		errlog_timeline("journey", `${label} -> ${map} ${Math.round(goal.x)},${Math.round(goal.y)} from ${character.map} ${Math.round(character.real_x)},${Math.round(character.real_y)} ${smart.found ? `routed ${smart.plot.length}` : "game search"}${town ? " town" : ""}${stalled ? " stalled" : ""}${drifted && !stalled ? " drifted" : ""}`);
+		errlog_timeline("journey", `${label} -> ${map} ${Math.round(goal.x)},${Math.round(goal.y)} from ${character.map} ${Math.round(character.real_x)},${Math.round(character.real_y)} ${smart.moving ? `routed ${smart.plot.length}` : "no route"}${town ? " town" : ""}${stalled ? " stalled" : ""}${drifted && !stalled ? " drifted" : ""}`);
 	}
 	return true;
 }

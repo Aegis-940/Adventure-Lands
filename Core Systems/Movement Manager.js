@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// MOVEMENT MANAGER — smarter_move(), walk() and the small movement helpers, the town cast, and the route replan
+// MOVEMENT MANAGER — smarter_move() and the route that walks it, walk() and the small movement helpers, the town cast
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -65,112 +65,108 @@ function town_teleport() {
 	return Promise.resolve(use_skill("use_town")).catch(() => { });
 }
 
-function channel_walk() {
-	if (!town_channelling() || !smart.moving || !smart.found || character.moving) return;
-	const next = smart.plot && smart.plot[0];
-	if (!next || next.town || next.transport || next.map !== character.map) return;
-	if (!can_move_to(next.x, next.y)) return;
-	smart.plot.splice(0, 1);
-	walk(next.x, next.y);
-}
-
 const MOVE_NO_PATH = "no path";
 const MOVE_TIMEOUT_REASON = "timeout";
+const ROUTE_TICK_MS = 50;
+const ROUTE_SEND_WAIT_MS = 1500;
+const ROUTE_REPLAN_MS = 1000;
+
+let _route = null;
 
 function smarter_move(destination, on_done, options = {}) {
-	if (smart.moving) smart._interrupt("interrupted");
-
-	let resolve_fn, reject_fn;
-	let timeout_id = null;
-	let settled = false;
-	const town_allowed = !!options.town;
-
-	function complete(success, reason = null) {
-		if (settled) return;
-		settled = true;
-		smart.moving = false;
-		smart.use_town = false;
-		if (town_allowed) cancel_town_channel();
-		if (timeout_id) clearTimeout(timeout_id);
-		if (typeof on_done === "function") on_done(success, reason);
-		if (success && resolve_fn) resolve_fn({ success: true });
-		else if (reject_fn) reject_fn({ success: false, reason });
-	}
-
-	smart._interrupt = (reason = "interrupted") => complete(false, reason);
-	smart.map = destination.map || character.map;
-	smart.x = destination.x;
-	smart.y = destination.y;
-
-	smart.use_town = !!options.town;
-	smart.moving = true;
-	smart.plot = [];
-	smart.flags = {};
-	smart.searching = smart.found = false;
-	const plot = nav_world_plot(smart, town_allowed);
-	if (plot) {
-		smart.plot = plot;
-		smart.searching = smart.found = true;
-	} else errlog_count("route fell back to the game's search");
-	smart.on_done = done => {
-		if (!done && !smart.moving) complete(false, MOVE_NO_PATH);
-	};
-
-	const target_map = smart.map;
-	const target_x = smart.x;
-	const target_y = smart.y;
-	const arrive_radius = options.radius || 10;
-
-	function monitor_movement() {
-		if (settled) return false;
-
-		if (
-			character.map === target_map &&
-			Math.hypot(character.x - target_x, character.y - target_y) < arrive_radius
-		) {
-			complete(true);
-			return false;
-		}
-
-		if (!smart.moving) {
-			if (is_transporting(character)) return 200;
-			complete(false, "movement stopped");
-			return false;
-		}
-
-		return 200;
-	}
-
-	every("move monitor", { ms: 200, kind: "automation", after: 200 }, monitor_movement);
-
-	timeout_id = setTimeout(() => complete(false, MOVE_TIMEOUT_REASON), options.timeout || 120000);
-
+	if (_route) _route.complete(false, "interrupted");
 	return new Promise((resolve, reject) => {
-		resolve_fn = resolve;
-		reject_fn = reject;
+		const r = {
+			map: destination.map || character.map, x: destination.x, y: destination.y,
+			radius: options.radius || 10, town: !!options.town,
+			deadline: Date.now() + (options.timeout || 120000), sent: null, replanned_at: 0,
+		};
+		r.complete = (success, reason = null) => {
+			if (_route !== r) return;
+			_route = null;
+			smart.moving = false;
+			smart.use_town = false;
+			if (r.town) cancel_town_channel();
+			if (on_done) on_done(success, reason);
+			if (success) resolve({ success: true });
+			else reject({ success: false, reason });
+		};
+		_route = r;
+		smart._interrupt = reason => r.complete(false, reason);
+		smart.map = r.map;
+		smart.x = r.x;
+		smart.y = r.y;
+		smart.use_town = r.town;
+		smart.moving = true;
+		const plot = nav_world_plot(r, r.town);
+		smart.plot = plot || [];
+		if (!plot) r.complete(false, MOVE_NO_PATH);
 	});
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// ROUTE REPLAN — when the next node is out of reach or on another map, plan again from here instead of searching again
+// THE ROUTE — walks smart.plot: a walk node in a straight line, a door or the transporter, the town teleport; plans again when lost
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
-function route_replan() {
-	if (!smart.moving || !smart.found || character.moving || is_transporting(character)) return;
-	const first = smart.plot[0];
-	if (!first || first.transport || first.town) return;
-	if (first.map === character.map && can_move_to(first.x, first.y)) return;
-	const plot = nav_world_plot(smart, smart.use_town);
-	if (!plot) return;
+function route_arrived(r) {
+	return character.map === r.map && Math.hypot(character.x - r.x, character.y - r.y) < r.radius;
+}
+
+function route_waiting(r, now) {
+	const sent = r.sent;
+	if (!sent) return false;
+	if (sent.kind === "transport" && character.map !== sent.map) {
+		r.sent = null;
+		return false;
+	}
+	if (sent.kind === "town" && town_channelling()) {
+		sent.seen = true;
+		return true;
+	}
+	if (!sent.seen && now - sent.at < ROUTE_SEND_WAIT_MS) return true;
+	r.sent = null;
+	return false;
+}
+
+function route_replan(r, now) {
+	if (now - r.replanned_at < ROUTE_REPLAN_MS) return;
+	r.replanned_at = now;
+	const plot = nav_world_plot(r, r.town);
+	if (!plot) return r.complete(false, MOVE_NO_PATH);
 	errlog_count("route replanned");
 	smart.plot = plot;
 }
 
-const native_smart_move_logic = smart_move_logic;
+function route_tick() {
+	const r = _route;
+	if (!r) return;
+	const now = Date.now();
+	if (route_arrived(r)) return r.complete(true);
+	if (now > r.deadline) return r.complete(false, MOVE_TIMEOUT_REASON);
+	if (route_waiting(r, now) || character.moving || !can_walk(character) || parent.transporting) return;
+	const next = smart.plot[0];
+	if (!next) return r.complete(false, "movement stopped");
+	if (next.town) {
+		smart.plot.shift();
+		r.sent = { kind: "town", at: now };
+		town_teleport();
+		return;
+	}
+	if (next.transport) {
+		smart.plot.shift();
+		r.sent = { kind: "transport", at: now, map: character.map };
+		transport(next.map, next.s).catch(() => { });
+		return;
+	}
+	if (next.map === character.map && can_move_to(next.x, next.y)) {
+		smart.plot.shift();
+		walk(next.x, next.y);
+		return;
+	}
+	route_replan(r, now);
+}
 
-function routed_smart_move_logic() {
-	route_replan();
-	native_smart_move_logic();
+function game_executor_off() {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -179,5 +175,6 @@ function routed_smart_move_logic() {
 
 on_boot("Movement Manager", () => {
 	smart._interrupt = () => { };
-	smart_move_logic = routed_smart_move_logic;
+	smart_move_logic = game_executor_off;
+	every("route", { ms: ROUTE_TICK_MS, kind: "automation" }, route_tick);
 });

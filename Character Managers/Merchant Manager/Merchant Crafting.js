@@ -25,7 +25,7 @@ async function go_to_craftsman() {
 
 async function go_to_basics() {
 	if (locate_item("computer") !== -1) return leave_bank();
-	await smart_move("basics");
+	await smarter_move(npc_stand("main", "basics"));
 }
 
 function bank_quantity_for(item_name, level) {

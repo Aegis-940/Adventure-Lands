@@ -343,9 +343,10 @@ function nav_reachable(grid, from) {
 	return seen;
 }
 
-function transporter_stand(map) {
-	if (_route_stands[map] !== undefined) return _route_stands[map];
-	const npc = (G.maps[map].npcs || []).find(n => n.id === "transporter" && n.position);
+function npc_stand(map, id) {
+	const key = `${map}|${id}`;
+	if (_route_stands[key] !== undefined) return _route_stands[key];
+	const npc = (G.maps[map].npcs || []).find(n => n.id === id && n.position);
 	let best = null;
 	if (npc) {
 		const at = { x: npc.position[0], y: npc.position[1] };
@@ -359,12 +360,16 @@ function transporter_stand(map) {
 			const d = Math.hypot(q.x - at.x, q.y - at.y);
 			if (d < best_d) {
 				best_d = d;
-				best = { x: q.x, y: q.y, npc: at };
+				best = { map, x: q.x, y: q.y, npc: at };
 			}
 		}
 	}
-	_route_stands[map] = best;
+	_route_stands[key] = best;
 	return best;
+}
+
+function transporter_stand(map) {
+	return npc_stand(map, "transporter");
 }
 
 function door_in_reach(map, door, x, y) {

@@ -16,13 +16,14 @@ const PAIRS = +(process.argv[3] || 15);
 		for (const map of __MAPS) {
 			if (!G.maps[map] || !G.geometry[map]) continue;
 			character.map = character.in = map; parent.character.map = map; character.base = NAV_BASE;
-			const field = spawn_walk_field(map);
-			const keys = Object.keys(field);
-			const tg = __now(); nav_grid(map); out.push({ map, grid_ms: __now() - tg });
+			const tg = __now(); const grid = nav_grid(map); out.push({ map, grid_ms: __now() - tg });
+			const spawn = G.maps[map].spawns[0];
+			const seen = nav_reachable(grid, { x: spawn[0], y: spawn[1] });
+			const cells = [];
+			for (let i = 0; i < seen.length; i++) if (seen[i]) cells.push(i);
 			for (let p = 0; p < __PAIRS; p++) {
-				const a = keys[Math.floor(rnd() * keys.length)].split(",").map(n => +n * 20);
-				const b = keys[Math.floor(rnd() * keys.length)].split(",").map(n => +n * 20);
-				const from = { x: a[0], y: a[1] }, to = { x: b[0], y: b[1] };
+				const from = nav_cell_point(grid, cells[Math.floor(rnd() * cells.length)]);
+				const to = nav_cell_point(grid, cells[Math.floor(rnd() * cells.length)]);
 				let t = __now();
 				const r = nav_path(map, from, to);
 				const ours_ms = __now() - t;

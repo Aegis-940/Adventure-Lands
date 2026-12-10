@@ -150,7 +150,7 @@ function follow_trace() {
 	if (!pos) return "";
 	const told = read_state_cache(MOVEMENT_LEADER);
 	const d = pos.map === character.map ? Math.round(Math.hypot(character.x - pos.x, character.y - pos.y)) : pos.map;
-	const route = smart.moving ? (smart.found ? "go" : "search") : "-";
+	const route = smart.moving ? "go" : "-";
 	return `d=${d} live=${get_player(MOVEMENT_LEADER) ? 1 : 0} form=${pos.formation ? 1 : 0} lead_mv=${pos.going ? 1 : 0} me_mv=${character.moving ? 1 : 0} route=${route} age=${told ? Date.now() - told.last_seen : "-"}`;
 }
 
