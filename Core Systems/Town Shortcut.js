@@ -3,6 +3,7 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const TOWN_MIN_GAIN_MS = 3000;
+const TOWN_LANDING_MS = 1500;
 const TOWN_RECHECK_MS = 1000;
 const TOWN_OWN_MS = 2000;
 const TOWN_SAMPLE_PX = 30;
@@ -202,7 +203,7 @@ function town_shortcut_plan() {
 	const join = best_spawn_join(plot_route(head));
 	if (!join) return;
 
-	const saved_ms = join.gain / character.speed * 1000 - G.conditions.town.duration - min_ping();
+	const saved_ms = join.gain / character.speed * 1000 - G.conditions.town.duration - min_ping() - TOWN_LANDING_MS;
 	if (saved_ms < TOWN_MIN_GAIN_MS) return;
 
 	errlog_count("town shortcut cast");
