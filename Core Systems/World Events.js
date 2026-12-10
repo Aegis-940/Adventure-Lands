@@ -42,7 +42,8 @@ function event_goal() {
 	const seen = event_monster(target.name);
 
 	if (target.join === true && !seen) {
-		if (target.wait && character.map === target.data.map) return event_wait_goal(target, label);
+		const hold = target.wait || target.spot;
+		if (hold && character.map === target.data.map) return event_wait_goal(hold, label);
 		_event_join_wanted = target.name;
 		return null;
 	}
@@ -78,9 +79,9 @@ function event_location(target) {
 	return target.map ? target : target.data;
 }
 
-function event_wait_goal(target, label) {
-	if (Math.hypot(character.x - target.wait.x, character.y - target.wait.y) <= EVENT_PLACE_ARRIVE) return { local: "keep", label };
-	return { label, map: character.map, x: target.wait.x, y: target.wait.y, radius: EVENT_PLACE_ARRIVE };
+function event_wait_goal(hold, label) {
+	if (Math.hypot(character.x - hold.x, character.y - hold.y) <= EVENT_PLACE_ARRIVE) return { local: "keep", label };
+	return { label, map: character.map, x: hold.x, y: hold.y, radius: EVENT_PLACE_ARRIVE };
 }
 
 function event_place(target, boss) {
