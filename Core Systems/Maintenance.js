@@ -34,7 +34,7 @@ function potion_loop() {
 }
 
 async function potion_tick() {
-	if (character.c.fishing || character.c.mining || character.c.town) {
+	if (character.c.fishing || character.c.mining || town_channel_active()) {
 		return 200;
 	}
 

@@ -3,6 +3,7 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 var TARGET_BROADCAST_MS = 400;
+var CHANNEL_HEAL_BELOW = 0.5;
 
 var _broadcast_target_id = null;
 var _broadcast_target_at = 0;
@@ -313,9 +314,15 @@ function action_loop() {
 	start_action_loop(HEALER_ACTION);
 }
 
+function heal_waits_for_channel() {
+	const t = cache.heal_target;
+	return town_channel_active() && t.hp >= t.max_hp * CHANNEL_HEAL_BELOW;
+}
+
 function healer_action(ms) {
 	if (ms !== 0) return next_action_delay(ms);
 	if (basic_action_busy()) return 40;
+	if (heal_wanted() && heal_waits_for_channel()) return 40;
 	if (heal_wanted()) run_basic_action(heal(cache.heal_target), "heal", cache.heal_target);
 	else if (attack_wanted()) run_basic_action(attack(cache.target), "attack", cache.target);
 	else return 40;

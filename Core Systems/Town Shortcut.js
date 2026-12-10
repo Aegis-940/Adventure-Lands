@@ -14,6 +14,9 @@ const TOWN_LANDING_GRACE_MS = 1000;
 const TOWN_OWN_CHANGE_GRACE_MS = 500;
 const TOWN_LEAD_GONE_GRACE_MS = 1000;
 const TOWN_LEAD_SEEN_LANDED_MS = 2500;
+const TOWN_PENDING_MS = 1000;
+const TOWN_CAST_KEY = "AL_town_cast";
+const TOWN_CAST_FRESH_MS = 1500;
 
 let _town = { checked_at: 0, cast_at: 0, label: null, mode: null, lead_at: null, channel: null, logged: null };
 
@@ -108,8 +111,20 @@ function town_note(event, ch) {
 	errlog_timeline("town", `${event} ${ch.mode}${ch.label ? " " + ch.label : ""} @${Math.round(character.x)},${Math.round(character.y)} ${character.map}`);
 }
 
+function town_channel_active() {
+	return town_channelling() || Date.now() - _town.cast_at < TOWN_PENDING_MS;
+}
+
+function leader_cast_fresh() {
+	const cast = storage_read(TOWN_CAST_KEY);
+	return cast && cast.map === character.map && Date.now() - cast.at < TOWN_CAST_FRESH_MS ? cast : null;
+}
+
 function town_cast(label, mode, lead_at) {
 	_town.cast_at = Date.now();
+	if (mode === "own" && character.name === MOVEMENT_LEADER) {
+		storage_write(TOWN_CAST_KEY, { at: _town.cast_at, map: character.map, x: Math.round(character.real_x), y: Math.round(character.real_y) });
+	}
 	_town.label = label;
 	_town.mode = mode;
 	_town.lead_at = lead_at;
@@ -174,14 +189,15 @@ function leader_waiting_at_spawn() {
 function town_copy_leader() {
 	if (!follow_has_leader() || !town_shortcut_eligible()) return false;
 	const lead = get_player(MOVEMENT_LEADER);
-	const mode = lead && lead.c.town ? "copy" : leader_waiting_at_spawn() ? "join" : null;
+	const cast = leader_cast_fresh();
+	const mode = (lead && lead.c.town) || cast ? "copy" : leader_waiting_at_spawn() ? "join" : null;
 	if (!mode) return false;
 	if (Date.now() - _town.cast_at < TOWN_RECHECK_MS) return true;
 	if (_town.logged !== mode) {
 		_town.logged = mode;
 		log_msg("event", mode === "copy" ? `🌀 Following ${MOVEMENT_LEADER}'s town teleport` : `🌀 Teleporting to ${MOVEMENT_LEADER} at the spawn`);
 	}
-	town_cast(null, mode, mode === "copy" ? { x: lead.x, y: lead.y } : null);
+	town_cast(null, mode, mode === "copy" ? (lead ? { x: lead.x, y: lead.y } : { x: cast.x, y: cast.y }) : null);
 	return true;
 }
 

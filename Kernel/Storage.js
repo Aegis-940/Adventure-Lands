@@ -15,6 +15,7 @@ const STORAGE_KEYS = [
 	{ key: "AL_phoenix_hunt", kind: "json", owner: "Phoenix" },
 	{ key: "AL_phoenix_watch_", kind: "json", owner: "Phoenix" },
 	{ key: "AL_move_test", kind: "json", owner: "Movement Test" },
+	{ key: "AL_town_cast", kind: "json", owner: "Town Shortcut" },
 	{ key: "AL_tracker_at_", kind: "json", owner: "Farm Ledger" },
 	{ key: "AL_dungeon_mode", kind: "raw", owner: "Dungeon Runner" },
 	{ key: "AL_dungeon_resume", kind: "raw", owner: "Dungeon Runner" },

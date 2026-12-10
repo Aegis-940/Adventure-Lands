@@ -596,6 +596,7 @@ async function apply_equipment_rule(token, group, resolved) {
 function resolve_equipment_bail_reason() {
 	if (CONFIG.equipment.auto_swap_sets === false) return "auto_swap_sets disabled";
 	if (character.cc > COOLDOWNS.cc) return "cc above threshold";
+	if (town_channel_active()) return "town channel";
 	return null;
 }
 

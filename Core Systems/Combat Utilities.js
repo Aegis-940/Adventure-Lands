@@ -247,6 +247,7 @@ function cave_paused() {
 }
 
 function should_pause_combat_loop() {
+	if (town_channel_active()) return true;
 	if (cave_paused()) return true;
 	if (dungeon_bailing()) return true;
 	if (panicking) return true;
