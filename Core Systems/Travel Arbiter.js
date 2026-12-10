@@ -184,6 +184,7 @@ function travel_arbiter(goal) {
 				if (e && (e.reason === MOVE_NO_PATH || e.reason === MOVE_TIMEOUT_REASON)) travel_failed(label, e.reason);
 			});
 		_travel.interrupt = smart._interrupt;
+		errlog_timeline("journey", `${label} -> ${map} ${Math.round(goal.x)},${Math.round(goal.y)} from ${character.map} ${Math.round(character.real_x)},${Math.round(character.real_y)} ${plot ? "parked" : smart.found ? `routed ${smart.plot.length}` : "game search"}${town ? " town" : ""}${stalled ? " stalled" : ""}${drifted && !stalled ? " drifted" : ""}`);
 	}
 	return true;
 }
