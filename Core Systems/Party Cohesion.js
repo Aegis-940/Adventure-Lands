@@ -154,7 +154,7 @@ function follow_trace() {
 	if (!pos) return "";
 	const told = read_state_cache(MOVEMENT_LEADER);
 	const d = pos.map === character.map ? Math.round(Math.hypot(character.x - pos.x, character.y - pos.y)) : pos.map;
-	const crumbs = _trail.map === character.map ? _trail.crumbs.length + (_trail.exhausted ? "!" : "") : "x";
+	const crumbs = _trail.map === character.map ? `${_trail.crumbs.length - _trail.next}/${_trail.crumbs.length}` : "x";
 	const route = smart.moving ? (smart.found ? "go" : "search") : "-";
 	return `d=${d} live=${get_player(MOVEMENT_LEADER) ? 1 : 0} form=${pos.formation ? 1 : 0} lead_mv=${pos.going ? 1 : 0} me_mv=${character.moving ? 1 : 0} route=${route} crumbs=${crumbs} age=${told ? Date.now() - told.last_seen : "-"}`;
 }
@@ -210,38 +210,43 @@ function follower_holds_back(event) {
 	return !c || c.goal !== event.label;
 }
 
-let _trail = { map: null, crumbs: [], seen: null, leg: null, exhausted: false };
+let _trail = { map: null, crumbs: [], seen: null, leg: null, next: 0 };
 
 function record_leader_trail() {
 	const live = get_player(MOVEMENT_LEADER);
 	if (!live) return;
 	const here = { x: live.x, y: live.y };
 	if (_trail.map !== character.map || !_trail.seen || Math.hypot(here.x - _trail.seen.x, here.y - _trail.seen.y) > TRAIL_JUMP) {
-		_trail = { map: character.map, crumbs: [], seen: here, leg: null, exhausted: false };
+		_trail = { map: character.map, crumbs: [], seen: here, leg: null, next: 0 };
 	}
 	_trail.seen = here;
 	const leg = live.moving ? { x: live.going_x, y: live.going_y } : here;
 	if (_trail.leg && Math.hypot(leg.x - _trail.leg.x, leg.y - _trail.leg.y) < 1) return;
 	const turned_at_end = _trail.leg && Math.hypot(here.x - _trail.leg.x, here.y - _trail.leg.y) < TRAIL_CORNER;
 	_trail.crumbs.push(turned_at_end ? _trail.leg : here);
-	_trail.exhausted = false;
 	_trail.leg = leg;
-	if (_trail.crumbs.length > TRAIL_MAX) _trail.crumbs.shift();
+	if (_trail.crumbs.length > TRAIL_MAX) {
+		_trail.crumbs.shift();
+		_trail.next = Math.max(0, _trail.next - 1);
+	}
+}
+
+function trail_seen_her() {
+	if (_trail.map === character.map) _trail.next = _trail.crumbs.length;
 }
 
 function trail_point() {
 	if (_trail.map !== character.map) return null;
 	const live = get_player(MOVEMENT_LEADER);
+	const points = _trail.crumbs.slice(_trail.next);
 	const last = live ? { x: live.x, y: live.y, live: true } : _trail.seen;
-	const points = _trail.exhausted
-		? (live ? [last] : [])
-		: (last ? _trail.crumbs.concat([last]) : _trail.crumbs);
+	if (last) points.push(last);
 	for (let i = points.length - 1; i >= 0; i--) {
 		const p = points[i];
 		if (!can_move_to(p.x, p.y)) continue;
 		if (Math.hypot(character.x - p.x, character.y - p.y) > LOCAL_MOVE_SLOP) return p;
 		if (p.live) return p;
-		_trail.exhausted = true;
+		_trail.next = Math.min(_trail.crumbs.length, _trail.next + i + 1);
 		return null;
 	}
 	return null;
@@ -340,6 +345,7 @@ function follow_goal() {
 		arrived: { local: pos.formation ? "keep" : "farm", label: "with-leader", pace, disengage: pos.disengaging },
 	});
 	if (near.local) {
+		trail_seen_her();
 		near.pace = pace;
 		return near;
 	}
