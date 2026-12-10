@@ -40,6 +40,8 @@ function movement_goal() {
 
 	const follow = camped ? null : follow_goal();
 	if (follow) return follow;
+	const test = move_test_goal();
+	if (test) return test;
 	if (event) return event;
 
 	if (ignoring_events) return null;

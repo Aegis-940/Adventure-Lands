@@ -32,6 +32,7 @@
 		"Core Systems/Town Shortcut.js",
 		"Core Systems/Stuck Escape.js",
 		"Core Systems/Movement Goal.js",
+		"Core Systems/Movement Test.js",
 		"Encounters/Bscorpion.js",
 		"Encounters/Rime Djinn.js",
 		"Core Systems/Combat Utilities.js",

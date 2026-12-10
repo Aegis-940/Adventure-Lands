@@ -732,6 +732,10 @@ Potion drinking and restocking, and the periodic tab reload, every 12 hours at 1
 
 Regen is never worth casting: it shares that cooldown, locks it for twice as long, and is what `use("hp"/"mp")` already falls back to with no potions.
 
+### `Movement Test.js`
+
+`move_test()` exists so movement can be watched live on demand: Myras walks a tour of stops chosen to cover what the router and the followers have to get right (the mforest door, Aria to desertland, the desertland, main and winterland transporters, mtunnel both ways, and a long walk across main), about 220s of travel by the navigator at speed 72. The tour is one `AL_move_test` record, so it can be started from any window; only the movement leader reads it. Its goal sits after cohesion and following in `movement_goal()`, so she still holds for stragglers and the followers follow her as on any journey, and before events and home. It is `disengage`, so nobody stops to fight on the way. At each stop she waits 5s, and every leg's time goes to a `move_test` timeline line, with a summary when the tour ends. `move_test([{ map, x, y, name }, …])` walks any other tour.
+
 ### `Party Cohesion.js`
 
 Cohesion only: `follow_goal()`, `party_cohesion_hold()`, `leader_position()`, `behind_on_xp()`. It is a service `movement_goal()` consults and decides no movement itself.
