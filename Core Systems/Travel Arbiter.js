@@ -85,7 +85,8 @@ function travel_parked_plot(label, map, x, y) {
 	if (!first || first.town) return null;
 	if (first.transport) {
 		const at_door = G.maps[character.map].doors.some(door =>
-			door[4] === first.map && is_door_close(character.map, door, character.real_x, character.real_y));
+			door[4] === first.map && door_in_reach(character.map, door, character.real_x, character.real_y))
+			|| transporter_in_reach(character.map, character.real_x, character.real_y);
 		return at_door ? p.plot : null;
 	}
 	if (first.map !== character.map || !can_move_to(first.x, first.y)) return null;

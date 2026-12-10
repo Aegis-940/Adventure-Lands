@@ -213,23 +213,24 @@ function record_leader_seen() {
 }
 
 const PASSAGE_RETRY_MS = 1000;
-const TRANSPORTER_REACH = 75;
+const PASSAGE_SEEN_SLACK = 30;
 let _passage_sent_at = 0;
 
 function leader_passage(pos) {
 	if (_leader_seen.map !== character.map) return null;
 	const seen = _leader_seen;
+	let best = null;
 	for (const door of G.maps[character.map].doors) {
 		if (door[4] !== pos.map) continue;
-		if (is_door_close(character.map, door, seen.x, seen.y)) return { to: door[4], s: door[5] || 0, door };
+		const spawn = G.maps[character.map].spawns[door[6]];
+		const d = Math.hypot(spawn[0] - seen.x, spawn[1] - seen.y);
+		if (d < ROUTE_DOOR_REACH + PASSAGE_SEEN_SLACK && (!best || d < best.d)) best = { to: door[4], s: door[5] || 0, door, d };
 	}
+	if (best) return best;
 	const place = G.npcs.transporter.places[pos.map];
-	if (place === undefined) return null;
-	for (const npc of G.maps[character.map].npcs) {
-		if (npc.id !== "transporter") continue;
-		const at = { x: npc.position[0], y: npc.position[1] };
-		if (Math.hypot(at.x - seen.x, at.y - seen.y) < TRANSPORTER_REACH) return { to: pos.map, s: place, at };
-	}
+	const stand = transporter_stand(character.map);
+	if (place === undefined || !stand) return null;
+	if (Math.hypot(stand.npc.x - seen.x, stand.npc.y - seen.y) < ROUTE_TRANSPORTER_REACH + PASSAGE_SEEN_SLACK) return { to: pos.map, s: place, at: stand };
 	return null;
 }
 
@@ -240,11 +241,8 @@ function passage_point(p) {
 }
 
 function passage_usable(p) {
-	if (p.door) {
-		return is_door_close(character.map, p.door, character.real_x, character.real_y)
-			&& can_use_door(character.map, p.door, character.real_x, character.real_y);
-	}
-	return Math.hypot(p.at.x - character.real_x, p.at.y - character.real_y) < TRANSPORTER_REACH;
+	if (p.door) return door_in_reach(character.map, p.door, character.real_x, character.real_y);
+	return transporter_in_reach(character.map, character.real_x, character.real_y);
 }
 
 function passage_step(goal) {

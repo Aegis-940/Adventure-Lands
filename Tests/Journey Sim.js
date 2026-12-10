@@ -1,4 +1,4 @@
-// Cross-map journey simulation: the real smarter_move() plans, the game's own smart_move_logic() executes, every step is checked with can_move.
+// Cross-map journey simulation: the real smarter_move() plans, the game's own smart_move_logic() executes, every step is checked with can_move, a transport is accepted on the server's own reach (112px from a door's spawn, 160px from the transporter).
 //   node "Tests/Journey Sim.js" <map> <x> <y> <to map> <to x> <to y> [speed] [town]
 const path = require("path");
 const vm = require("vm");
@@ -51,8 +51,8 @@ const DT = 100;
 			const tr = S.transports.shift();
 			const ok = run(`(function(t){
 				const def = G.maps[character.map];
-				const door = (def.doors || []).find(d => d[4] === t.to && (d[5] || 0) === t.s && is_door_close(character.map, d, character.real_x, character.real_y));
-				const npc = (def.npcs || []).find(n => n.id === "transporter" && n.position && Math.hypot(n.position[0] - character.real_x, n.position[1] - character.real_y) <= 75);
+				const door = (def.doors || []).find(d => d[4] === t.to && (d[5] || 0) === t.s && Math.hypot(def.spawns[d[6]][0] - character.real_x, def.spawns[d[6]][1] - character.real_y) < 112);
+				const npc = (def.npcs || []).find(n => n.id === "transporter" && n.position && G.npcs.transporter.places[t.to] === t.s && Math.hypot(n.position[0] - character.real_x, n.position[1] - character.real_y) < 160);
 				if (!door && !npc) return false;
 				const s = G.maps[t.to].spawns[t.s];
 				Object.assign(parent.character, { map: t.to, in: t.to, x: s[0], y: s[1], real_x: s[0], real_y: s[1], going_x: s[0], going_y: s[1], moving: false });
