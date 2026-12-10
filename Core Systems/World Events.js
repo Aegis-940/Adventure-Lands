@@ -137,7 +137,7 @@ function event_spot_step(event_type, boss) {
 	const entry = EVENT_LOCATIONS.find(e => e.name === event_type);
 	if (!event_spot_wanted(entry, boss)) return false;
 	if (character.moving && Math.hypot(character.going_x - entry.spot.x, character.going_y - entry.spot.y) <= EVENT_SPOT_RADIUS) return true;
-	return local_move(entry.spot.x, entry.spot.y);
+	return route_to(entry.spot);
 }
 
 function pursued_boss() {

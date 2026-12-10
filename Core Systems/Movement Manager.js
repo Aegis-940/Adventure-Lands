@@ -23,11 +23,24 @@ function step_to(p, tolerance) {
 	return local_move(p.x, p.y);
 }
 
+const ROUTE_SLOP = 2;
+
+function route_to(p) {
+	if (local_move(p.x, p.y)) return true;
+	const next = nav_next_point(character.map, { x: character.real_x, y: character.real_y }, p);
+	if (!next) return false;
+	step_to(next.point, ROUTE_SLOP);
+	return true;
+}
+
 function engage_on_foot(target, engage_step) {
 	if (engage_step) return engage_step(target);
 	if (is_in_range(target, "attack")) return;
-	const stand = engage_point(target);
-	local_move(stand.x, stand.y);
+	route_to_engage(target);
+}
+
+function route_to_engage(target) {
+	return route_to(engage_point(target)) || route_to({ x: target.x, y: target.y });
 }
 
 function standoff_point(target, reach) {

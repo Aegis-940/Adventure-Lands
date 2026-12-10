@@ -51,34 +51,11 @@ function warrior_reposition_scorer() {
 	};
 }
 
-var WARRIOR_DETOUR_DIRECTIONS = 16;
-var WARRIOR_DETOUR_RADII = [80, 160, 320];
-var WARRIOR_DETOUR_ARRIVE = 10;
-var WARRIOR_DETOUR_SEARCH_MS = 1000;
 var WARRIOR_REGOAL_PX = 8;
 
 var SWAP_TRICK_MIN_GAP = 4;
 var SWAP_TRICK_EDGE_GAP = 12;
 var WARRIOR_CHASE_GAP = 20;
-
-var _warrior_detour = null;
-var _warrior_detour_at = 0;
-
-function warrior_detour_point(goal) {
-	let best = null;
-	for (const r of WARRIOR_DETOUR_RADII) {
-		for (let i = 0; i < WARRIOR_DETOUR_DIRECTIONS; i++) {
-			const a = (2 * Math.PI * i) / WARRIOR_DETOUR_DIRECTIONS;
-			const x = character.real_x + Math.cos(a) * r;
-			const y = character.real_y + Math.sin(a) * r;
-			if (!can_move_to(x, y)) continue;
-			if (!can_move({ map: character.map, x, y, going_x: goal.x, going_y: goal.y, base: character.base })) continue;
-			const cost = r + Math.hypot(goal.x - x, goal.y - y);
-			if (!best || cost < best.cost) best = { x, y, cost };
-		}
-	}
-	return best;
-}
 
 function engage_point(target) {
 	const gap = Math.min(SWAP_TRICK_EDGE_GAP, character.range / 2);
@@ -94,26 +71,7 @@ function heading_to(goal) {
 function warrior_close_in(target) {
 	const goal = engage_point(target);
 	if (heading_to(goal)) return;
-
-	if (local_move(goal.x, goal.y)) {
-		_warrior_detour = null;
-		return;
-	}
-
-	if (_warrior_detour
-		&& Math.hypot(character.x - _warrior_detour.x, character.y - _warrior_detour.y) <= WARRIOR_DETOUR_ARRIVE) {
-		_warrior_detour = null;
-	}
-
-	if (!_warrior_detour) {
-		const now = Date.now();
-		if (now - _warrior_detour_at < WARRIOR_DETOUR_SEARCH_MS) return;
-		_warrior_detour_at = now;
-		_warrior_detour = warrior_detour_point(goal);
-		if (!_warrior_detour) return;
-	}
-
-	if (!character.moving) walk(_warrior_detour.x, _warrior_detour.y);
+	route_to_engage(target);
 }
 
 function warrior_clear_overlap(target) {
