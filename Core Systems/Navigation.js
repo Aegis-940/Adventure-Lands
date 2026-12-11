@@ -343,29 +343,38 @@ function nav_reachable(grid, from) {
 	return seen;
 }
 
-function npc_stand(map, id) {
-	const key = `${map}|${id}`;
+function nav_stand(map, at) {
+	const key = `${map}|${Math.round(at.x)},${Math.round(at.y)}`;
 	if (_route_stands[key] !== undefined) return _route_stands[key];
-	const npc = (G.maps[map].npcs || []).find(n => n.id === id && n.position);
+	const grid = nav_grid(map);
+	const spawn = G.maps[map].spawns[0];
+	const seen = nav_reachable(grid, { x: spawn[0], y: spawn[1] });
 	let best = null;
-	if (npc) {
-		const at = { x: npc.position[0], y: npc.position[1] };
-		const grid = nav_grid(map);
-		const spawn = G.maps[map].spawns[0];
-		const seen = nav_reachable(grid, { x: spawn[0], y: spawn[1] });
-		let best_d = ROUTE_TRANSPORTER_REACH;
-		for (let i = 0; i < seen.length; i++) {
-			if (!seen[i]) continue;
-			const q = nav_cell_point(grid, i);
-			const d = Math.hypot(q.x - at.x, q.y - at.y);
-			if (d < best_d) {
-				best_d = d;
-				best = { map, x: q.x, y: q.y, npc: at };
-			}
+	let best_d = ROUTE_TRANSPORTER_REACH;
+	for (let i = 0; i < seen.length; i++) {
+		if (!seen[i]) continue;
+		const q = nav_cell_point(grid, i);
+		const d = Math.hypot(q.x - at.x, q.y - at.y);
+		if (d < best_d) {
+			best_d = d;
+			best = { map, x: q.x, y: q.y };
 		}
 	}
 	_route_stands[key] = best;
 	return best;
+}
+
+function npc_stand(map, id) {
+	const npc = (G.maps[map].npcs || []).find(n => n.id === id && n.position);
+	if (!npc) return null;
+	const at = { x: npc.position[0], y: npc.position[1] };
+	const stand = nav_stand(map, at);
+	return stand && { map, x: stand.x, y: stand.y, npc: at };
+}
+
+function nav_destination(map, at) {
+	if (nav_snaps(nav_grid(map), at).length) return { map, x: at.x, y: at.y };
+	return nav_stand(map, at) || { map, x: at.x, y: at.y };
 }
 
 function transporter_stand(map) {

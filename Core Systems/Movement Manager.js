@@ -76,8 +76,9 @@ let _route = null;
 function smarter_move(destination, on_done, options = {}) {
 	if (_route) _route.complete(false, "interrupted");
 	return new Promise((resolve, reject) => {
+		const target = nav_destination(destination.map || character.map, destination);
 		const r = {
-			map: destination.map || character.map, x: destination.x, y: destination.y,
+			map: target.map, x: target.x, y: target.y,
 			radius: options.radius || 10, town: !!options.town,
 			deadline: Date.now() + (options.timeout || 120000), sent: null, replanned_at: 0,
 		};
