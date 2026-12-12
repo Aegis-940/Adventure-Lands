@@ -6,7 +6,7 @@
 var BANK_POSITION_TOLERANCE = 10;
 
 var UPGRADE_PROFILE = {
-	pouchbow:     { scroll0_until: 0, scroll1_until: 8, scroll2_until: 9, primling_from: 7, primling_budget: 1200, later_after: 830, later_primling_from: 8, max_level: 9 },
+	pouchbow:     { scroll0_until: 3, scroll1_until: 8, scroll2_until: 9, primling_from: 8, primling_budget: 1200, max_level: 9 },
 	fireblade:    { scroll0_until: 0, scroll1_until: 7, scroll2_until: 10, primling_from: 6, grace_from: 8, max_level: 9 },
 	firebow:      { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 6, max_level: 8 },
 	firestaff:    { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 7, max_level: 8 },
@@ -67,7 +67,7 @@ var COMBINE_PROFILE = {
 };
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// PRIMLING BUDGET — a profile's primling_budget caps what its rolls spend, from later_primling_from once later_after are gone
+// PRIMLING BUDGET — a profile's primling_budget caps what its rolls spend
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 function primlings_spent(name) {
@@ -78,9 +78,6 @@ function count_primling(name, profile) {
 	const spent = storage_read("AL_primlings_spent") || {};
 	spent[name] = (spent[name] || 0) + 1;
 	storage_write("AL_primlings_spent", spent);
-	if (spent[name] === profile.later_after) {
-		log_msg("event", `🙏 ${name}: ${spent[name]} primlings spent, primlings from +${profile.later_primling_from} now.`);
-	}
 	if (spent[name] === profile.primling_budget) {
 		log_msg("event", `🙏 ${name}: primling budget of ${profile.primling_budget} spent.`);
 	}
@@ -88,10 +85,8 @@ function count_primling(name, profile) {
 
 function wants_primling(profile, item) {
 	if (profile.primling_from === undefined) return false;
-	if (profile.primling_budget === undefined) return item.level >= profile.primling_from;
-	const spent = primlings_spent(item.name);
-	const from = spent >= profile.later_after ? profile.later_primling_from : profile.primling_from;
-	return spent < profile.primling_budget && item.level >= from;
+	if (item.level < profile.primling_from) return false;
+	return profile.primling_budget === undefined || primlings_spent(item.name) < profile.primling_budget;
 }
 
 function primling_budget_status() {

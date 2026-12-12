@@ -1233,7 +1233,7 @@ Riff's default gear and his gathering tools are equipment sets (`default`, `rod`
 
 ### `Merchant Upgrading.js` — scroll a grade above
 
-Every `UPGRADE_PROFILE` uses scroll1 from +0 (`scroll0_until: 0`). The server treats a scroll of higher grade than the item as "high": the chance becomes `p×1.2 + 0.01`, the cap rises to `min(p0+0.36, 3×p0)`, and the item gains 0.4 grace, which it carries to every later level. Scroll0 on a grade-0 item gets none of that, and how far above the item the scroll is makes no difference: scroll2 at +0 scored the same as scroll1. Simulated over the profiles (2026-10-13), scroll1 from +0 instead of scroll0 raised yield 24% for pouchbow and wingedboots to +9, ~50% for coat and pants to +8, 17% for hbow and quiver, 8–9% for broom and cave_mothsteps. The reverse doesn't pay: scroll1 instead of scroll2 at pouchbow's +8 (grade 1) dropped +10s from 4.9 to 3.3 per 10k.
+Every `UPGRADE_PROFILE` uses scroll1 from +0 (`scroll0_until: 0`), except `sshield` and `pouchbow`, where copies are cheap and gold binds (their own sections). The server treats a scroll of higher grade than the item as "high": the chance becomes `p×1.2 + 0.01`, the cap rises to `min(p0+0.36, 3×p0)`, and the item gains 0.4 grace, which it carries to every later level. Scroll0 on a grade-0 item gets none of that, and how far above the item the scroll is makes no difference: scroll2 at +0 scored the same as scroll1. Simulated over the profiles (2026-10-13), scroll1 from +0 instead of scroll0 raised yield 24% for pouchbow and wingedboots to +9, ~50% for coat and pants to +8, 17% for hbow and quiver, 8–9% for broom and cave_mothsteps. The reverse doesn't pay: scroll1 instead of scroll2 at pouchbow's +8 (grade 1) dropped +10s from 4.9 to 3.3 per 10k.
 
 The fireblade profile is tuned for +9s per gold, using scroll2 and primlings at most (2026-11-11, the user's call). The simulation was 3M blades per setting, with the lucky slot, stopping at +9, and costs of 96k per blade, 40k per scroll1, 1.6M per scroll2 and 480k per primling. Scroll2 from +7 instead of +6 (`scroll1_until: 7`) costs ~380M per +9 against ~445M: scroll2 on the +6→+7 roll only lifts the share reaching +7 from 5.7% to 6.9%, and it took scroll2s per +9 from ~126 to ~47. Primlings from +6 is the best start (from +5: 404M, from +7: 445M, none: 661M). The grace top-up from +8 is neutral on gold (380M against 385M without) and gives more +9s per blade (1.53 against 1.37 per 1000). The trade is +9s per blade: the old profile got 1.94 per 1000. If blades ever bind instead of gold, the most per blade is ~22 per 1000, with scroll2 and a primling on every roll and grace to the cap from +5, at ~950M per +9.
 
@@ -1278,22 +1278,23 @@ The extra +9 per extra primling falls with each level down (0.037 for +7, 0.019 
 
 ### `Merchant Upgrading.js` — pouchbows to +9 on a primling budget
 
-Pouchbows are crafted (bow + Pouch of Poof + 180k) and taken to +9, the most +9s from a budget of 8b and 1,200 primlings (the user's call, 12-12; a +10 version went live and was turned back to +9 the same day). The user holds 18,000+ pouches and can get more, so pouches are free and gold and primlings bind together. Simulated with the server's formula, the lucky slot, the `ugrace` stacks and level-by-level batches of 30 (scratch `pouchsim.js`, `sim2.js`–`sim5.js`), per +9:
+Pouchbows are crafted (bow + Pouch of Poof + 180k) and taken to +9, the most +9s from a budget of 8b and 1,200 primlings with one fixed setting (the user's call, 12-12, after a +10 version and a +7-then-+8 switch went live and were dropped the same day). The user holds 18,000+ pouches and can get more, so pouches are free and gold binds, then primlings. Simulated with the server's formula, the lucky slot, the `ugrace` stacks and level-by-level batches of 30, as one campaign until 8b is spent (scratch `pouchsim.js`, `sim2.js`–`sim6.js`; ranges are the realm's `S.ugrace` at nothing but Riff's own failures, and high from +8):
 
-| Primlings on rolls from | Gold | Primlings | Pouches |
+| Setting | +9s | Primlings | Pouches |
 |---|---|---|---|
-| +4 | 18M | 71 | 23 |
-| +6 | 27M | 33 | 42 |
-| +7 | 43M | 16 | 79 |
-| +8 | 78M | 5 | 159 |
-| none | 146M | 0 | 297 |
+| **scroll0 to +3, primling on +8→+9 only** | **109–136** | 580–620 | ~22,300 |
+| scroll0 to +2, primling on +8 | 105–131 | 550–590 | ~19,700 |
+| scroll1 from +0, primling on +8 | 100–121 | 510–545 | ~16,200 |
+| scroll0 to +4, primling on +8 | 102–132 | 555–600 | ~26,800 |
+| scroll0 to +3, primlings on +7 and +8 | 110–132 | 1,200 (runs out) | ~21,600 |
+| scroll1 from +0, primlings on +7 and +8 | 107–123 | 1,200 (runs out) | ~15,600 |
+| no primlings | 57–64 | 0 | ~16,200 |
 
-Run as one campaign until 8b is spent, primlings from +7 and then from +8 is best with the switch at ~830 primlings: 124 +9s (realm `S.ugrace` at nothing but Riff's own failures) to 142 (high from +8) from ~15,800 pouches, against 101–121 from +8 throughout and 108–122 from +7 until the budget runs out. The profile carries it: `primling_from: 7` until `later_after` (830) primlings are spent, then `later_primling_from: 8`, and none past `primling_budget` (1,200). `wants_primling()` decides per roll in `upgrade_slot()`, and `count_primling()` counts each primling roll sent in localStorage `AL_primlings_spent` (per item name, so a reload keeps it), with an `event` line at the switch and at the budget. `primling_budget_status()` and `primling_budget_reset("pouchbow")` in Riff's console. Past the budget the crafting runs on without primlings (146M per +9) until the Crafting target is turned off.
+Scroll1 at +0 to +2 buys only its 0.4 "high" grace on rolls that pass anyway, at 40k against 1k a roll on every pouch, so once copies are free scroll0 there pays; from +3 (70%) the high bonus is worth the scroll. The primling on the +8→+9 roll is the most +9s per primling, and the setting stays well inside 1,200, so nothing switches. Two variants ended up behind it: grace offerings before the +8 roll (one: about the same with twice the primlings; two: runs out and loses ~10%), and a mid-run switch from primlings on +7 and +8 to +8 alone (124–142 +9s at ~15,800 pouches, but the user wanted one setting).
 
-What was ruled out:
-- **Primordial Essence** (`offering`, 27.4M from Garwyn, two grades above the item below +8) lifts the +7→+8 roll from 45% to 61%, but at 27.4M a roll every placement costs more gold per +9 than no offering (205M with it on +8 alone, against 146M).
-- **Scroll0 on the +0 and +1 rolls** saves ~3% gold on the +8 part but takes ~16% more pouches, and Riff's time is the next limit (~10-20s of rolling per pouch with massproduction alone).
-- **Grace top-ups** before the +8 roll: ~40 primlings for ~10M less gold per +9, where primlings from +7 save ~38M for ~11.
+`primling_budget: 1200` still caps it: `wants_primling()` decides per roll in `upgrade_slot()`, and `count_primling()` counts each primling roll sent in localStorage `AL_primlings_spent` (per item name, so a reload keeps it), with an `event` line when the budget is spent. `primling_budget_status()` and `primling_budget_reset("pouchbow")` in Riff's console. Past 8b the crafting runs on until the Crafting target is turned off. ~22,000 pouches is about two days of Riff's rolling.
+
+Ruled out as well: **Primordial Essence** (`offering`, 27.4M from Garwyn) costs more gold per +9 wherever it goes (205M with it on +8 alone, against 146M with no offering).
 
 **+10 and beyond, for later.** At +9 the bow is grade 2. A +10 roll succeeds 3.5-3.8% of the time with scroll2 alone, 4.8-5.3% with a primling and 5.5-5.8% with Essence, so ~20 +9s per +10. Essence on that roll pays only from ~16b per 1,200 primlings, and without a primling it is better than nothing (~3.0b against ~3.9b per +10). Rolling the +9s together in batches of 40 gives ~5% more +10s than one at a time (the `ugrace` stack). From +10 it is grade 3: scroll3 (480M) on every roll, ~15-21% for +11 and ~12-16% for +12, so a +11 is ~5-6 +10s and ~2.5b of scroll3, and a +12 about seven +11s.
 
