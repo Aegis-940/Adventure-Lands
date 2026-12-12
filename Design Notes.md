@@ -1276,6 +1276,25 @@ During the Halloween event (from 10-17) Riff buys ~150–200 ololipops a day and
 
 The extra +9 per extra primling falls with each level down (0.037 for +7, 0.019 for +6, 0.013 for +5, 0.008 for +4), and grace to the cap at +8 earns only ~0.007, which is why the push's `grace_to_cap()` is the wrong spend here. From +5 the demand is ~310 a day against 250, and `upgrade_pass()` goes level by level upward, so the +5 rolls take the primlings first and the +6–+8 copies, where a primling is worth most, are the ones skipped. From +6 the demand is ~130–145 a day and never runs out. The surplus is spent by switching to `primling_from: 5` by hand while Riff holds more than ~500 primlings, and back to 6 at ~100: about two thirds of the +5 rolls then get one, the optimum for 1.4 primlings per ololipop (~70–78 +9s over the event, against ~52 from +6 throughout).
 
+### `Merchant Upgrading.js` — pouchbows to +9 when only primlings bind
+
+Pouchbows are crafted (bow + Pouch of Poof + 180k) and taken to +9, the stockpile for a later +10/+11 (the user's call, 12-12). The user holds 18,000+ pouches, can get more, and makes over 1b gold a day, so primlings are the only scarce input: the stretch budget was 8b and 1,000 primlings. Simulated with the server's formula, the lucky slot and level-by-level batches of 30 (scratch `pouchsim.js`, `sim3.js`), per +9:
+
+| Primlings on rolls from | Gold | Primlings | Pouches |
+|---|---|---|---|
+| +4 | 18M | 71 | 23 |
+| +6 | 27M | 33 | 42 |
+| +7 | 43M | 16 | 79 |
+| +8 | 78M | 5 | 159 |
+| none | 146M | 0 | 297 |
+
+The best mix for 8b and 1,000 primlings is `primling_from: 7` for ~37 +9s (~600 primlings, ~1.6b), then `primling_from: 8` for ~82 more (~400 primlings, ~6.4b): ~119 +9s from ~16,000 pouches, against ~31 at the old `primling_from: 6`, which ran out of primlings at ~1.3k pouches. So the switch to 8 is by hand, once ~600 primlings have gone. What was ruled out:
+- **Primordial Essence** (`offering`, 27.4M from Garwyn, two grades above the item below +8) lifts the +7→+8 roll from 45% to 61%, but at 27.4M a roll every placement costs more gold per +9 than no offering (205M with it on +8 alone, against 146M).
+- **Scroll0 on the first levels** saves ~5% gold but takes 15-30% more pouches, and Riff's time is the next limit (~10-20s of rolling per pouch with massproduction alone).
+- **Grace top-ups** before the +8 roll: ~40 primlings for ~10M less gold per +9, where `primling_from: 7` saves ~38M for ~11.
+
+**+10 and beyond.** At +9 the bow is grade 2: scroll2 alone is ~2.4-3.1%, with a primling ~3.5-4.6% (cap 4.8%), so ~25 +9s per +10. A primling on that roll saves ~11 +9s per +10 for ~27 primlings and is worth it; topping grace up first (~14 primlings a roll for under a point) is not. Rolling now or later is the same expectation, and one batch later is slightly better (each failure stacks `ugrace` for the next roll), so the profile stops at +9. From +10 it is grade 3: scroll3 (480M) on every roll, ~15-21% for +11 and ~12-16% for +12, so a +11 is ~5-6 +10s (~140 +9s) and ~2.5b of scroll3, and a +12 about seven +11s.
+
 ### `Merchant Upgrading.js` — upgrade target
 
 The settings window's Upgrading toggle carries a target: an item, a level m and a count n (`upgrade_target()`, localStorage `AL_merchant_upgrade_target`/`_level`/`_count`). While fewer than n copies at +m or above are held (bag and bank, `upgrade_target_open()`), each upgrade run works the target before the `UPGRADE_PROFILE` items. The profile pass skips the target's name until it is met, then upgrades it as before if it has a profile.
