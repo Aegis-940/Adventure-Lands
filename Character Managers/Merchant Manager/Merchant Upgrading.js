@@ -6,7 +6,7 @@
 var BANK_POSITION_TOLERANCE = 10;
 
 var UPGRADE_PROFILE = {
-	pouchbow:     { scroll0_until: 0, scroll1_until: 8, scroll2_until: 10, primling_from: 7, primling_budget: 1200, later_after: 740, later_primling_from: 8, essence_fallback_from: 9, max_level: 10 },
+	pouchbow:     { scroll0_until: 0, scroll1_until: 8, scroll2_until: 9, primling_from: 7, primling_budget: 1200, later_after: 830, later_primling_from: 8, max_level: 9 },
 	fireblade:    { scroll0_until: 0, scroll1_until: 7, scroll2_until: 10, primling_from: 6, grace_from: 8, max_level: 9 },
 	firebow:      { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 6, max_level: 8 },
 	firestaff:    { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 7, max_level: 8 },
@@ -92,10 +92,6 @@ function wants_primling(profile, item) {
 	const spent = primlings_spent(item.name);
 	const from = spent >= profile.later_after ? profile.later_primling_from : profile.primling_from;
 	return spent < profile.primling_budget && item.level >= from;
-}
-
-function wants_essence(profile, item) {
-	return item.level >= profile.essence_fallback_from && !wants_primling(profile, item);
 }
 
 function primling_budget_status() {
@@ -537,12 +533,9 @@ async function upgrade_slot(i, profile, needed) {
 		log_msg("warn", `${item.name} (level ${item.level}): proceeding with best-effort grace (not confirmed capped).`);
 	}
 
-	const offering = wants_primling(profile, item) ? "offeringp" : wants_essence(profile, item) ? ESSENCE_KIT.offering : null;
-	if (offering === ESSENCE_KIT.offering && inventory_slot(offering) === null) {
-		return await buy_scrolls(offering, needed, `upgrading ${item.name} (level ${item.level})`) ? "wait" : "end";
-	}
+	const offering = wants_primling(profile, item) ? "offeringp" : null;
 	if (offering !== null && inventory_slot(offering) === null) {
-		log_msg("info", `Skipping ${item.name} (level ${item.level}): No ${offering} found for upgrade requiring it.`);
+		log_msg("info", `Skipping ${item.name} (level ${item.level}): No offeringp found for upgrade requiring it.`);
 		return "skip";
 	}
 
