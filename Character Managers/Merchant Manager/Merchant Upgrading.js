@@ -6,7 +6,7 @@
 var BANK_POSITION_TOLERANCE = 10;
 
 var UPGRADE_PROFILE = {
-	pouchbow:     { scroll0_until: 0, scroll1_until: 8, scroll2_until: 9, primling_from: 7, max_level: 9 },
+	pouchbow:     { scroll0_until: 0, scroll1_until: 8, scroll2_until: 10, primling_from: 7, primling_budget: 1200, later_after: 740, later_primling_from: 8, essence_fallback_from: 9, max_level: 10 },
 	fireblade:    { scroll0_until: 0, scroll1_until: 7, scroll2_until: 10, primling_from: 6, grace_from: 8, max_level: 9 },
 	firebow:      { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 6, max_level: 8 },
 	firestaff:    { scroll0_until: 0, scroll1_until: 6, scroll2_until: 10, primling_from: 7, max_level: 8 },
@@ -65,6 +65,54 @@ var COMBINE_PROFILE = {
 	cloverstud:  { scroll0_until: 0, scroll1_until: 1, scroll2_until: 6, primling_from: 1, max_level: 2 },
 	wbookhs:     { scroll0_until: 0, scroll1_until: 1, scroll2_until: 6, primling_from: 0, max_level: 2 },
 };
+
+// --------------------------------------------------------------------------------------------------------------------------------- //
+// PRIMLING BUDGET — a profile's primling_budget caps what its rolls spend, from later_primling_from once later_after are gone
+// --------------------------------------------------------------------------------------------------------------------------------- //
+
+function primlings_spent(name) {
+	return (storage_read("AL_primlings_spent") || {})[name] || 0;
+}
+
+function count_primling(name, profile) {
+	const spent = storage_read("AL_primlings_spent") || {};
+	spent[name] = (spent[name] || 0) + 1;
+	storage_write("AL_primlings_spent", spent);
+	if (spent[name] === profile.later_after) {
+		log_msg("event", `🙏 ${name}: ${spent[name]} primlings spent, primlings from +${profile.later_primling_from} now.`);
+	}
+	if (spent[name] === profile.primling_budget) {
+		log_msg("event", `🙏 ${name}: primling budget of ${profile.primling_budget} spent.`);
+	}
+}
+
+function wants_primling(profile, item) {
+	if (profile.primling_from === undefined) return false;
+	if (profile.primling_budget === undefined) return item.level >= profile.primling_from;
+	const spent = primlings_spent(item.name);
+	const from = spent >= profile.later_after ? profile.later_primling_from : profile.primling_from;
+	return spent < profile.primling_budget && item.level >= from;
+}
+
+function wants_essence(profile, item) {
+	return item.level >= profile.essence_fallback_from && !wants_primling(profile, item);
+}
+
+function primling_budget_status() {
+	const status = {};
+	for (const name in UPGRADE_PROFILE) {
+		const profile = UPGRADE_PROFILE[name];
+		if (profile.primling_budget === undefined) continue;
+		status[name] = { spent: primlings_spent(name), budget: profile.primling_budget };
+	}
+	return status;
+}
+
+function primling_budget_reset(name) {
+	const spent = storage_read("AL_primlings_spent") || {};
+	delete spent[name];
+	storage_write("AL_primlings_spent", spent);
+}
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
 // GRACE
@@ -489,24 +537,25 @@ async function upgrade_slot(i, profile, needed) {
 		log_msg("warn", `${item.name} (level ${item.level}): proceeding with best-effort grace (not confirmed capped).`);
 	}
 
-	let offering_slot = null;
-	if (profile.primling_from !== undefined && item.level >= profile.primling_from) {
-		offering_slot = inventory_slot("offeringp");
-		if (offering_slot === null) {
-			log_msg("info", `Skipping ${item.name} (level ${item.level}): No offeringp found for upgrade requiring it.`);
-			return "skip";
-		}
+	const offering = wants_primling(profile, item) ? "offeringp" : wants_essence(profile, item) ? ESSENCE_KIT.offering : null;
+	if (offering === ESSENCE_KIT.offering && inventory_slot(offering) === null) {
+		return await buy_scrolls(offering, needed, `upgrading ${item.name} (level ${item.level})`) ? "wait" : "end";
+	}
+	if (offering !== null && inventory_slot(offering) === null) {
+		log_msg("info", `Skipping ${item.name} (level ${item.level}): No ${offering} found for upgrade requiring it.`);
+		return "skip";
 	}
 
 	if (!character.q.upgrade) {
 		use_mass_production(item.level);
 		try {
-			await upgrade_in_lucky_slot(i, inventory_slot(scrollname), offering_slot === null ? null : inventory_slot("offeringp"));
+			await upgrade_in_lucky_slot(i, inventory_slot(scrollname), offering === null ? null : inventory_slot(offering));
 		} catch (e) {
 			catcher(e, `upgrade_slot: ${item.name} (level ${item.level})`);
 			upgrade_failed_slots.add(i);
 			return "failed";
 		}
+		if (offering === "offeringp" && profile.primling_budget !== undefined) count_primling(item.name, profile);
 	}
 
 	while (character.q.upgrade) {
@@ -750,3 +799,8 @@ async function auto_upgrade(abandoned) {
 	await sell_items();
 	await bank_items();
 }
+
+console_api({
+	primling_budget_status: "primlings each budgeted upgrade profile has spent, against its budget",
+	primling_budget_reset: "primling_budget_reset(\"pouchbow\"): start a profile's primling budget again",
+});
