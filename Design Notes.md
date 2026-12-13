@@ -651,6 +651,8 @@ The one file that changes what is worn: equipment sets, the single `batch_equip(
 
 **Slot intent.** Every swap sent is recorded per slot for 1.5s (`slot_in_flight()`/`slot_intent()`), and `is_set_equipped()` reads that intent. So the rules loop never re-sends a swap from a stale inventory view; re-sending used stale indices and flipped the orb straight back.
 
+**A worn copy at the wrong level.** `is_set_equipped()` reads the planned view (`equip_view()`), and a worn item whose level doesn't match the set still counts as equipped, with the "worn at lvl … Fix the set definition" warning, so a stale level in a set doesn't churn. That holds only while no copy at the set's level is in the bag. Once one is, the set counts as not equipped and the planner swaps it in. Before 2026-12-13 the level was ignored outright: Myras kept her rabbit's foot +1 on with the +2 in her bag, because `orb_luck` (which asks for +2) always read as equipped.
+
 **Reply alignment.** `emit_equip_ops()` queues a reply deferred for every op so the server's FIFO replies stay aligned.
 
 **The sent view.** Every planner (`equip_plan()`, `batch_equip()`) starts from the sent view (`equip_view()`): the inventory the server will hold once every equip/unequip we have sent is answered. It is counted off `game_response` replies per event (the server sends the `player` update before the reply), with a 1.5s backstop. A bare `place: "equip"` reply only counts when `failed` (the failed form of an `equip_batch`). Potions are answered under `equip` too, and counting them settled swaps that had not landed. Matching the live inventory is no landing signal, because a swap and its restore end where they started.
@@ -1108,6 +1110,8 @@ The reposition scorer and the farm step that keeps him engaged. He targets anyth
 
 **The weapon is valued against what is in reach now.** `resolve_warrior_weapon()` values each set against the monsters in his attack range, found fresh on every call (`attackable_monsters()` over `find_monsters_in_cleave_range()`), not against the combat cache. With nothing in reach it keeps the set he is wearing (`weapon_set_to_restore()`, passed as `forced`). It used to filter `cache.monsters_in_cleave_range`, which only refreshes while the action loop runs, and fell back to `[cache.target]` when the filter came up empty. While the party moved, the combat loop paused, the cache froze, and the chooser valued the sets against one stale target with no neighbours. That always favoured `single`, so he walked into every pack in the fireblades (12-03: 19s of identical values, 13 cached monsters, none in reach). `warrior_weapon_pool()` keeps the target fallback for the reposition scorer.
 
+**Earrings are two one-item rules.** `earring_crypt` (cearring +3 in earring1) and `earring_hex` (Mummy's Hex +1 in earring2). Each set holds one item, so each goes on as soon as it is in the bag, and neither waits on the other (`apply_equipment_rule()` skips a set until all of its items are held).
+
 ---
 
 ## Healer (Myras)
@@ -1344,16 +1348,6 @@ The Witch's Cipher (guide `event-witchcipher`; client `js/witch_cipher.js`). Dur
 - **Ingredients** stay in his bag (`CONFIG.do_not_bank`): `brew()` takes them from the inventory, and a bank trip would eat into the brewing phase; four stacks in a 42-slot bag. The fighters gather them in the round's first 20 minutes (`Cipher Gathering.js`) and they reach him with the rest of the loot. Knocks give some, and while idle at home he buys listings from stands in view at up to 25,000 each, up to 50 of each, one listing every 15s (`buy_cipher_ingredients()`). He skips buy listings (`b`) and giveaways (`giveaway`): the server refuses both with `sneaky`, and before 12-03 he tried a giveaway every 15s. A listing that sells or a stand that closes between his look and his buy (`item_gone`, `seller_gone`, `insufficient_q`, `CIPHER_BUY_RACES`) is a lost race, not a fault, so it goes to the debug log instead of `catcher()`.
 - **Parcels** are banked, not opened: their open table is mostly potions and scrolls, and the Witch's recipes need 30-50 each plus a gold ingot and 2-4M gold (Crooked Key earrings, Black Cat's Bell, Laughing Grimoire, Witchlight Mantle, Hexweave Gloves, Candlewick Boots, Patchwork Buckler, Nightmarket Sash).
 - One ⚙️ toggle, Merchant → Witch's Cipher.
-
-### `Merchant Hex Run.js` — temporary
-
-`hex_upgrade_run()` in Riff's console, a one-off added 2026-12-13: rabbit's foot +2 from the bank to Myras (her +1 comes back with her loot), crypt earring +3 to Ulric, and three Mummy's Hex +0 (two from the bank, the one Ulric wears) compounded to +1 for him. Like the lolipop push, the call only sets `hex_run.active`; the task loop runs it as `hex_run`, after banking. It is not persisted: every step reads Riff's bag, so calling it again after a reload or a stop carries on from wherever it got to. Delete the file, its Bootstrapper line and its task-loop entries once it has run.
-
-**The compound** (`node/server.js`, `socket.on("compound")`; checked 2026-12-13). `mummyhex` has grades `[0,0,6,7]`, so at +0 it is already grade 2: it takes `cscroll2` (9.2M), and the base odds are `G.compounds[2][1]` = 80%. Offerings: a primling (one grade below) gives `0.8 × 1.15 + 0.027 × (Σ item grace + 0.5 + p.ograce)`, about 93% before `ograce`, which rises 0.4 on every failed compound and decays on success, so only the server knows it. An Essence (`offering`, the same grade) gives `0.8 × 1.36`, capped at 100%. A grace offering doesn't help, because the server refuses offering-only upgrades on compound items (`!item_def.upgrade`). `cscroll3` would also reach 100% with a primling, but costs 1.84B. So Riff dry-runs the compound with no offering, then with a primling, and rolls the first that reaches 99.99%. If neither does, he stops and logs the odds, holding the three hexes. `hex_upgrade_run({ essence: true })` adds the Essence as a third try.
-
-**Taking Ulric's hex.** `give_item` is a CM handler on every fighter: it takes the item off through `unequip_slot()` (an Equipment Manager claim at skill priority, so the rules don't race it), unlocks it if locked, and sends it to whoever asked. His +0 is never re-equipped, because `earring_hex` wants +1 and `best_copy()` skips lower levels.
-
-**Ulric's earrings** are two rules, `earring_crypt` (cearring +3, earring1) and `earring_hex` (mummyhex +1, earring2), each one item so that each lands as soon as it arrives. Whichever slot the old molesteeth +2 and hex +0 were in, the end state is the same. The molesteeth that comes off is loose loot and goes to Riff, unless it is locked. Myras's `orb_luck`, `camp_luck` and `dungeon_luck` now want the foot at +2. Until it arrives those sets are unavailable (`camp_gear_held()` matches by name, not level), so her luck loadout is off from the reload to the delivery.
 
 ### `Merchant Lolipop Push.js`
 

@@ -133,7 +133,6 @@
 		"Character Managers/Merchant Manager/Merchant Party.js",
 		"Character Managers/Merchant Manager/Merchant Upkeep.js",
 		"Character Managers/Merchant Manager/Merchant Cipher.js",
-		"Character Managers/Merchant Manager/Merchant Hex Run.js",
 		"Character Managers/Merchant Manager/Merchant Task Loop.js",
 		"Character Managers/Merchant Manager/Merchant.js"]
 	};

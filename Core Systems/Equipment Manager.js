@@ -253,10 +253,13 @@ function is_set_equipped(set_name) {
 	const set = equipment_sets[set_name];
 	if (!set) return false;
 
+	const view = equip_view();
 	return set.every(item => {
 		if (slot_intent(item.slot) !== item.item_name) return false;
-		const worn = character.slots[item.slot];
-		if (worn && worn.name === item.item_name && !level_fits(worn.level, item.level)) warn_worn_level(set_name, item, worn);
+		const worn = view.slots[item.slot];
+		if (!worn || worn.name !== item.item_name || level_fits(worn.level, item.level)) return true;
+		if (view.items.some(it => it && it.name === item.item_name && level_fits(it.level, item.level))) return false;
+		warn_worn_level(set_name, item, worn);
 		return true;
 	});
 }
@@ -343,16 +346,6 @@ async function equip_apply(token, sets) {
 		await equip_set_raw(s);
 	}
 	return equip_holds(token);
-}
-
-function unequip_slot(owner, slot) {
-	const token = equip_claim(owner, EQUIP_PRIORITY.skill);
-	if (!token) return false;
-	const view = equip_view();
-	shadow_unequip(view, slot);
-	emit_equip_ops([{ event: "unequip", payload: { slot } }], view);
-	equip_release(token);
-	return true;
 }
 
 async function equip_once(owner, priority, sets) {
