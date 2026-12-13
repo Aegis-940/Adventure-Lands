@@ -86,5 +86,7 @@ function resolve_warrior_weapon() {
 var EQUIPMENT_RULES = {
 	weapon: { kind: "set", resolve: resolve_warrior_weapon },
 	orb:    { kind: "set", resolve: resolve_warrior_orb },
+	earring_crypt: { kind: "set", resolve: () => "earring_crypt" },
+	earring_hex:   { kind: "set", resolve: () => "earring_hex" },
 };
 

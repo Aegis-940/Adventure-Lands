@@ -9,6 +9,7 @@ var MERCHANT_STATES = {
 	CIPHER: "cipher",
 	TRICK_OR_TREAT: "trick_or_treat",
 	LOLIPOPS: "lolipops",
+	HEX_RUN: "hex_run",
 	UPGRADING: "upgrading",
 	CRAFTING: "crafting",
 	EXCHANGING: "exchanging",
@@ -89,6 +90,7 @@ var PRIORITY_CHECKS = {
 	dead:        { state: MERCHANT_STATES.DEAD,       should_run: () => character.rip },
 	delivering:  { state: MERCHANT_STATES.DELIVERING, should_run: should_run_delivery },
 	banking:     { state: MERCHANT_STATES.BANKING,    should_run: should_run_banking },
+	hex_run:     { state: MERCHANT_STATES.HEX_RUN,    should_run: should_run_hex_run },
 	cipher:      { state: MERCHANT_STATES.CIPHER,     should_run: should_run_cipher },
 	trick_or_treat: { state: MERCHANT_STATES.TRICK_OR_TREAT, should_run: should_run_trick_or_treat },
 	lolipops:    { state: MERCHANT_STATES.LOLIPOPS,   should_run: should_run_lolipop_push },
@@ -115,6 +117,7 @@ async function set_state(state) {
 		case MERCHANT_STATES.CIPHER:     await handle_cipher_state(); break;
 		case MERCHANT_STATES.TRICK_OR_TREAT: await handle_trick_or_treat_state(); break;
 		case MERCHANT_STATES.LOLIPOPS:   await handle_lolipop_state(); break;
+		case MERCHANT_STATES.HEX_RUN:    await handle_hex_run_state(); break;
 		case MERCHANT_STATES.UPGRADING:  await handle_upgrading_state(); break;
 		case MERCHANT_STATES.CRAFTING:   await handle_crafting_state(); break;
 		case MERCHANT_STATES.EXCHANGING: await handle_exchanging_state(); break;

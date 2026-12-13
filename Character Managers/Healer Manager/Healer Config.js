@@ -135,7 +135,7 @@ var equipment_sets = {
 	camp_luck: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
 		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
-		{ item_name: "rabbitsfoot", slot: "orb", level: 1, l: "l" },
+		{ item_name: "rabbitsfoot", slot: "orb", level: 2, l: "l" },
 		{ item_name: "ringofluck", slot: "ring2", level: 2, l: "l" },
 		{ item_name: "cdragon", slot: "chest", level: 0, l: "l" },
 		{ item_name: "spookyamulet", slot: "amulet", level: 3, l: "l" },
@@ -144,7 +144,7 @@ var equipment_sets = {
 	],
 	panic: PANIC_ORB_SET,
 	orb_luck: [
-		{ item_name: "rabbitsfoot", slot: "orb", level: 1, l: "l" },
+		{ item_name: "rabbitsfoot", slot: "orb", level: 2, l: "l" },
 	],
 	orb_fire: [
 		{ item_name: "orboffire", slot: "orb", level: 3, l: "l" },
@@ -182,7 +182,7 @@ var equipment_sets = {
 	dungeon_luck: [
 		{ item_name: "lmace", slot: "mainhand", level: 8, l: "" },
 		{ item_name: "mshield", slot: "offhand", level: 8, l: "l" },
-		{ item_name: "rabbitsfoot", slot: "orb", level: 1, l: "l" },
+		{ item_name: "rabbitsfoot", slot: "orb", level: 2, l: "l" },
 		{ item_name: "cdragon", slot: "chest", level: 0, l: "l" },
 		{ item_name: "cloverstud", slot: "earring1", level: 2, l: "" },
 		{ item_name: "cloverstud", slot: "earring2", level: 2, l: "" },

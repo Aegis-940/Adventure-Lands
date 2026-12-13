@@ -108,6 +108,12 @@ var equipment_sets = {
 	orb: [
 		{ item_name: "talkingskull", slot: "orb", level: 4, l: "l" },
 	],
+	earring_crypt: [
+		{ item_name: "cearring", slot: "earring1", level: 3, l: "" },
+	],
+	earring_hex: [
+		{ item_name: "mummyhex", slot: "earring2", level: 1, l: "" },
+	],
 };
 
 // --------------------------------------------------------------------------------------------------------------------------------- //

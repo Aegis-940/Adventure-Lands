@@ -345,6 +345,16 @@ async function equip_apply(token, sets) {
 	return equip_holds(token);
 }
 
+function unequip_slot(owner, slot) {
+	const token = equip_claim(owner, EQUIP_PRIORITY.skill);
+	if (!token) return false;
+	const view = equip_view();
+	shadow_unequip(view, slot);
+	emit_equip_ops([{ event: "unequip", payload: { slot } }], view);
+	equip_release(token);
+	return true;
+}
+
 async function equip_once(owner, priority, sets) {
 	const token = equip_claim(owner, priority);
 	if (!token) return false;

@@ -3,6 +3,8 @@
   "update_cache": "ok",
   "gear.weapon": null,
   "gear.orb": null,
+  "gear.earring_crypt": "earring_crypt",
+  "gear.earring_hex": "earring_hex",
   "target": "d1",
   "tank": "Myras",
   "goal": {

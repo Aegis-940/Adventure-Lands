@@ -148,7 +148,7 @@ Detail for every non-trivial file is in [`Design Notes.md`](Design%20Notes.md). 
 | Warrior — Ulric | `weapon_burst()` (the per-swing candy-cane swap) in Combat; cleave/agitate/stomp/taunt in Skills (the **Rime Djinn shell stomp** is in `Encounters/Rime Djinn.js`); `warrior_engage_step()` in Movement |
 | Healer — Myras | **The tank.** Pull logic and `effective_aggro_cap()` in Combat; curse/absorb/zap in Skills; the `fight` rule (camp/boss loadouts, luck at the kill) in Equipment |
 | Ranger — Riva | Shot chooser (`shot_apiercing()`, `coop_boss_only()`) in Combat; mark/supershot in Skills |
-| Merchant — Riff | Split into Stand, Inventory, Exchange, Gear, Gathering, Party, Upkeep, Upgrading, Lolipop Push, Crafting, Cipher (the Witch's Cipher as a sniper: he waits at the Witch and brews in one burst once his crack odds reach 90%, or in the day's last 45s; ingredient buying). `Merchant Task Loop.js` **must load last**. `lolipop_push()` (Lolipop Push) is the on-demand ololipop +10 run |
+| Merchant — Riff | Split into Stand, Inventory, Exchange, Gear, Gathering, Party, Upkeep, Upgrading, Lolipop Push, Crafting, Cipher (the Witch's Cipher as a sniper: he waits at the Witch and brews in one burst once his crack odds reach 90%, or in the day's last 45s; ingredient buying). `Merchant Task Loop.js` **must load last**. `lolipop_push()` (Lolipop Push) is the on-demand ololipop +10 run. `hex_upgrade_run()` (Hex Run, temporary) delivers Myras's foot +2 and Ulric's crypt earring +3, and compounds his Mummy's Hex to +1 |
 
 **Tools** (run outside the game)
 

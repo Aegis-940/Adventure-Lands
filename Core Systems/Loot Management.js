@@ -83,6 +83,23 @@ function loose_loot(start) {
 	return out;
 }
 
+async function give_item(name, item_name, level) {
+	const want = { name: item_name, level };
+	const slot = Object.keys(character.slots).find(s => same_item(character.slots[s], want));
+	if (slot && !unequip_slot("give " + item_name, slot)) {
+		log_msg("warn", `Couldn't take off ${item_name}+${level} for ${name}: equipment busy`);
+		return;
+	}
+	const in_bag = () => character.items.findIndex(it => same_item(it, want));
+	if (!await wait_until(() => in_bag() !== -1, 3000, 50)) {
+		log_msg("warn", `No ${item_name}+${level} to give ${name}`);
+		return;
+	}
+	if (character.items[in_bag()].l) await unlock_item(in_bag());
+	await send_item(name, in_bag(), 1);
+	log_msg("event", `🎁 Gave ${item_name}+${level} to ${name}`);
+}
+
 function swap_in_flight() {
 	return equip_transient() || equip_pending();
 }

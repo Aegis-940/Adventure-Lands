@@ -3,6 +3,8 @@
   "update_cache": "ok",
   "gear.weapon": "double_aoe",
   "gear.orb": "panic",
+  "gear.earring_crypt": "earring_crypt",
+  "gear.earring_hex": "earring_hex",
   "target": "7839455",
   "tank": "Myras",
   "goal": {

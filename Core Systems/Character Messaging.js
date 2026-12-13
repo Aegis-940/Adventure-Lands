@@ -61,6 +61,10 @@ const CM_HANDLERS = {
 			await send_to_merchant();
 	},
 
+	"give_item": async (name, data) => {
+		await give_item(name, data.item, data.level);
+	},
+
 	"collect_loot": (name) => {
 		request_delivery(`${name} asked for a pickup`);
 	},
