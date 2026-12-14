@@ -21,6 +21,7 @@ const DREAMS_EXIT_LOOT_MS = 10000;
 const DREAMS_ARRIVE = 40;
 const DREAMS_DOOR_ARRIVE = 20;
 const DREAMS_WALK_TIMEOUT_MS = 60000;
+const DREAMS_NO_PATH_MS = 2000;
 const DREAMS_THREAT_RADIUS = 250;
 const DREAMS_STANDOFF = 0.9;
 const DREAMS_OPENER = "Ulric";
@@ -389,20 +390,34 @@ function dreams_walk_interrupted() {
 		|| dreams_threats().length > 0 || dreams_wait_for_party();
 }
 
-async function dreams_walk(spot, radius, stop_when) {
-	let settled = false;
-	const journey = dungeon_travel({ map: character.map, x: spot.x, y: spot.y }, { radius, timeout: DREAMS_WALK_TIMEOUT_MS })
-		.then(() => { settled = true; }, () => { settled = true; });
+function dreams_walk(spot, radius, stop_when) {
+	return dreams_step_to(spot, radius, () => dreams_walk_interrupted() || (stop_when && stop_when()));
+}
 
-	while (!settled) {
-		if (dreams_walk_interrupted() || (stop_when && stop_when())) {
-			stop_movement("dreams: walk interrupted");
-			await journey;
-			return false;
+async function dreams_step_to(spot, radius, should_stop) {
+	const release = claim_dungeon_travel();
+	const deadline = Date.now() + DREAMS_WALK_TIMEOUT_MS;
+	try {
+		while (Math.hypot(character.real_x - spot.x, character.real_y - spot.y) > radius) {
+			if (should_stop()) {
+				walk(character.real_x, character.real_y);
+				return false;
+			}
+			if (Date.now() > deadline) {
+				dreams_log(`Walk to ${Math.round(spot.x)},${Math.round(spot.y)} timed out`, "warn");
+				return false;
+			}
+			if (!route_to(spot)) {
+				dreams_log(`No path to ${Math.round(spot.x)},${Math.round(spot.y)} on this floor`, "warn");
+				await sleep(DREAMS_NO_PATH_MS);
+				return false;
+			}
+			await sleep(DREAMS_POLL_MS);
 		}
-		await sleep(DREAMS_POLL_MS);
+		return true;
+	} finally {
+		release();
 	}
-	return true;
 }
 
 function dreams_left_to_opener(mob) {
@@ -418,17 +433,15 @@ function dreams_close_in() {
 	const reach = character.range * DREAMS_STANDOFF;
 
 	if (!target || distance(character, target) <= reach) {
-		if (smart.moving) stop_movement("dreams: holding");
-		else local_wait();
+		local_wait();
 		return;
 	}
 	const stand = standoff_point(target, reach);
 	if (can_move_to(stand.x, stand.y)) {
-		if (smart.moving) stop_movement("dreams: direct approach");
 		local_step({ step: stand });
 		return;
 	}
-	if (!smart.moving) dungeon_travel({ map: character.map, x: target.x, y: target.y }).catch(() => { });
+	route_to(target);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
@@ -452,7 +465,8 @@ function dreams_fight_goal() {
 	const reach = character.range * DREAMS_STANDOFF;
 	const stand = standoff_point(mob, reach);
 	if (can_move_to(stand.x, stand.y)) return { local: "step", label: "dreams-fight-close", step: stand };
-	return { label: "dreams-fight-path", map: character.map, x: mob.x, y: mob.y, radius: reach };
+	const next = nav_next_point(character.map, { x: character.real_x, y: character.real_y }, mob);
+	return next && { local: "pursue", label: "dreams-fight-path", point: next.point };
 }
 
 function dreams_door(map, door) {
@@ -609,7 +623,6 @@ async function dreams_floors() {
 					await dreams_walk(escort.stairs, DREAMS_ARRIVE, () => dreams_escort_lagging(escort));
 					continue;
 				}
-				if (lagging && smart.moving) stop_movement("dreams: waiting for the escort");
 				if (!idle_since) idle_since = Date.now();
 				if (Date.now() - idle_since > DREAMS_ROOM_IDLE_MS) {
 					dreams_log(`The escort is not finishing at the stairs — giving it up`, "warn");
@@ -849,7 +862,7 @@ async function dreams_follow_floor(cave) {
 	_dreams_returning = true;
 	try {
 		log_msg("event", "🌙 Following Myras down the stairs");
-		await dungeon_travel({ map: character.map, x: door.x, y: door.y }, { radius: DREAMS_DOOR_ARRIVE });
+		if (!await dreams_step_to(door, DREAMS_DOOR_ARRIVE, () => character.rip)) return;
 		await transport(door.to, dreams_door(character.map, door)[5]);
 	} catch (e) {
 		log_msg("warn", `Could not follow down the stairs: ${dreams_reason(e)}`);
