@@ -291,7 +291,7 @@ function buy_cipher_ingredients() {
 		if (seller.type !== "character" || !seller.stand) continue;
 		for (const slot in seller.slots) {
 			const item = seller.slots[slot];
-			if (!slot.startsWith("trade") || !item || item.b || item.giveaway || !names.includes(item.name) || item.price > CIPHER_BUY_MAX_PRICE) continue;
+			if (!slot.startsWith("trade") || !item || item.b || item.giveaway || !names.includes(item.name) || !(item.price > 0) || item.price > CIPHER_BUY_MAX_PRICE) continue;
 			const q = Math.min(CIPHER_BUY_STOCK - quantity(item.name), item.q || 1, Math.floor(character.gold / item.price));
 			if (q <= 0) continue;
 			log_msg("info", `🧪 Buying ${q} ${item.name} from ${seller.name} at ${item.price} each`);
