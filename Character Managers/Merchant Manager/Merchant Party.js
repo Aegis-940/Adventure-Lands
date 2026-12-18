@@ -121,7 +121,7 @@ function deliver_gear(name, items) {
 }
 
 function deliver_riva_upgrades() {
-	deliver_gear("Riva", [{ name: "cave_loaded_die", level: 2 }, { name: "alloyquiver", level: 8 }]);
+	deliver_gear("Riva", [{ name: "pouchbow", level: 11 }]);
 }
 
 async function hand_over_gear() {
@@ -144,7 +144,7 @@ async function hand_over_gear() {
 }
 
 console_api({
-	deliver_riva_upgrades: "one delivery run: Riff takes cave_loaded_die+2 and alloyquiver+8 from his bag to Riva",
+	deliver_riva_upgrades: "one delivery run: Riff takes pouchbow+11 from his bag to Riva",
 });
 
 function handle_delivering_state() {

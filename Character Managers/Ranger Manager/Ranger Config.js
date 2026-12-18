@@ -77,7 +77,7 @@ var equipment_sets = {
 		{ item_name: "t2quiver", slot: "offhand", level: 7, l: "l" },
 	],
 	boom: [
-		{ item_name: "pouchbow", slot: "mainhand", level: 10, l: "l" },
+		{ item_name: "pouchbow", slot: "mainhand", l: "l" },
 		{ item_name: "alloyquiver", slot: "offhand", l: "l" },
 	],
 	heal: [
