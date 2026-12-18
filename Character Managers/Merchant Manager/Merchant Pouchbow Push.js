@@ -9,7 +9,6 @@ var POUCHBOW_PUSH = {
 	primling: "offeringp",
 	essence: "offering",
 	primling_value: 5000000,
-	essence_value: 21000000,
 	win_value: 2000000000,
 	free_slots: 5,
 };
@@ -73,6 +72,7 @@ async function stock_pouchbow_kit() {
 
 	const bows = character.items.filter(it => it && it.name === POUCHBOW_PUSH.target && it.level === POUCHBOW_PUSH.level).length;
 	if (bows > 0 && bag_slot(POUCHBOW_PUSH.scroll) === null) await buy_scrolls(POUCHBOW_PUSH.scroll, bows, "the pouchbow push");
+	if (bows > 0 && bag_slot(POUCHBOW_PUSH.essence) === null) await buy_scrolls(POUCHBOW_PUSH.essence, 1, "the pouchbow push");
 
 	const short = pouchbow_kit().filter(it => bag_slot(it.name, it.level) === null);
 	if (short.length) {
@@ -90,7 +90,7 @@ async function pouchbow_option(slot, offering, cost) {
 
 async function best_pouchbow_option(slot) {
 	const primling = await pouchbow_option(slot, POUCHBOW_PUSH.primling, POUCHBOW_PUSH.primling_value);
-	const essence = await pouchbow_option(slot, POUCHBOW_PUSH.essence, POUCHBOW_PUSH.essence_value);
+	const essence = await pouchbow_option(slot, POUCHBOW_PUSH.essence, G.items[POUCHBOW_PUSH.essence].g);
 	return essence.worth > primling.worth ? essence : primling;
 }
 
