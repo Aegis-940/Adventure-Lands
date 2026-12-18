@@ -98,7 +98,7 @@ Character Managers/<Role> Manager/    per character, through eval
     <Role> Combat.js, Skills.js, Equipment.js, Movement.js
     <Role>.js                         entry point: wires the loops and calls run_character()
     Merchant Manager/                 Riff: Stand, Inventory, Exchange, Gear, Gathering, Party, Upkeep,
-                                      Upgrading, Lolipop Push, Crafting, Task Loop (loads last)
+                                      Upgrading, Lolipop Push, Pouchbow Push, Crafting, Task Loop (loads last)
 Tools/                                run outside the game: the sink, the data store, the status page,
                                       the live probe, lint, the party model
 Tests/                                the offline harness, the parser-based analysis, the config check

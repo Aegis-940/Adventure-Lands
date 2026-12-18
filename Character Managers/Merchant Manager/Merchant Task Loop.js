@@ -9,6 +9,7 @@ var MERCHANT_STATES = {
 	CIPHER: "cipher",
 	TRICK_OR_TREAT: "trick_or_treat",
 	LOLIPOPS: "lolipops",
+	POUCHBOWS: "pouchbows",
 	UPGRADING: "upgrading",
 	CRAFTING: "crafting",
 	EXCHANGING: "exchanging",
@@ -47,6 +48,14 @@ function should_run_lolipop_push() {
 
 function handle_lolipop_state() {
 	return run_task("Lolipops", lolipop_push_step, () => stop_lolipop_push("an upgrade call failed, see the error above"));
+}
+
+function should_run_pouchbow_push() {
+	return pouchbow_run.active && merchant_task === "Idle";
+}
+
+function handle_pouchbow_state() {
+	return run_task("Pouchbows", pouchbow_push_step, () => stop_pouchbow_push("an upgrade call failed, see the error above"));
 }
 
 function should_run_craft() {
@@ -92,6 +101,7 @@ var PRIORITY_CHECKS = {
 	cipher:      { state: MERCHANT_STATES.CIPHER,     should_run: should_run_cipher },
 	trick_or_treat: { state: MERCHANT_STATES.TRICK_OR_TREAT, should_run: should_run_trick_or_treat },
 	lolipops:    { state: MERCHANT_STATES.LOLIPOPS,   should_run: should_run_lolipop_push },
+	pouchbows:   { state: MERCHANT_STATES.POUCHBOWS,  should_run: should_run_pouchbow_push },
 	upgrading:   { state: MERCHANT_STATES.UPGRADING,  should_run: should_run_upgrade },
 	crafting:    { state: MERCHANT_STATES.CRAFTING,   should_run: should_run_craft },
 	exchanging:  { state: MERCHANT_STATES.EXCHANGING, should_run: should_run_exchange },
@@ -115,6 +125,7 @@ async function set_state(state) {
 		case MERCHANT_STATES.CIPHER:     await handle_cipher_state(); break;
 		case MERCHANT_STATES.TRICK_OR_TREAT: await handle_trick_or_treat_state(); break;
 		case MERCHANT_STATES.LOLIPOPS:   await handle_lolipop_state(); break;
+		case MERCHANT_STATES.POUCHBOWS:  await handle_pouchbow_state(); break;
 		case MERCHANT_STATES.UPGRADING:  await handle_upgrading_state(); break;
 		case MERCHANT_STATES.CRAFTING:   await handle_crafting_state(); break;
 		case MERCHANT_STATES.EXCHANGING: await handle_exchanging_state(); break;

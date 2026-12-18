@@ -1351,6 +1351,18 @@ The Witch's Cipher (guide `event-witchcipher`; client `js/witch_cipher.js`). Dur
 - **Parcels** are banked, not opened: their open table is mostly potions and scrolls, and the Witch's recipes need 30-50 each plus a gold ingot and 2-4M gold (Crooked Key earrings, Black Cat's Bell, Laughing Grimoire, Witchlight Mantle, Hexweave Gloves, Candlewick Boots, Patchwork Buckler, Nightmarket Sash).
 - One ⚙️ toggle, Merchant → Witch's Cipher.
 
+### `Merchant Pouchbow Push.js` (temporary)
+
+`pouchbow_push()` in Riff's console rolls every +9 pouchbow in stock for +10 with scroll2 (12-18, the user's call, 38 bows banked); `pouchbow_push_stop()` ends it after the current roll. It is built like the lolipop push: the call sets `pouchbow_run.active` (localStorage `AL_pouchbow_push`, so a reload resumes it) and the `pouchbows` priority runs one `pouchbow_push_step()` per pass. Delete the file, its Bootstrapper line, storage key, priority and task-loop entries when the bows are done.
+
+**The choice per roll.** Before each roll the server is asked (`upgrade(..., true)`) for the exact chance with a primling and with Primordial Essence, and the roll takes the larger `chance × win_value − offering`, at the user's prices: primling 5M, Essence 21M. Essence is +1.6 points or so on a fresh stack. Each failure adds grace (`ugrace`, `ograce`), so after roughly ten straight failures a primling is close enough to the 4.8% cap (no scroll2 roll on a +9 can pass it: neither offering is "high") to be the cheaper one. A success resets the stack and it goes back to Essence.
+
+**Stacking.** A primling offered alone adds 0.5 grace, at most 0.17 points with Essence. It is bought only while that is worth more than 5M, which takes a `win_value` above ~2.9b. At 2b it never is, so the stack stays at zero unless `win_value` is raised.
+
+**`win_value: 2b`** is the long-run cost of a +10 with a +9 at ~90M (8b and ~600 primlings at 5M for ~122 bows, pouches free). Simulated over 38 bows: ~2.1 +10s, 88% for at least one, ~610M of offerings and scrolls (~23 Essences, ~15 primlings), ~1,930M per +10 counting the bows, against ~2,010M for Essence on every roll (with or without stacking to the cap) and ~2,030M for primlings only. If others on the realm reset `S.ugrace` often, the Essences rise to ~27.
+
+It buys scroll2, never Essence or primlings, and stops when any of the kit is out or an upgrade call is refused.
+
 ### `Merchant Lolipop Push.js`
 
 `lolipop_push()` in Riff's console runs every ololipop in stock from +8 to +10; `lolipop_push_stop()` ends it. The call only sets `lolipop_run.active` (localStorage `AL_lolipop_push`, so a reload resumes it). The `lolipops` priority, after banking and before upgrading, then runs one `lolipop_push_step()` per pass of the task loop, so deliveries still interleave. A step stocks the kit from the bank, walks HOME (the server refuses upgrades inside the bank), fails the glolipops that are due, graces the ololipop and rolls it.

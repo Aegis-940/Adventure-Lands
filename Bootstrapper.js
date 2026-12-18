@@ -123,6 +123,7 @@
 
 		"Riff": ["Character Managers/Merchant Manager/Merchant Upgrading.js",
 		"Character Managers/Merchant Manager/Merchant Lolipop Push.js",
+		"Character Managers/Merchant Manager/Merchant Pouchbow Push.js",
 		"Character Managers/Merchant Manager/Merchant Crafting.js",
 		"Character Managers/Merchant Manager/Merchant Config.js",
 		"Character Managers/Merchant Manager/Merchant Stand.js",
