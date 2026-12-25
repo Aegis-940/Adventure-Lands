@@ -34,7 +34,7 @@ var UPGRADE_PROFILE = {
 	xpants:       { scroll0_until: 0, scroll1_until: 0, scroll2_until: 8, primling_from: 3, max_level: 7 },
 	xboots:       { scroll0_until: 0, scroll1_until: 0, scroll2_until: 8, primling_from: 3, max_level: 7 },
 	xgloves:      { scroll0_until: 0, scroll1_until: 0, scroll2_until: 8, primling_from: 3, max_level: 7 },
-	sshield:      { scroll0_until: 4, scroll1_until: 8, scroll2_until: 8, max_level: 7 },
+	sshield:      { scroll0_until: 4, scroll1_until: 8, scroll2_until: 8, max_level: 8 },
 	alloyquiver:  { scroll0_until: 0, scroll1_until: 3, scroll2_until: 8, primling_from: 0, max_level: 7 },
 };
 
@@ -63,7 +63,7 @@ var COMBINE_PROFILE = {
 	cearring:    { scroll0_until: 0, scroll1_until: 2, scroll2_until: 6, primling_from: 0, max_level: 3 },
 	cring:    	 { scroll0_until: 0, scroll1_until: 2, scroll2_until: 6, primling_from: 0, max_level: 3 },
 	cloverstud:  { scroll0_until: 0, scroll1_until: 1, scroll2_until: 6, primling_from: 1, max_level: 2 },
-	wbookhs:     { scroll0_until: 0, scroll1_until: 1, scroll2_until: 6, primling_from: 0, max_level: 2 },
+	wbookhs:     { scroll0_until: 0, scroll1_until: 1, scroll2_until: 6, primling_from: 0, max_level: 3 },
 };
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
