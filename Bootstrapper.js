@@ -132,6 +132,7 @@
 		"Character Managers/Merchant Manager/Merchant Gear.js",
 		"Character Managers/Merchant Manager/Merchant Gathering.js",
 		"Character Managers/Merchant Manager/Merchant Party.js",
+		"Character Managers/Merchant Manager/Merchant Draughts.js",
 		"Character Managers/Merchant Manager/Merchant Upkeep.js",
 		"Character Managers/Merchant Manager/Merchant Cipher.js",
 		"Character Managers/Merchant Manager/Merchant Task Loop.js",

@@ -152,6 +152,7 @@ function handle_delivering_state() {
 		try {
 			const name = delivery_target();
 			log_msg("info", `Beginning delivery run${name ? " to " + name : ""}...`);
+			await brew_draughts();
 
 			const RETARGET_THRESHOLD = 160;
 			let last_target = null;
@@ -183,6 +184,7 @@ function handle_delivering_state() {
 			await hand_over_gear();
 			await buff_nearby_players();
 			await wait_for_handoff();
+			await hand_over_draughts();
 			await sell_items();
 			await bank_items();
 		} finally {

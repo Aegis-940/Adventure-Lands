@@ -1229,6 +1229,17 @@ The `mana_chest` entry names no level, so the planner takes the highest `tshirt9
 
 **Gear deliveries** (`deliver_gear(name, items)`, 2026-12-10). One delivery run takes named items from Riff's bag to one fighter: `delivery_target()` picks that fighter first, and once in range `hand_over_gear()` sends each item (by name and level) before the mluck and hand-off. It runs once; a missing or locked item is logged and skipped. `deliver_riva_upgrades()` carries Riva's next upgrade: cave_loaded_die+2 and alloyquiver+8 at first, pouchbow+11 since 12-18. Riva's `boom` bow and quiver and `orb` die entries carry no `level`, so she wears the highest copy she holds (`level: 11` before the bow arrives would strand her in the firebow: `best_copy()` skips copies below the set's level), and `reserved_gear_slots()` keeps that copy out of her loot hand-off.
 
+### `Merchant Draughts.js`
+
+Myras drinks Cipher Draught (25 luck, 10 gold, 10 xp, 2 speed, 2h) instead of Liquid Luck (16 luck, 12h), from 12-28, the user's call. A draught costs 20k gold, an `hpot0` and one of each Cipher ingredient.
+
+- **Drinking** (`elixir_usage()`, `Character Runner.js`). The server replaces a running elixir with a different one and its time is lost. A held draught is drunk whenever the running elixir isn't a draught, Liquid Luck included (the most that wastes is one 240k Luck). The `fallback` is drunk only with no draught held **and** an empty elixir slot: after the last draught goes down the bag is empty while its 2h still run. She keeps `fallback_stock` (2) Liquid Luck.
+- **Never a run of its own.** `delivery_wanted()` doesn't look at draughts. The mluck refresh brings Riff out about every 50 minutes and a draught lasts 2h, so a top-up at 10 **or fewer** (`DRAUGHT_LOW`) normally lands before she drinks the tenth. He tops her up to 50, from her count in the state cache (`draughts`).
+- **Brewing** is the first step of the run, through `craft_batch()`, and doesn't ask the ⚙️ Crafting toggle, which is for the craft target. The computer lets him brew where he stands, though the recipe is the Witch's. He buys the `hpot0` himself first, because `gather_ingredients_for_batch()` only buys what the basics NPC sells. A failed brew is caught, so the delivery still goes. 50 crafts are 50 of the server's 200 call cost.
+- **The floor**: brewing leaves 100 of each ingredient in his bag (`DRAUGHT_INGREDIENT_FLOOR`). Only draughts respect it; the Witch's Cipher may go below. Short of ingredients he brews and sends what he can.
+- **The hand-over** comes after the loot hand-off, when her bag has room, if she is within 400px. A run may end at another fighter; then he keeps the draughts (`do_not_bank`) for the next one. They are on her `ITEMS_TO_KEEP`, or her loot hand-off would send them straight back.
+- **Supply** (12-28): 261 draughts above the floor, ~3 weeks at 12 a day. Gathering rounds, about one every two days, roughly break even with draughts and Cipher mixes together.
+
 ### `Merchant Gear.js`
 
 Riff's default gear and his gathering tools are equipment sets (`default`, `rod`, `pickaxe` in Merchant Config) equipped through `equip_once()`, so `best_copy()`, the sent view and the doublehand offhand clear protect him as they do the fighters. They used to be raw `equip()`/`unequip()` calls by bag index with 400ms waits between them.

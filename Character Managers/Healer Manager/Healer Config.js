@@ -53,7 +53,7 @@ var CONFIG = {
 
 	potions: { ...POTION_DEFAULTS, prefer_mp: true, hp_threshold: Infinity },
 
-	elixir: { name: "elixirluck", min_stock: 2 },
+	elixir: { name: "cipherdraught", fallback: "elixirluck", fallback_stock: 2 },
 
 	party: {
 		auto_manage: true,
@@ -62,7 +62,7 @@ var CONFIG = {
 
 var destination = null;
 
-var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE, "mshield", "lmace", "elixirluck", "orboftemporal", "orboffire"];
+var ITEMS_TO_KEEP = [...ITEMS_TO_KEEP_BASE, "mshield", "lmace", "cipherdraught", "elixirluck", "orboftemporal", "orboffire"];
 
 var item_order = { ...ITEM_ORDER_BASE };
 

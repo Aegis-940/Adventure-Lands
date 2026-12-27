@@ -112,14 +112,18 @@ function elixir_usage() {
 	if (!cfg || !cfg.name) return;
 	if (character.c.town) return;
 
-	if (character.slots.elixir?.name !== cfg.name) {
-		const slot = locate_item(cfg.name);
-		if (slot !== -1) use(slot);
+	const worn = character.slots.elixir?.name;
+	const slot = locate_item(cfg.name);
+	if (slot !== -1) {
+		if (worn !== cfg.name) use(slot);
+	} else if (!worn && cfg.fallback) {
+		const spare = locate_item(cfg.fallback);
+		if (spare !== -1) use(spare);
 	}
 
-	if (cfg.min_stock) {
-		const held = quantity(cfg.name);
-		if (held < cfg.min_stock) buy(cfg.name, cfg.min_stock - held);
+	if (cfg.fallback) {
+		const held = quantity(cfg.fallback);
+		if (held < cfg.fallback_stock) buy(cfg.fallback, cfg.fallback_stock - held);
 	}
 }
 
