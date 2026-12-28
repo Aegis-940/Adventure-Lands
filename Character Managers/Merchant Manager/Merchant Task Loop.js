@@ -4,7 +4,6 @@
 
 var MERCHANT_STATES = {
 	DEAD: "dead",
-	TOTEM_SWAP: "totem_swap",
 	DELIVERING: "delivering",
 	BANKING: "banking",
 	CIPHER: "cipher",
@@ -97,7 +96,6 @@ function handle_trick_or_treat_state() {
 
 var PRIORITY_CHECKS = {
 	dead:        { state: MERCHANT_STATES.DEAD,       should_run: () => character.rip },
-	totem_swap:  { state: MERCHANT_STATES.TOTEM_SWAP, should_run: should_run_totem_swap },
 	delivering:  { state: MERCHANT_STATES.DELIVERING, should_run: should_run_delivery },
 	banking:     { state: MERCHANT_STATES.BANKING,    should_run: should_run_banking },
 	cipher:      { state: MERCHANT_STATES.CIPHER,     should_run: should_run_cipher },
@@ -122,7 +120,6 @@ function get_character_state() {
 async function set_state(state) {
 	switch (state) {
 		case MERCHANT_STATES.DEAD:       await handle_dead_state(); break;
-		case MERCHANT_STATES.TOTEM_SWAP: await handle_totem_swap_state(); break;
 		case MERCHANT_STATES.DELIVERING: await handle_delivering_state(); break;
 		case MERCHANT_STATES.BANKING:    await handle_banking_state(); break;
 		case MERCHANT_STATES.CIPHER:     await handle_cipher_state(); break;

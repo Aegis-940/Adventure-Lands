@@ -24,7 +24,6 @@ const STORAGE_KEYS = [
 	{ key: "AL_ui_layout", kind: "json", owner: "Layout" },
 	{ key: "AL_lolipop_push", kind: "json", owner: "Merchant Lolipop Push" },
 	{ key: "AL_pouchbow_push", kind: "json", owner: "Merchant Pouchbow Push" },
-	{ key: "AL_totem_swap", kind: "json", owner: "Merchant Totem Swap" },
 	{ key: "AL_primlings_spent", kind: "json", owner: "Merchant Upgrading" },
 	{ key: "AL_merchant_enabled_", kind: "raw", owner: "Settings" },
 	{ key: "AL_merchant_craft_target", kind: "raw", owner: "Settings" },

@@ -1381,15 +1381,6 @@ The Witch's Cipher (guide `event-witchcipher`; client `js/witch_cipher.js`). Dur
 - **Parcels** are banked, not opened: their open table is mostly potions and scrolls, and the Witch's recipes need 30-50 each plus a gold ingot and 2-4M gold (Crooked Key earrings, Black Cat's Bell, Laughing Grimoire, Witchlight Mantle, Hexweave Gloves, Candlewick Boots, Patchwork Buckler, Nightmarket Sash).
 - One ⚙️ toggle, Merchant → Witch's Cipher.
 
-### `Merchant Totem Swap.js` (temporary)
-
-One errand (12-29, the user's call): Riff withdraws the Paleclaw Totem +1, gives it to Ulric, and takes the +0 Ulric removes to Riva. It runs by itself after a reload, ahead of deliveries, while Ulric and Riva are alive.
-
-- **The +0 comes back through the normal loot hand-off.** Ulric's `amulet` set names +1, so `reserved_gear_slots()` keeps that copy and the +0 is loose loot.
-- **Every step is read from the bag**, so a reload or a failed step resumes on the next pass, a minute later. `paleclaw` is in `do_not_bank` meanwhile.
-- **Done** means he has seen Ulric wearing the +1 and Riva the +0. That is stored in `AL_totem_swap`.
-- When it is done, delete the file, its Bootstrapper line, storage key, `totem_swap` priority, `do_not_bank` entry and task-loop entries. The `amulet` sets and rules on Ulric and Riva are permanent.
-
 ### `Merchant Pouchbow Push.js` (temporary)
 
 `pouchbow_push()` in Riff's console rolls every +9 pouchbow in stock for +10 with scroll2 (12-18, the user's call, 38 bows banked); `pouchbow_push_stop()` ends it after the current roll. It is built like the lolipop push: the call sets `pouchbow_run.active` (localStorage `AL_pouchbow_push`, so a reload resumes it) and the `pouchbows` priority runs one `pouchbow_push_step()` per pass. Delete the file, its Bootstrapper line, storage key, priority and task-loop entries when the bows are done.
