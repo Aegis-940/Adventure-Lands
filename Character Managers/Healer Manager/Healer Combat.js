@@ -277,7 +277,7 @@ function zap_pull_target() {
 	if (encounter_setting("zap_lone", false) && untargeted_count(home) !== 1) return null;
 
 	return best_target({
-		type: home,
+		type: [home, ...encounter_mtypes("pull")],
 		no_target: true,
 		max_distance: G.skills.zapperzap.range,
 		where: m => safe_to_touch(m, character.explosion)

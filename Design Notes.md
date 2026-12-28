@@ -270,6 +270,23 @@ The zapper is already in ring2, so `zap_on` swaps nothing. The zap is a skill, n
 
 There is no aggro-cap check, on purpose (the user's call: she tanks every odino, however many). The 13 cap still applies only to her basic attack, which is off here. A 5-minute capture on 2359a18, before this change, had her MP at a 95% median (minimum 78%) with 99 potions in 300s, under the 150 the potion cooldown allows.
 
+### `Wolf.js`
+
+The winterland wolf spawn (2026-12-28, the user's call: pull everything there, the wolves and the occasional Stompy, and raise the kill rate the way odino's was).
+
+**The spawn.** Seven wolves (48k HP, 480 attack, `grow`) in an 806×418 box, and one Stompy (640k HP, 3,600 attack, ~36 minutes) in the same box. The `grow` rule is odino's, but the respawn is 12.0–12.9s instead of 3.0–3.9s. A normal killed with 5 or more alive is gone for 12s; one killed with 4 or fewer alive is back in 25ms, with two temps when that leaves 3 or fewer. So clearing the field for a full wave of 13, the odino goal, would mean waiting out most of 12s, and the spawn is farmed as a stream.
+
+**What was tried offline** (a simulation of the spawn rule with a damage model from the odino wave records, at three damage levels; it ranks options, its absolute numbers are too high):
+- Pull time was the big lever: a mean of 0.4s from spawn to pulled against 1.5s was worth +15–40%.
+- Healthiest first beat the default damage-value targeting by about 9–14%.
+- Killing the temps first, so that the normals make up the last four and respawn at once, looked right from the rule and was worth −1 to +2% at a margin of 0.1 and less at any larger one. Temps last (odino's rule) was 0 to −3%. So there is no temp tracker here.
+
+**Pulling.** `zap_pull` with no `zap_lone`: every free wolf within the zapper's 420 is zapped, one per 200ms, down to 40% MP (`zapper_min_mp_pct`; she sat at ~95% MP here before). The zap also takes the Stompy: `zap_pull_target()` zaps `home` and every type with a `pull` trait for her role, and the `stompy` entry gives that trait to every role, so Ulric's agitate counts it too. Her basic attack pulls up to 13 (`aggro_cap`), scaled by MP as everywhere. Ulric's agitate stays on for packs of two or more free ones.
+
+**Defence.** Thirteen wolves are about as much raw damage as thirteen odinos, or a little less, so she keeps her luck shield and holds the lantern (25% evasion, both monsters hit physically) only while `luck_hp_blocked()`: from under 60% HP until back over 75%.
+
+**Other players.** Riva shoots only what is on Ulric or Myras, and a kill counts for whoever the wolf targets. With another party holding the spawn (US IV, 14:02–14:07 that day, before the move to ASIA II) our hits landed ~177 killing blows in 5 minutes and were credited with 28. Check `players_nearby` in the ledger before judging a window here.
+
 ### `Mummy.js`
 
 The spookytown spawn. It moved out of four role files on 2026-10-15: Myras's orb entry in `MONSTER_GEAR_OVERRIDES`, `no_curse_homes`, `zap_pull_homes`, Ulric's `agitate_blacklist` and Riva's `skill_blacklist`. `zap_pull` is now a setting of a live spawn encounter, so the zap pull holds only on the spawn's map.

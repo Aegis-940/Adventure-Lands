@@ -1,0 +1,123 @@
+{
+ "decisions": {
+  "update_cache": "ok",
+  "gear.weapon": null,
+  "gear.chest": null,
+  "gear.orb": null,
+  "targets.in_range": [
+   "m4",
+   "m2",
+   "m3",
+   "m1"
+  ],
+  "shot": "3shot",
+  "heal_target": null,
+  "goal": {
+   "label": "follow",
+   "local": "pursue",
+   "hold": false,
+   "passive": false
+  },
+  "pause_combat": false,
+  "farm_focus_here": false,
+  "skill.shot_width": 5,
+  "skill.mana_free": false,
+  "panic.state": {
+   "panicking": false,
+   "panic_external": false
+  }
+ },
+ "emits": [],
+ "bursts": {
+  "temporal": {
+   "result": false,
+   "sent": []
+  },
+  "scare": {
+   "result": false,
+   "sent": []
+  },
+  "skill_tick": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "huntersmark",
+      "target": "m4"
+     }
+    },
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "supershot",
+      "target": "m4"
+     }
+    }
+   ]
+  },
+  "skill_tick ready": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "huntersmark",
+      "target": "m4"
+     }
+    },
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "supershot",
+      "target": "m4"
+     }
+    }
+   ]
+  },
+  "action_tick": {
+   "result": 5,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "3shot",
+      "target": [
+       "m4",
+       "m2",
+       "m3"
+      ]
+     }
+    }
+   ]
+  },
+  "action_tick ready": {
+   "result": 5,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "3shot",
+      "target": [
+       "m4",
+       "m2",
+       "m3"
+      ]
+     }
+    }
+   ]
+  },
+  "local": {
+   "result": null,
+   "sent": [
+    {
+     "event": "move",
+     "payload": [
+      390,
+      -2745
+     ]
+    }
+   ]
+  }
+ }
+}

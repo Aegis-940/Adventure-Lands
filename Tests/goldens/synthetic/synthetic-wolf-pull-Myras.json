@@ -1,0 +1,186 @@
+{
+ "decisions": {
+  "update_cache": "ok",
+  "gear.loadout": null,
+  "gear.gloves": "gloves",
+  "gear.orb": null,
+  "gear.chest": null,
+  "gear.amulet": null,
+  "gear.ring": "zap_on",
+  "gear.fight": null,
+  "target": "m1",
+  "heal_target": "Myras",
+  "goal": null,
+  "pause_combat": false,
+  "farm_focus_here": false,
+  "skill.zap_pull_home": true,
+  "skill.aggro_cap": 13,
+  "skill.fight_gear_owned": false,
+  "skill.skip_panic": false,
+  "panic.state": {
+   "panicking": false,
+   "panic_external": false
+  }
+ },
+ "emits": [],
+ "bursts": {
+  "temporal": {
+   "result": false,
+   "sent": []
+  },
+  "scare": {
+   "result": false,
+   "sent": []
+  },
+  "skill_tick": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "curse",
+      "target": "m4"
+     }
+    },
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "darkblessing",
+      "target": null
+     }
+    }
+   ]
+  },
+  "skill_tick ready": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "curse",
+      "target": "m4"
+     }
+    },
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "darkblessing",
+      "target": null
+     }
+    }
+   ]
+  },
+  "skill_tick ready calls": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "call",
+     "payload": {
+      "name": "handle_curse",
+      "args": []
+     }
+    },
+    {
+     "event": "call",
+     "payload": {
+      "name": "handle_absorb",
+      "args": []
+     }
+    },
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "darkblessing",
+      "target": null
+     }
+    }
+   ]
+  },
+  "party_heal_tick": {
+   "result": 40,
+   "sent": []
+  },
+  "party_heal_tick ready": {
+   "result": 40,
+   "sent": []
+  },
+  "party_heal_tick ready calls": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "call",
+     "payload": {
+      "name": "handle_party_heal",
+      "args": []
+     }
+    }
+   ]
+  },
+  "zap_tick": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "zapperzap",
+      "target": "m6"
+     }
+    }
+   ]
+  },
+  "zap_tick ready": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "use_skill",
+     "payload": {
+      "name": "zapperzap",
+      "target": "m6"
+     }
+    }
+   ]
+  },
+  "zap_tick ready calls": {
+   "result": 40,
+   "sent": [
+    {
+     "event": "call",
+     "payload": {
+      "name": "handle_zapper",
+      "args": []
+     }
+    }
+   ]
+  },
+  "action_tick": {
+   "result": 10,
+   "sent": [
+    {
+     "event": "heal",
+     "payload": {
+      "target": "Myras"
+     }
+    }
+   ]
+  },
+  "action_tick ready": {
+   "result": 10,
+   "sent": [
+    {
+     "event": "heal",
+     "payload": {
+      "target": "Myras"
+     }
+    }
+   ]
+  },
+  "local": {
+   "result": null,
+   "sent": [
+    {
+     "event": "farm_step"
+    }
+   ]
+  }
+ }
+}
