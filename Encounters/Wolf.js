@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// WOLF — the winterland spawn: Myras zaps every wolf onto her the moment it is free, the Stompy too; Ulric and Riva hit the healthiest wolf so the pack thins out together; below her luck HP gate Myras holds the lantern
+// WOLF — the winterland spawn: Myras zaps every wolf onto her the moment it is free, the Stompy too; Ulric and Riva hit the healthiest wolf so the pack thins out together; Myras wears her luck gear throughout
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 encounter("wolf", {
@@ -7,7 +7,7 @@ encounter("wolf", {
 	homes: ["wolf"],
 	mtypes: ["wolf"],
 	gear: {
-		priest: { loadout: () => luck_hp_blocked() ? "luck_lantern" : null },
+		priest: { loadout: "odino_luck", orb: "orb_luck", amulet: "uhills_amulet" },
 	},
 	home_settings: {
 		priest: { aggro_cap: 13 },

@@ -1,11 +1,11 @@
 {
  "decisions": {
   "update_cache": "ok",
-  "gear.loadout": null,
+  "gear.loadout": "odino_luck",
   "gear.gloves": "gloves",
-  "gear.orb": null,
+  "gear.orb": "orb_luck",
   "gear.chest": null,
-  "gear.amulet": null,
+  "gear.amulet": "uhills_amulet",
   "gear.ring": "zap_on",
   "gear.fight": null,
   "target": "m1",
