@@ -774,7 +774,7 @@ async function auto_upgrade(abandoned) {
 	}
 
 	if (abandoned()) {
-		log_msg("warn", "Upgrading was force-reset by the watchdog — abandoning this run.");
+		log_msg("warn", "Upgrading was told to stop — ending this run.");
 		return;
 	}
 

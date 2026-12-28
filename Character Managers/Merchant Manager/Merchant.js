@@ -14,6 +14,7 @@ on_boot("Merchant", () => {
 	state_cache_loop();
 	stand_loop();
 	dismantle_loop();
+	totem_trade_loop();
 
 	loop_controller();
 });

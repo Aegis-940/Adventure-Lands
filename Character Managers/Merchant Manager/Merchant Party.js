@@ -79,7 +79,8 @@ function clear_delivery_request() {
 }
 
 function delivery_wanted(status) {
-	return is_mluck_due(status)
+	return totem_pickup_wanted(status)
+		|| is_mluck_due(status)
 		|| (status.free_slots <= CONFIG.delivery.free_slots_threshold && status.loose_slots > 0)
 		|| status.gold - LOOT_GOLD_RESERVE >= CONFIG.delivery.gold_threshold;
 }
@@ -98,7 +99,8 @@ function should_run_delivery() {
 function delivery_target() {
 	if (_gear_delivery && delivery_alive(_gear_delivery.name)) return _gear_delivery.name;
 	const alive = PARTY.filter(delivery_alive);
-	return alive.find(name => delivery_wanted(party_state(name))) || alive[0] || null;
+	return alive.find(name => totem_pickup_wanted(party_state(name)))
+		|| alive.find(name => delivery_wanted(party_state(name))) || alive[0] || null;
 }
 
 function member_within_range(name, range = CONFIG.party.nearby_trigger_range) {

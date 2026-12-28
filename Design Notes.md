@@ -1379,6 +1379,16 @@ The Witch's Cipher (guide `event-witchcipher`; client `js/witch_cipher.js`). Dur
 - **Parcels** are banked, not opened: their open table is mostly potions and scrolls, and the Witch's recipes need 30-50 each plus a gold ingot and 2-4M gold (Crooked Key earrings, Black Cat's Bell, Laughing Grimoire, Witchlight Mantle, Hexweave Gloves, Candlewick Boots, Patchwork Buckler, Nightmarket Sash).
 - One ⚙️ toggle, Merchant → Witch's Cipher.
 
+### `Merchant Totem Trade.js` (temporary)
+
+The merchant sichi (US IV, main 135,5) gives a Paleclaw Totem +1 for a frostfang of any level (12-28, the user's top priority for Riff). The watch is on by default and ends after one trade. State is in localStorage `AL_totem_trade`, because every server switch is a page load. `totem_status()`, `totem_stop()` and `totem_watch()` in Riff's console. Delete the file, its Bootstrapper line, storage key, `totem` priority and task-loop entries, the loop in `Merchant.js`, the `totem_*` calls in Merchant Party and Exchange, `SHIP_FROM_ANY_SLOT` and the `frostfangs` state field when it is done.
+
+- **Pickup.** Fighters publish `frostfangs` in the state cache and ship one from any bag index (`SHIP_FROM_ANY_SLOT`; other loot ships from index 6 up). A fighter holding one is a reason for a delivery run and its first target, while he has none himself. Upgrading, Crafting, the Cipher and Trick or Treat are told to stop at their next check (`yield_task()`); shorter tasks finish.
+- **`watching` → `trading`.** With one in his bag he switches within seconds, whatever the task, since the page load ends it. Only an upgrade, compound or exchange in progress holds him. `frostfang` is in `do_not_bank`. The switch rewrites `/in/REGION/ID/` in `parent.page.url`, not `change_server()`, which would drop the query (`?code=`) that restarts the code. Switches are at least 60s apart.
+- **Finding him.** The game's own `/api/pull_merchants` needs a login, so the community listing (aldata) gives his server and position, refreshed every 60s while he is out of sight. If it is down or doesn't show the offer, the first trip goes to US IV anyway. A PVP server is never used.
+- **The trade.** Only the seller `sichi`, and only a slot holding a paleclaw of +1 or better that wants one frostfang the held copy satisfies. The server also refuses if the offer's `rid` has changed. A totem more in the bag than at the start is the only proof of success.
+- **`returning`.** Back to the server he left, then `done`. With no offer after 10 minutes there, or no arrival in 20, he returns, keeps the frostfang and goes again once the listing shows the offer newer than the failed trip (or after 30 minutes if the listing is down).
+
 ### `Merchant Pouchbow Push.js` (temporary)
 
 `pouchbow_push()` in Riff's console rolls every +9 pouchbow in stock for +10 with scroll2 (12-18, the user's call, 38 bows banked); `pouchbow_push_stop()` ends it after the current roll. It is built like the lolipop push: the call sets `pouchbow_run.active` (localStorage `AL_pouchbow_push`, so a reload resumes it) and the `pouchbows` priority runs one `pouchbow_push_step()` per pass. Delete the file, its Bootstrapper line, storage key, priority and task-loop entries when the bows are done.
