@@ -4,6 +4,7 @@
   "gear.weapon": "boom",
   "gear.chest": "mana_chest",
   "gear.orb": "orb",
+  "gear.amulet": "amulet",
   "targets.in_range": [
    "7708589",
    "7708601",

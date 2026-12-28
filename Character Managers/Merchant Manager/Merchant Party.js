@@ -128,24 +128,59 @@ async function hand_over_gear() {
 	const delivery = _gear_delivery;
 	if (!delivery || !member_within_range(delivery.name)) return;
 	_gear_delivery = null;
-	for (const want of delivery.items) {
-		const num = character.items.findIndex(it => it && it.name === want.name && (it.level || 0) === want.level);
-		if (num === -1) {
-			log_msg("warn", `🎁 No ${want.name}+${want.level} in my bag for ${delivery.name}`);
-			continue;
-		}
-		try {
-			await send_item(delivery.name, num, 1);
-			log_msg("event", `🎁 Sent ${want.name}+${want.level} to ${delivery.name}`);
-		} catch (e) {
-			log_msg("warn", `🎁 ${want.name}+${want.level} to ${delivery.name} failed: ${e?.reason || e?.response || e}`);
-		}
+	for (const want of delivery.items) await give_item(delivery.name, want.name, want.level);
+}
+
+function gear_bag_slot(item_name, level) {
+	return character.items.findIndex(it => it && it.name === item_name && (it.level || 0) === level);
+}
+
+async function give_item(name, item_name, level) {
+	const num = gear_bag_slot(item_name, level);
+	if (num === -1) {
+		log_msg("warn", `🎁 No ${item_name}+${level} in my bag for ${name}`);
+		return;
+	}
+	try {
+		await send_item(name, num, 1);
+		log_msg("event", `🎁 Sent ${item_name}+${level} to ${name}`);
+	} catch (e) {
+		log_msg("warn", `🎁 ${item_name}+${level} to ${name} failed: ${e?.reason || e?.response || e}`);
 	}
 }
 
 console_api({
 	deliver_riva_upgrades: "one delivery run: Riff takes pouchbow+11 from his bag to Riva",
 });
+
+async function go_to_member(name) {
+	const RETARGET_THRESHOLD = 160;
+	let last_target = null;
+
+	let attempts = 0;
+	while (delivery_alive(name) && !member_within_range(name) && attempts < DELIVERY_WAIT_MAX_ATTEMPTS) {
+		const status = party_state(name);
+		const moved_enough = !last_target
+			|| last_target.map !== status.map
+			|| Math.hypot(status.x - last_target.x, status.y - last_target.y) > RETARGET_THRESHOLD;
+
+		if (moved_enough) {
+			log_msg("debug", `🎯 Delivery: heading to ${name} @ ${status.map} (${Math.round(status.x)}, ${Math.round(status.y)})`);
+
+			smarter_move({ map: status.map, x: status.x, y: status.y })
+				.catch(e => {
+					if (e?.reason !== "interrupted") catcher(e, "go_to_member: smarter_move to " + name);
+				});
+			last_target = { map: status.map, x: status.x, y: status.y };
+		}
+
+		await sleep(3000);
+		attempts++;
+	}
+	if (attempts >= DELIVERY_WAIT_MAX_ATTEMPTS) {
+		log_msg("warn", "No party member came within range — heading home anyway.");
+	}
+}
 
 function handle_delivering_state() {
 	return run_task("Delivering", async () => {
@@ -154,32 +189,7 @@ function handle_delivering_state() {
 			log_msg("info", `Beginning delivery run${name ? " to " + name : ""}...`);
 			await brew_draughts();
 
-			const RETARGET_THRESHOLD = 160;
-			let last_target = null;
-
-			let attempts = 0;
-			while (name && delivery_alive(name) && !member_within_range(name) && attempts < DELIVERY_WAIT_MAX_ATTEMPTS) {
-				const status = party_state(name);
-				const moved_enough = !last_target
-					|| last_target.map !== status.map
-					|| Math.hypot(status.x - last_target.x, status.y - last_target.y) > RETARGET_THRESHOLD;
-
-				if (moved_enough) {
-					log_msg("debug", `🎯 Delivery: heading to ${name} @ ${status.map} (${Math.round(status.x)}, ${Math.round(status.y)})`);
-
-					smarter_move({ map: status.map, x: status.x, y: status.y })
-						.catch(e => {
-							if (e?.reason !== "interrupted") catcher(e, "handle_delivering_state: smarter_move to " + name);
-						});
-					last_target = { map: status.map, x: status.x, y: status.y };
-				}
-
-				await sleep(3000);
-				attempts++;
-			}
-			if (attempts >= DELIVERY_WAIT_MAX_ATTEMPTS) {
-				log_msg("warn", "No party member came within range — heading home anyway.");
-			}
+			if (name) await go_to_member(name);
 
 			await hand_over_gear();
 			await buff_nearby_players();

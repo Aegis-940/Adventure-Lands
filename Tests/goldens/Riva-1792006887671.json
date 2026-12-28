@@ -4,6 +4,7 @@
   "gear.weapon": "single",
   "gear.chest": "mana_chest",
   "gear.orb": "orb",
+  "gear.amulet": "amulet",
   "targets.in_range": [
    "7948920",
    "7948901",

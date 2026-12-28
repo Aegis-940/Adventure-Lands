@@ -57,7 +57,7 @@ async function exchange_bag_items() {
 	exchange_items_running = true;
 
 	try {
-		while (character.esize > CONFIG.min_free_inventory_slots && !totem_errand_on()) {
+		while (character.esize > CONFIG.min_free_inventory_slots) {
 			sell_while_idle();
 			const found = find_bag_exchangeable();
 			if (!found) break;

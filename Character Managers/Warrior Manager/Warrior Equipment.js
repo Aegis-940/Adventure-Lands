@@ -88,5 +88,6 @@ var EQUIPMENT_RULES = {
 	orb:    { kind: "set", resolve: resolve_warrior_orb },
 	earring_crypt: { kind: "set", resolve: () => "earring_crypt" },
 	earring_hex:   { kind: "set", resolve: () => "earring_hex" },
+	amulet: { kind: "set", resolve: () => "amulet" },
 };
 

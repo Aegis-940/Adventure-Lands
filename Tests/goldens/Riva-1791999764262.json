@@ -4,6 +4,7 @@
   "gear.weapon": null,
   "gear.chest": "dps_chest",
   "gear.orb": "panic",
+  "gear.amulet": "amulet",
   "targets.in_range": [],
   "shot": null,
   "heal_target": null,

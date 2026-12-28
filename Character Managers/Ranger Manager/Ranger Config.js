@@ -97,6 +97,9 @@ var equipment_sets = {
 	temporal: [
 		{ item_name: "orboftemporal", slot: "orb", level: 0, l: "l" },
 	],
+	amulet: [
+		{ item_name: "paleclaw", slot: "amulet", level: 0 },
+	],
 };
 
 // --------------------------------------------------------------------------------------------------------------------------------- //

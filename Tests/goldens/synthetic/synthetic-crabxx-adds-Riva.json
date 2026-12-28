@@ -4,6 +4,7 @@
   "gear.weapon": "boom",
   "gear.chest": null,
   "gear.orb": null,
+  "gear.amulet": "amulet",
   "targets.in_range": [
    "c0",
    "c1"

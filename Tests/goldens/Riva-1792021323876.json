@@ -4,6 +4,7 @@
   "gear.weapon": "single",
   "gear.chest": "dps_chest",
   "gear.orb": "orb",
+  "gear.amulet": "amulet",
   "targets.in_range": [
    "8159240"
   ],

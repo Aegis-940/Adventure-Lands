@@ -173,6 +173,7 @@ var EQUIPMENT_RULES = {
 	weapon: { kind: "set", resolve: resolve_ranger_weapon },
 	chest:  { kind: "set", resolve: resolve_ranger_chest },
 	orb:    { kind: "set", resolve: resolve_ranger_orb },
+	amulet: { kind: "set", resolve: () => "amulet" },
 };
 
 console_api({

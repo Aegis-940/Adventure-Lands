@@ -136,7 +136,7 @@
 		"Character Managers/Merchant Manager/Merchant Draughts.js",
 		"Character Managers/Merchant Manager/Merchant Upkeep.js",
 		"Character Managers/Merchant Manager/Merchant Cipher.js",
-		"Character Managers/Merchant Manager/Merchant Totem Trade.js",
+		"Character Managers/Merchant Manager/Merchant Totem Swap.js",
 		"Character Managers/Merchant Manager/Merchant Task Loop.js",
 		"Character Managers/Merchant Manager/Merchant.js"]
 	};

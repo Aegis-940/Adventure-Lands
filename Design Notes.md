@@ -1131,7 +1131,7 @@ The reposition scorer and the farm step that keeps him engaged. He targets anyth
 
 **The weapon is valued against what is in reach now.** `resolve_warrior_weapon()` values each set against the monsters in his attack range, found fresh on every call (`attackable_monsters()` over `find_monsters_in_cleave_range()`), not against the combat cache. With nothing in reach it keeps the set he is wearing (`weapon_set_to_restore()`, passed as `forced`). It used to filter `cache.monsters_in_cleave_range`, which only refreshes while the action loop runs, and fell back to `[cache.target]` when the filter came up empty. While the party moved, the combat loop paused, the cache froze, and the chooser valued the sets against one stale target with no neighbours. That always favoured `single`, so he walked into every pack in the fireblades (12-03: 19s of identical values, 13 cached monsters, none in reach). `warrior_weapon_pool()` keeps the target fallback for the reposition scorer.
 
-**Earrings are two one-item rules.** `earring_crypt` (cearring +3 in earring1) and `earring_hex` (Mummy's Hex +1 in earring2). Each set holds one item, so each goes on as soon as it is in the bag, and neither waits on the other (`apply_equipment_rule()` skips a set until all of its items are held).
+**Earrings are two one-item rules.** `earring_crypt` (cearring +3 in earring1) and `earring_hex` (Mummy's Hex +1 in earring2). Each set holds one item, so each goes on as soon as it is in the bag, and neither waits on the other (`apply_equipment_rule()` skips a set until all of its items are held). `amulet` (Paleclaw Totem +1, since 12-29) works the same way, and Riva has one for the +0.
 
 ---
 
@@ -1381,15 +1381,14 @@ The Witch's Cipher (guide `event-witchcipher`; client `js/witch_cipher.js`). Dur
 - **Parcels** are banked, not opened: their open table is mostly potions and scrolls, and the Witch's recipes need 30-50 each plus a gold ingot and 2-4M gold (Crooked Key earrings, Black Cat's Bell, Laughing Grimoire, Witchlight Mantle, Hexweave Gloves, Candlewick Boots, Patchwork Buckler, Nightmarket Sash).
 - One ⚙️ toggle, Merchant → Witch's Cipher.
 
-### `Merchant Totem Trade.js` (temporary)
+### `Merchant Totem Swap.js` (temporary)
 
-The merchant sichi (US IV, main 135,5) gives a Paleclaw Totem +1 for a frostfang of any level (12-28, the user's top priority for Riff). The watch is on by default and ends after one trade. State is in localStorage `AL_totem_trade`, because every server switch is a page load. `totem_status()`, `totem_stop()` and `totem_watch()` in Riff's console. Delete the file, its Bootstrapper line, storage key, `totem` priority and task-loop entries, the loop in `Merchant.js` and the `totem_errand_on()` check in Merchant Exchange when it is done.
+One errand (12-29, the user's call): Riff withdraws the Paleclaw Totem +1, gives it to Ulric, and takes the +0 Ulric removes to Riva. It runs by itself after a reload, ahead of deliveries, while Ulric and Riva are alive.
 
-- **Nothing special on the fighters** (the user's call): a frostfang reaches him through the normal loot hand-off, on his regular runs.
-- **`watching` → `trading`.** With one in his bag he switches within seconds, whatever the task, since the page load ends it. Only an upgrade, compound or exchange in progress holds him. Upgrading, Crafting, the Cipher and Trick or Treat are told to stop at their next check (`yield_task()`), so no new roll starts. `frostfang` is in `do_not_bank`. The switch rewrites `/in/REGION/ID/` in `parent.page.url`, not `change_server()`, which would drop the query (`?code=`) that restarts the code. Switches are at least 60s apart.
-- **Finding him.** The game's own `/api/pull_merchants` needs a login, so the community listing (aldata) gives his server and position, refreshed every 60s while he is out of sight. If it is down or doesn't show the offer, the first trip goes to US IV anyway. A PVP server is never used.
-- **The trade.** Only the seller `sichi`, and only a slot holding a paleclaw of +1 or better that wants one frostfang the held copy satisfies. The server also refuses if the offer's `rid` has changed. A totem more in the bag than at the start is the only proof of success.
-- **`returning`.** Back to the server he left, then `done`. With no offer after 10 minutes there, or no arrival in 20, he returns, keeps the frostfang and goes again once the listing shows the offer newer than the failed trip (or after 30 minutes if the listing is down).
+- **The +0 comes back through the normal loot hand-off.** Ulric's `amulet` set names +1, so `reserved_gear_slots()` keeps that copy and the +0 is loose loot.
+- **Every step is read from the bag**, so a reload or a failed step resumes on the next pass, a minute later. `paleclaw` is in `do_not_bank` meanwhile.
+- **Done** means he has seen Ulric wearing the +1 and Riva the +0. That is stored in `AL_totem_swap`.
+- When it is done, delete the file, its Bootstrapper line, storage key, `totem_swap` priority, `do_not_bank` entry and task-loop entries. The `amulet` sets and rules on Ulric and Riva are permanent.
 
 ### `Merchant Pouchbow Push.js` (temporary)
 

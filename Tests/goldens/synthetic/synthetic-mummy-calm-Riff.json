@@ -2,7 +2,7 @@
  "decisions": {
   "pause_combat": false,
   "farm_focus_here": false,
-  "merchant.state": "delivering",
+  "merchant.state": "totem_swap",
   "panic.state": {
    "panicking": false,
    "panic_external": false

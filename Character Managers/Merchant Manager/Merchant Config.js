@@ -34,10 +34,10 @@ var CONFIG = {
 		hp_threshold: 500,
 		mp_threshold: 500,
 	},
-	do_not_bank: ["tracker", "computer", "hpot1", "mpot1", "verdantspore", "frostscale", "embercoal", "gloomfeather", "cipherdraught", "frostfang"],
+	do_not_bank: ["tracker", "computer", "hpot1", "mpot1", "verdantspore", "frostscale", "embercoal", "gloomfeather", "cipherdraught", "paleclaw"],
 	min_bank_free_space: 10,
 	min_free_inventory_slots: 3,
-	priorities: ["dead", "totem", "delivering", "banking", "cipher", "trick_or_treat", "lolipops", "pouchbows", "upgrading", "fishing", "mining", "crafting", "exchanging"],
+	priorities: ["dead", "totem_swap", "delivering", "banking", "cipher", "trick_or_treat", "lolipops", "pouchbows", "upgrading", "fishing", "mining", "crafting", "exchanging"],
 };
 
 var equipment_sets = {
@@ -55,7 +55,6 @@ var PARTY = CONFIG.party.members;
 
 var merchant_task = "Idle";
 var merchant_task_generation = 0;
-var _task_yielded = false;
 
 function set_task(label) {
 	merchant_task = label;
@@ -73,19 +72,14 @@ function end_task(generation) {
 async function run_task(label, body, on_error) {
 	if (merchant_task !== "Idle") return;
 	const generation = begin_task(label);
-	_task_yielded = false;
 	try {
-		await body(() => _task_yielded || generation !== merchant_task_generation);
+		await body(() => generation !== merchant_task_generation);
 	} catch (e) {
 		catcher(e, "task " + label);
 		if (on_error) on_error(e);
 	} finally {
 		end_task(generation);
 	}
-}
-
-function yield_task() {
-	_task_yielded = true;
 }
 
 function abandon_task() {

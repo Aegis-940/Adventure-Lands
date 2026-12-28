@@ -4,6 +4,7 @@
   "gear.weapon": null,
   "gear.chest": null,
   "gear.orb": null,
+  "gear.amulet": "amulet",
   "targets.in_range": [
    "q1"
   ],

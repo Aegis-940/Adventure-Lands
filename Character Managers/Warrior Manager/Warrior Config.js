@@ -114,6 +114,9 @@ var equipment_sets = {
 	earring_hex: [
 		{ item_name: "mummyhex", slot: "earring2", level: 1, l: "" },
 	],
+	amulet: [
+		{ item_name: "paleclaw", slot: "amulet", level: 1 },
+	],
 };
 
 // --------------------------------------------------------------------------------------------------------------------------------- //
