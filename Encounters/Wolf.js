@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
-// WOLF — the winterland spawn: Myras zaps every wolf onto her the moment it is free, the Stompy too; Ulric and Riva hit the healthiest wolf so the pack thins out together; Myras wears her luck gear throughout
+// WOLF — the winterland spawn: Myras zaps every wolf onto her the moment it is free, the Stompy too; Ulric and Riva hit the healthiest wolf so the pack thins out together; Myras wears her luck gear throughout and curses nothing but bosses
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 encounter("wolf", {
@@ -15,7 +15,7 @@ encounter("wolf", {
 	settings: {
 		warrior: { target_weights: { protects: 2, healthy: 1, close: 0.05 } },
 		ranger: { target_weights: { healthy: 1 } },
-		priest: { zap_pull: true, zapper_min_mp_pct: 0.4 },
+		priest: { curse: false, zap_pull: true, zapper_min_mp_pct: 0.4 },
 	},
 });
 

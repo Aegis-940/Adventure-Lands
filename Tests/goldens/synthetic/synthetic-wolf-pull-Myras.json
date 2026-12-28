@@ -38,13 +38,6 @@
     {
      "event": "use_skill",
      "payload": {
-      "name": "curse",
-      "target": "m4"
-     }
-    },
-    {
-     "event": "use_skill",
-     "payload": {
       "name": "darkblessing",
       "target": null
      }
@@ -54,13 +47,6 @@
   "skill_tick ready": {
    "result": 40,
    "sent": [
-    {
-     "event": "use_skill",
-     "payload": {
-      "name": "curse",
-      "target": "m4"
-     }
-    },
     {
      "event": "use_skill",
      "payload": {

@@ -285,6 +285,8 @@ The winterland wolf spawn (2026-12-28, the user's call: pull everything there, t
 
 **Luck gear throughout** (2026-12-28, the user's call: her health is no concern here, and swapping would be too cumbersome in a steady stream of kills). Myras wears `odino_luck` (luck mace and shield, `cdragon`, both `cloverstud`), the rabbit's foot and the spooky amulet the whole time, with the zapper in ring2 for the pulls. The orb and amulet are their own rules rather than part of the loadout, so a panic can still take the orb slot. In a 10-minute recording before the change she never fell below 10,298 of ~14,000 HP, with no Stompy in it. The baseline from that recording: 339 wolves in 599s, 2,036/h on 0422f288, alone at the spawn.
 
+**No curse** (2026-12-28, the user's call). With the zaps on (e293a34d) a 10-minute recording gave 435 wolves in 599s, 2,612/h, but her MP fell to the 40% zap floor: 170 zaps in the first 5 minutes, 103 in the second, with potions already at their cooldown limit. Curse took ~21,000 MP per 5 minutes, ~160 zaps' worth, for one wolf at a time in a pack that dies to splash. `curse: false` skips the farm target only; a boss is still cursed.
+
 **Other players.** Riva shoots only what is on Ulric or Myras, and a kill counts for whoever the wolf targets. With another party holding the spawn (US IV, 14:02–14:07 that day, before the move to ASIA II) our hits landed ~177 killing blows in 5 minutes and were credited with 28. Check `players_nearby` in the ledger before judging a window here.
 
 ### `Mummy.js`
