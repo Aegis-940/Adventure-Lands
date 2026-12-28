@@ -117,14 +117,6 @@ function totem_errand_on() {
 	return totem_run.phase === "trading" || totem_run.phase === "returning";
 }
 
-function totem_pickup_wanted(status) {
-	return totem_run.phase === "watching" && status.frostfangs > 0 && totem_fang() === null;
-}
-
-function totem_errand_waiting() {
-	return totem_errand_on() || PARTY.some(name => delivery_alive(name) && totem_pickup_wanted(party_state(name)));
-}
-
 function begin_totem_trip(listing) {
 	totem_run = {
 		phase: "trading",
@@ -181,7 +173,7 @@ async function totem_tick() {
 	if (!automation_enabled() || character.rip) return;
 	if (totem_run.phase === "watching") await watch_for_frostfang();
 
-	if (totem_errand_waiting() && TOTEM_YIELDING_TASKS.includes(merchant_task)) yield_task();
+	if (totem_errand_on() && TOTEM_YIELDING_TASKS.includes(merchant_task)) yield_task();
 
 	if (totem_run.phase === "trading") {
 		if (totem_at(totem_run.server)) return;

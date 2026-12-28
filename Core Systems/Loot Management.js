@@ -7,7 +7,6 @@
 // --------------------------------------------------------------------------------------------------------------------------------- //
 
 const LOOT_GOLD_RESERVE = 100000000;
-const SHIP_FROM_ANY_SLOT = ["frostfang"];
 
 const ITEMS_TO_KEEP_BASE = ["hpot1", "mpot1", "luckbooster", "goldbooster", "xpbooster",
 	"pumpkinspice", "xptome", "tracker", "jacko", "computer"];
@@ -328,12 +327,8 @@ let _gold_sent_until = 0;
 let _merchant_full_until = 0;
 let _send_range_until = 0;
 
-function ships_from(i, item) {
-	return i >= LOOT_THRESHOLD || SHIP_FROM_ANY_SLOT.includes(item.name);
-}
-
 function shippable_loot() {
-	return loose_loot(0).filter(({ i, item }) => ships_from(i, item) && !vendorable(item));
+	return loose_loot(LOOT_THRESHOLD).filter(({ item }) => !vendorable(item));
 }
 
 function merchant_in_reach(range) {
@@ -376,7 +371,7 @@ function handoff_tick() {
 		if (!burst || character.cc >= COOLDOWNS.cc) return;
 		if (!same_item(view[i], item) || handoff_waiting(i, item)) continue;
 		if (vendorable(item)) hand_off(i, item, () => sell(i, item.q || 1));
-		else if (can_ship && ships_from(i, item)) hand_off(i, item, () => send_item("Riff", i, item.q || 1));
+		else if (can_ship && i >= LOOT_THRESHOLD) hand_off(i, item, () => send_item("Riff", i, item.q || 1));
 		else continue;
 		burst--;
 	}
